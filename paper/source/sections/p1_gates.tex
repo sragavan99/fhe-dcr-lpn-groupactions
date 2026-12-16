@@ -1,0 +1,103 @@
+\section{Gates and the error recurrence}\label{sec:p1-gates}
+
+This section turns the decryption polynomial of \Cref{sec:p1-read} into a NAND gate. Because a bit is encrypted as a half turn of the phase, the product $2\Phi_{c_1}\Phi_{c_2}/N^4$ has the phase of $b_1b_2/2$ up to a small error: the terms of the unknown windings that contain no error are integers (\Cref{sec:overview}; the identity is Brakerski's \cite[Section~1.2]{bra12}), and the mixed terms of windings and errors are part of the small error, which \Cref{lem:one-slot} bounds. The evaluator never applies this gate to the operands of a gate of the evaluated circuit: for each such gate, it runs the exact Boolean decryption circuit of the previous key through these approximate gates, one slot per gate of that circuit, which restarts the phase error (\Cref{sec:p1-levelled}).
+
+In \Cref{sec:p1-gates-slot} we define the slot, which moves one gate from $N$ to $N'$ through one transition key (\Cref{def:slot}), and bound the phase error of its output (\Cref{lem:one-slot}). \Cref{sec:p1-gates-recurrence} then runs a circuit slot by slot along a chain of transition keys and shows that the phase error stays below $1/32$ for $\Gamma'$ levels when the moduli are long enough (\Cref{lem:recurrence}). Throughout, the parameters are admissible (\Cref{def:transition-params}), and every statement holds for every fixed transition key.
+
+\subsection{Slots}\label{sec:p1-gates-slot}
+
+\begin{definition}[Slot]\label{def:slot}\leanref{def:slot}
+Fix a transition key from $N$ to $N'$. A \emph{slot} computes a unit of $\Z^*_{N'^2}$ through a rational polynomial $\Psi$ in the indicator variables, in one of three ways:
+\begin{itemize}
+\item a \emph{NAND slot} on units $c_1,c_2\in\Z^*_{N^2}$, which may be equal, draws $\Phi_{c_1}$ and $\Phi_{c_2}$ with independent fresh coins and takes $\Psi=\frac12-2\Phi_{c_1}\Phi_{c_2}/N^4$;
+\item an \emph{identity slot} on a unit $c\in\Z^*_{N^2}$ takes $\Psi=\Phi_c/N^2$;
+\item a \emph{constant slot} for a bit $b$ takes $\Psi=b/2$.
+\end{itemize}
+For $I\in\mathcal I$, let $\psi_I=\hat\Psi(I)$ be the coefficient of the multilinear polynomial of $\Psi$ at $I$. The slot outputs
+\[
+c'=\Big[\prod_{I\in\mathcal I}\Enc_{N'}(z_I)^{\res{\round{N'\psi_I}}{N'}}\Big]_{N'^2}.
+\]
+A \emph{circuit with $\Gamma'$ levels} has wires at levels $0,\dots,\Gamma'$: the wires at level $0$ are its inputs, and each wire at level $h+1$ is the NAND of two wires at level $h$, the identity of one wire at level $h$, or a constant bit; its output wire is the only wire at level $\Gamma'$. To run it \emph{slot by slot} along transition keys from $N_h$ to $N_{h+1}$ for $0\le h<\Gamma'$ (the moduli $N_h$ need not be distinct), given units of $\Z^*_{N_0^2}$ for its inputs, compute every wire at level $h+1$ by the slot of its gate with the transition key from $N_h$ to $N_{h+1}$, with fresh coins for every slot.
+\end{definition}
+
+The multilinear polynomial of $\Psi$ has degree at most $4W_r$ in the variables of each field $r$: by \Cref{lem:bounded-lift}(a) each decryption polynomial has degree at most $2W_r$ there, and by \Cref{lem:poly}(c) the coefficient of a product at $I$ is non-zero only if $I=I_1\cup I_2$ for sets $I_1,I_2$ at which the factors have non-zero coefficients. So, by \Cref{lem:poly}(b), $\sum_{I\in\mathcal I}\psi_Iz_I$ agrees with $\Psi$ at the true point of every admissible mask, and the slot needs only the monomials that the transition key encrypts. By \Cref{lem:poly}(c), the coefficients $\psi_I$ can be computed with every term outside $\mathcal I$ discarded after each product. Reducing the exponents modulo $N'$ keeps them below $N'$ and, by \Cref{lem:paillier}(d), does not change the plaintext of the output.
+
+\begin{lemma}[One slot]\label{lem:one-slot}\leanref{lem:one-slot}
+Fix a transition key from $N$ to $N'$ and a slot, with output $c'$.
+\begin{enumerate}[label=(\alph*)]
+\item For every choice of coins, $c'$ is a unit of $\Z^*_{N'^2}$, and its plaintext $\mu'$ satisfies
+\[
+\circdist{\mu'/N'-\Psi(\bz(\bff))}\le J/(2N_*).
+\]
+\item Let the operands encrypt bits $b_1$ (and $b_2$) with phase error at most $E\le1/8$, and suppose every lifted read of the slot satisfies its interval event. Then the output of a NAND slot encrypts $\NAND(b_1,b_2)$ with phase error at most
+\[
+4(K+4)\Big(E+\frac K{N_*^2}\Big)+2\Big(E+\frac K{N_*^2}\Big)^2+\frac J{2N_*},
+\]
+and the output of an identity slot encrypts $b_1$ with phase error at most $E+K/N_*^2+J/(2N_*)$.
+\item The output of a constant slot for $b$ has plaintext $\lfloor N'/2\rfloor b$, so it encrypts $b$ with phase error at most $1/(2N_*)$.
+\end{enumerate}
+\end{lemma}
+
+The operands may be any units, for instance outputs of earlier slots, and a NAND slot may take the same unit twice.
+
+\begin{proof}
+\emph{(a)} By \Cref{def:transition-key}(ii) and \Cref{lem:paillier}(d), $c'$ is a unit, and its plaintext is
+\[
+\mu'=\Big[\sum_{I\in\mathcal I}\round{N'\psi_I}z_I(\bff)\Big]_{N'}.
+\]
+The mask $\bff$ of the transition key is admissible, so $\sum_{I\in\mathcal I}\psi_Iz_I(\bff)=\Psi(\bz(\bff))$ by \Cref{lem:poly}(b) and the degree bound above. Dividing by $N'$,
+\[
+\frac{\mu'}{N'}\equiv\Psi(\bz(\bff))+\sum_{I\in\mathcal I}\Big(\frac{\round{N'\psi_I}}{N'}-\psi_I\Big)z_I(\bff)\pmod 1 .
+\]
+The last sum has at most $J$ non-zero terms, each of absolute value at most $1/(2N')\le1/(2N_*)$.
+
+\emph{(b)} Let $c$ be an operand, with plaintext $\mu$ and bit $b$, and write $E'=E+K/N_*^2$. We claim that
+\[
+\Phi_c(\bz(\bff))/N^2=\mathsf M+b/2+\mathsf e\qquad\text{with an integer }\mathsf M,\ |\mathsf M|\le K+3,\ \text{and}\ |\mathsf e|\le E'.
+\]
+Since $\mu/N\in[0,1)$ and $\circdist{\mu/N-b/2}\le E\le1/8$, there is $\mathsf M'\in\{0,1\}$ with $|\mu/N-b/2-\mathsf M'|\le E$ ($\mathsf M'=1$ only if $b=0$ and $\mu/N\ge7/8$). By \Cref{lem:bounded-lift}(b), $\Phi_c(\bz(\bff))/N^2=l+\mu/N+k/N^2$ with $0\le k<K$ and $|l|\le K+2$. Take $\mathsf M=l+\mathsf M'$ and $\mathsf e=\mu/N-b/2-\mathsf M'+k/N^2$; then $|\mathsf M|\le K+3$ and $|\mathsf e|\le E+K/N^2\le E'$.
+
+For a NAND slot, write the claim for both operands, with $\mathsf M_1,\mathsf e_1$ and $\mathsf M_2,\mathsf e_2$. Then
+\[
+2\frac{\Phi_{c_1}\Phi_{c_2}}{N^4}(\bz(\bff))=\underbrace{2\mathsf M_1\mathsf M_2+\mathsf M_1b_2+\mathsf M_2b_1}_{\in\Z}+\frac{b_1b_2}2+2\Big(\mathsf M_1+\frac{b_1}2\Big)\mathsf e_2+2\Big(\mathsf M_2+\frac{b_2}2\Big)\mathsf e_1+2\mathsf e_1\mathsf e_2 .
+\]
+The last three terms have absolute value at most $4(K+\tfrac72)E'+2E'^2\le4(K+4)E'+2E'^2$, as $|\mathsf M_1+b_1/2|$ and $|\mathsf M_2+b_2/2|$ are at most $K+\tfrac72$. Hence $\Psi(\bz(\bff))=\frac12-2\Phi_{c_1}\Phi_{c_2}/N^4$ is within this bound of $(1-b_1b_2)/2=\NAND(b_1,b_2)/2$ modulo~$1$, and (a) adds $J/(2N_*)$. For an identity slot, $\Psi(\bz(\bff))=\mathsf M+b_1/2+\mathsf e\equiv b_1/2+\mathsf e\pmod1$, and (a) adds $J/(2N_*)$.
+
+\emph{(c)} Here $\Psi=\frac b2z_\emptyset$, so $\psi_\emptyset=b/2$ and $\psi_I=0$ for every other $I\in\mathcal I$; and $\round{N'b/2}=\lfloor N'/2\rfloor b$ because $N'$ is odd and ties are rounded down. The unit $\Enc_{N'}(z_\emptyset)$ has plaintext $1$, so $c'$ has plaintext $\lfloor N'/2\rfloor b$, and \Cref{lem:paillier}(e) gives the phase error $b/(2N')\le1/(2N_*)$.
+\end{proof}
+
+So the gate needs no information about the windings.
+
+\subsection{The error recurrence}\label{sec:p1-gates-recurrence}
+
+A NAND slot multiplies the phase error by about $4K$ and adds about $J/N_*$. The next lemma follows this along $\Gamma'$ levels. The levelled scheme (\Cref{sec:p1-levelled}) and the closed scheme (\Cref{sec:p1-cycle}) both start every circuit they run slot by slot from units with phase error at most $1/(2N_*)$, so the bound restarts with each such circuit. Let
+\[
+B_0=16(K_*+4)\qquad\text{and}\qquad E_h=(B_0+1)^{h+1}\,\frac{J+K_*^2+2}{N_*}\quad\text{for }h\ge0 .
+\]
+For the number of levels $\Gamma$ of \Cref{def:params}, the condition $E_\Gamma\le1/32$ is equivalent to
+\[
+(\Gamma+1)\log(B_0+1)+\log(J+K_*^2+2)+5\le2t-2 ,
+\]
+because $\log N_*=2t-2$; test (9) of \Cref{def:setup-tests}, with its ceilings and $+6$, implies it.
+
+\begin{lemma}[Error recurrence]\label{lem:recurrence}\leanref{lem:recurrence}
+Let $\Gamma'\ge0$ be an integer with $E_{\Gamma'}\le1/32$. Run a circuit with $\Gamma'$ levels slot by slot along transition keys from $N_h$ to $N_{h+1}$ ($0\le h<\Gamma'$), on input units under $N_0$ that encrypt the input bits with phase error at most $1/(2N_*)$. Suppose every lifted read of the run satisfies its interval event. Then for every $h\le\Gamma'$, every wire at level $h$ is a unit of $\Z^*_{N_h^2}$ that encrypts its value in the circuit with phase error at most $E_h\le1/32$; in particular, its decoded bit is that value.
+\end{lemma}
+
+By \Cref{lem:paillier}(e), the input units may be clean bit encryptions, or any units whose plaintexts are $\lfloor N_0/2\rfloor$ times the input bits, such as those that the closed scheme derives (\Cref{sec:p1-cycle}).
+
+\begin{proof}
+By \Cref{lem:one-slot}(a), every wire at level $h\ge1$ is a unit of $\Z^*_{N_h^2}$. We prove the error bound by induction on $h$, and write $E_{-1}=(J+K_*^2+2)/N_*$, so that $E_h=(B_0+1)^{h+1}E_{-1}$. At level $0$ the error is at most $1/(2N_*)\le E_{-1}\le E_0$.
+
+Suppose every wire at level $h<\Gamma'$ has phase error at most $E_h$, and note $E_h\le E_{\Gamma'}\le1/32$. We claim that every wire at level $h+1$ has phase error at most $B_0E_h+E_{-1}$. Let $E'=E_h+K/N_*^2$. Since $K<2^{t-1}$ and $N_*^2=2^{4t-4}$, we have $K/N_*^2<1/8$ and so $E'<1/32+1/8<1/4$, which gives $2E'^2\le E'/2$. Since $E_h\le1/8$, \Cref{lem:one-slot}(b) applies to a NAND slot:
+\begin{align*}
+4(K+4)E'+2E'^2+\frac J{2N_*}
+&\le\big(4(K+4)+\tfrac12\big)E'+\frac J{2N_*} &&(2E'^2\le E'/2)\\
+&\le B_0E_h+\frac{B_0K_*}{N_*^2}+\frac J{2N_*} &&(K\le K_*,\ 4(K+4)+\tfrac12\le B_0)\\
+&\le B_0E_h+\frac{K_*^2}{N_*}+\frac J{2N_*}\le B_0E_h+E_{-1} . &&(B_0\le32K_*,\ N_*\ge32)
+\end{align*}
+In the third line, $B_0=16(K_*+4)\le32K_*$ because $K_*\ge4$, so $B_0K_*/N_*^2\le32K_*^2/N_*^2\le K_*^2/N_*$, because $N_*=2^{2t-2}\ge32$. An identity slot gives at most $E_h+K/N_*^2+J/(2N_*)\le B_0E_h+E_{-1}$, and a constant slot at most $1/(2N_*)\le E_{-1}$ (\Cref{lem:one-slot}(c)). This proves the claim. Hence the error at level $h+1$ is at most $B_0(B_0+1)^{h+1}E_{-1}+E_{-1}\le(B_0+1)^{h+2}E_{-1}=E_{h+1}$, which completes the induction. The decoded bit is the value by \Cref{lem:paillier}(e), since $E_h\le1/32<1/4$.
+\end{proof}
+
+The recurrence does not need the error to shrink at a NAND slot; it only needs $N_*$ to absorb $\Gamma'$ factors $B_0+1$ and the $J$ rounding terms. The lemma is deterministic given the interval events; \Cref{lem:interval-failure} bounds their probability.
+

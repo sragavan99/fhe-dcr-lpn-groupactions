@@ -1,0 +1,79 @@
+\section{Primes and samplers}\label{app:primes}
+
+The scheme looks for primes in three places: Paillier primes of $t$ bits, the CRT primes of $\Pset$ in $[\mathsf y,2\mathsf y)$, and the small odd primes of $\Rset$ below $2\mathsf y'$. One elementary lower bound on the product of the primes in an interval $(\mathsf x,2\mathsf x]$ covers all three (\Cref{lem:dyadic-primes,lem:prime-counts}). It comes from Erd\H{o}s's proof of Bertrand's postulate \cite{erdos32}. \Cref{lem:samplers} then describes the samplers through which the algorithms draw their randomness, and bounds how often they fail. Finally, we describe how the reductions of \Cref{sec:p1-security,app:amplification} draw their randomness.
+
+\begin{lemma}[Products of small primes]\label{lem:primorial}\leanref{lem:primorial}
+For every integer $\mathsf x\ge1$, the product of the primes at most $\mathsf x$ is at most $4^{\mathsf x-1}$.
+\end{lemma}
+
+\begin{proof}
+By strong induction on $\mathsf x$. For $\mathsf x=1$ the product is empty, and for $\mathsf x=2$ it is $2\le4$. For even $\mathsf x\ge4$, $\mathsf x$ is not prime and the claim follows from the case $\mathsf x-1$. For $\mathsf x=2\mathsf x'+1\ge3$, every prime $r$ with $\mathsf x'+1<r\le2\mathsf x'+1$ divides $\binom{2\mathsf x'+1}{\mathsf x'}$ (it divides the numerator of $(2\mathsf x'+1)!/(\mathsf x'!\,(\mathsf x'+1)!)$ but not the denominator), so their product, of distinct primes, divides it too and is at most $\binom{2\mathsf x'+1}{\mathsf x'}$; and $\binom{2\mathsf x'+1}{\mathsf x'}\le4^{\mathsf x'}$ (it and the equal term $\binom{2\mathsf x'+1}{\mathsf x'+1}$ together are at most $2^{2\mathsf x'+1}$). With the case $\mathsf x'+1<\mathsf x$, the product is at most $4^{\mathsf x'}\cdot4^{\mathsf x'}=4^{\mathsf x-1}$.
+\end{proof}
+
+\begin{lemma}[Primes in dyadic intervals]\label{lem:dyadic-primes}\leanref{lem:dyadic-primes}
+For every integer $\mathsf x\ge3$, the product of the primes in $(\mathsf x,2\mathsf x]$ is at least $2^{2\mathsf x/3}/(2\mathsf x)^{\sqrt{2\mathsf x}+1}$.
+\end{lemma}
+
+\begin{proof}
+Erd\H{o}s \cite[Section~3, inequality~(6), p.~197]{erdos32} shows, for every integer $\mathsf x\ge3$, by bounding $\binom{2\mathsf x}{\mathsf x}$ from below by $4^{\mathsf x}/(2\mathsf x)$ and from above prime by prime through Legendre's formula, that
+\[
+4^{\mathsf x}<(2\mathsf x)^{1+\sqrt{2\mathsf x}}\prod_{\sqrt{2\mathsf x}<r\le2\mathsf x/3}r\prod_{\mathsf x<r\le2\mathsf x}r ,
+\]
+the products being over primes $r$. By \Cref{lem:primorial} for $\lfloor2\mathsf x/3\rfloor\ge2$, the first product is at most $4^{2\mathsf x/3}$, and dividing gives the claim, since $4^{\mathsf x-2\mathsf x/3}=2^{2\mathsf x/3}$.
+\end{proof}
+
+In logarithms, the bound says that the product of the primes in $(\mathsf x,2\mathsf x]$ has logarithm at least $2\mathsf x/3-(\sqrt{2\mathsf x}+1)\log(2\mathsf x)$. This is the form we use.
+
+\begin{lemma}[The prime searches]\label{lem:prime-counts}\leanref{lem:prime-counts}
+Let $t\ge64$, and let $\Pset$, $\Rset$, $K_*$ and $T$ be given by items (2) and (3) of \Cref{def:params}, which depend on $\lambda$ only through $t$.
+\begin{enumerate}[label=(\alph*)]
+\item The interval $[2^{t-1},2^t)$ contains more than $2^{t-1}/(2t)$ primes.
+\item The product of the primes of $\Pset$ exceeds $2^{4t(4t+\lceil\log(K_*+1)\rceil)}$; moreover $K<K_*$, and every $P\in\Pset$ is less than $K_*$.
+\item The product of the primes of $\Rset$ exceeds $T$, and every $r\in\Rset$ is less than $65\log T$.
+\end{enumerate}
+In particular, test (3) of \Cref{def:setup-tests} passes whenever test (1) does.
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Let $\mathsf x=2^{t-1}$. As $2^{t-1}$ and $2^t$ are not prime, the primes in $[2^{t-1},2^t)$ are those in $(\mathsf x,2\mathsf x]$; each is less than $2^t$, so by \Cref{lem:dyadic-primes} there are at least $\frac1t\big(\frac{2^t}3-(2^{t/2}+1)t\big)=\frac{2^t}{3t}-2^{t/2}-1$ of them. This exceeds $2^t/(4t)$, because $2^{t/2}\ge24t$ for $t\ge64$, so that $2^t/(12t)\ge2\cdot2^{t/2}>2^{t/2}+1$.
+
+\emph{(b)} By definition $\mathsf y$ is a power of two with $4096t^2\le\mathsf y<8192t^2$, so $\sqrt{2\mathsf y}<128t$ and $\log(2\mathsf y)<14+2\log t\le t/2$ (as $t\ge64$). By \Cref{lem:dyadic-primes}, the primes in $[\mathsf y,2\mathsf y)$, which are those in $(\mathsf y,2\mathsf y]$, have a product whose logarithm is at least $2730t^2-(128t+1)t/2>2600t^2$. Since $K_*+1\le2^{15}t^2$, $\lceil\log(K_*+1)\rceil\le16+2\log t\le t/2$, so $4t(4t+\lceil\log(K_*+1)\rceil)\le18t^2$. So the search for $\Pset$ stops with a product above $2^{4t(4t+\lceil\log(K_*+1)\rceil)}$; every $P\in\Pset$ is less than $2\mathsf y<2^{14}t^2=K_*$, and $K\le\mathsf y<K_*$.
+
+\emph{(c)} The number $T=4t(2\mathsf y-2)$ is non-decreasing in $t$, and at $t=64$ it is $2^{33}-512$; so $\log T>32$, and $T<8t\mathsf y<2^{16}t^3$. Let $\mathsf x=\lceil32\log T\rceil$, so that $64\log T\le2\mathsf x<64\log T+2$ and $2\mathsf x>2048$. The function $\mathsf z\mapsto(\sqrt{\mathsf z}+1)\log\mathsf z/\mathsf z=\log\mathsf z/\sqrt{\mathsf z}+\log\mathsf z/\mathsf z$ is decreasing for $\mathsf z\ge\mathrm e^2$ (both terms have negative derivative there), and at $\mathsf z=2048$ it is less than $46.26\cdot11/2048<1/4$; so $(\sqrt{2\mathsf x}+1)\log(2\mathsf x)<2\mathsf x/4$. By \Cref{lem:dyadic-primes}, the primes in $(\mathsf x,2\mathsf x]$, all odd, have a product whose logarithm is at least $2\mathsf x/3-2\mathsf x/4=2\mathsf x/12>\log T$. These primes are below $2\mathsf y'$, since $2\mathsf x<64\log T+2<128\log^2T\le\mathsf y'$; so the search for $\Rset$ stops with a product above $T$ at a prime at most $2\mathsf x<65\log T$.
+\end{proof}
+
+\paragraph{Samplers.} The algorithms draw their randomness from fair coins, through the samplers below. Each \emph{capped} sampler repeats a draw until it succeeds, but at most a fixed number of times, and then is \emph{exhausted}. We couple it with the \emph{exact} sampler that continues the same sequence of draws until it succeeds: the two return the same value unless the capped one is exhausted.
+
+\begin{lemma}[Samplers]\label{lem:samplers}\leanref{lem:samplers}
+Let $t\ge64$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Paillier primes.} The prime sampler draws integers uniform in $[2^{t-1},2^t)$, at most $32t\lceil\log(\lambda+2)\rceil^2$ times, and returns the first one that the deterministic primality test of Agrawal, Kayal and Saxena \cite[Theorems~4.1 and~5.1]{aks04} accepts; for the second prime of a modulus it also rejects the first prime. Each draw succeeds with probability at least $1/(4t)$, so the sampler is exhausted with probability at most $\mathrm e^{-8\lceil\log(\lambda+2)\rceil^2}$. If neither sampler of a modulus $N=pq$ is exhausted, $(p,q)$ is uniform among ordered pairs of distinct primes in $[2^{t-1},2^t)$, as in \Cref{asm:dcr}.
+\item \emph{Units.} The unit sampler for a modulus $N$ draws $4t$ fair bits, at most $128t^2$ times, and returns the first integer that is below $N^2$ and coprime to $N$; if exhausted, it returns $1$. Each draw succeeds with probability at least $1/64$, so it is exhausted with probability at most $\mathrm e^{-2t^2}$. It always returns a unit, and if not exhausted, a uniform one.
+\item \emph{Field elements and lift coins.} For a prime $r<2^t$, the field sampler draws $\lceil\log r\rceil$ fair bits, at most $t^2$ times, and returns the first integer below $r$; if exhausted, it returns $0$. Each draw succeeds with probability greater than $1/2$, so it is exhausted with probability less than $2^{-t^2}$. Every $r\in\Rset$ is less than $2^t$, so the field sampler serves the entries of the matrices $\bA_r$, the uniform branch of $\Drep_{\tau_r}$, and the coins of the lifted reads.
+\item \emph{Exact draws.} If test (6) holds, then $\tau_r$ is a power of two at most $1/16$, and the branch of $\Drep_{\tau_r}$ is drawn exactly from $\log(1/\tau_r)$ fair bits. Every bundle that the scheme produces has a power of two of lanes, so a uniform lane of it is selected exactly from fair bits.
+\item \emph{Invertible matrices.} For an odd prime $r$ and $\mathsf r\ge1$, a uniform matrix in $\F_r^{\mathsf r\times{\mathsf r}}$ is invertible with probability greater than $1/2$; so a sampler that draws uniform matrices until one is invertible, at most $\mathsf N\ge1$ times, is exhausted with probability less than $2^{-\mathsf N}$.
+\item \emph{Coupling.} Couple each capped sampler with its exact sampler as above. A run of an algorithm that makes at most $\mathsf m$ capped draws, each exhausted with probability at most $\mathfrak e$ conditional on everything computed before it, equals its run with exact draws except with probability at most $\mathsf m\mathfrak e$; so the two outputs are within statistical distance $\mathsf m\mathfrak e$.
+\end{enumerate}
+Consequently $\KeyGen(1^\lambda,1^L)$ of \Cref{cons:levelled} exhausts a prime sampler with probability at most $2(L+1)(\Gamma+1)\mathrm e^{-8\lceil\log(\lambda+2)\rceil^2}$.
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} By \Cref{lem:prime-counts}(a), an integer uniform in $[2^{t-1},2^t)$, drawn from $t-1$ fair bits, is a prime other than a given prime with probability greater than $1/(2t)-2^{1-t}\ge1/(4t)$; so $32tv^2$ draws all fail with probability at most $(1-1/(4t))^{32tv^2}\le\mathrm e^{-8v^2}$. The test of \cite[Theorem~4.1]{aks04} is exact, so an accepted draw is uniform among the eligible primes.
+
+\emph{(b)} As $N\ge2^{2t-2}$, a draw is below $N^2$ with probability at least $1/16$, and is then uniform in $[0,N^2)$, where a fraction $(1-1/p)(1-1/q)\ge1/2$ is coprime to $N$; and $(63/64)^{128t^2}\le\mathrm e^{-2t^2}$.
+
+\emph{(c)} A draw succeeds with probability $r/2^{\lceil\log r\rceil}>1/2$. By \Cref{lem:prime-counts}(c) and $t\ge64$, every $r\in\Rset$ is less than $65\log T<65(16+3\log t)<2^t$.
+
+\emph{(d)} By definition $\tau_r$ is a power of two, at most $1/16$ by test (6), and the bundle sizes $1$, $\nu_L$ and $\nu$ are powers of two.
+
+\emph{(e)} The $i$-th row of a uniform matrix lies in the span of the previous rows with probability at most $r^{i-1-\mathsf r}$, and $\sum_{i\le{\mathsf r}}r^{i-1-\mathsf r}<1/(r-1)\le1/2$.
+
+\emph{(f)} By a union bound over the capped draws, in the order in which the run makes them and each conditional on everything before it, some draw is exhausted with probability at most $\mathsf m\mathfrak e$; outside this event the two runs coincide, and two random variables that coincide outside an event are within statistical distance its probability.
+
+Finally, $\KeyGen$ samples $L+1+L\Gamma\le(L+1)(\Gamma+1)$ moduli, with two primes each.
+\end{proof}
+
+Part (e) bounds the rejection sampling of invertible matrices, which the security proof implements as in the next paragraph; the capped samplers enter it through (f), as a statistical distance bounded by the probabilities of exhaustion.
+
+\paragraph{Sampling in reductions.}\phantomsection\label{app:sampling} The reductions of \Cref{sec:p1-security,app:amplification} are circuits with uniform random bits, for a dimension $n\ge16$. We describe them as drawing uniform elements of finite sets and biased coins, implemented as follows. A \emph{scalar draw}, of a uniform element of a set of $\mathfrak m\ge2$ elements (an element of $\F_r$ or of $\F_r\setminus\{0\}$, or an index), proposes $\lceil\log\mathfrak m\rceil$ fair bits and accepts if they encode a number below $\mathfrak m$, which happens with probability greater than $1/2$. A \emph{matrix draw}, of a uniform $\mathsf r\times{\mathsf r'}$ matrix of rank $\mathsf r$ with $\mathsf r\le{\mathsf r'}\le3n+1$, proposes a matrix whose entries are scalar draws and accepts if it has rank $\mathsf r$; with exact entries a proposal fails with probability at most $\sum_{i<\mathsf r}r^{i-\mathsf r'}<1/(r-1)\le1/2$, as in \Cref{lem:syndrome}(d). After $4n$ failed proposals a draw returns a fixed element. A \emph{biased coin} compares $n$ fair bits, read as an integer, with an integer cutoff below $2^n$ given by hardwired integers; its bias is the exact one rounded down to a multiple of $2^{-n}$. Couple each draw and coin with its exact version. A scalar draw differs from it only if all $4n$ proposals fail, with probability below $2^{-4n}$; a matrix draw only if this happens to one of its at most $4n(3n+1)^2$ entry draws or to its own proposals, with probability at most $(1+4n(3n+1)^2)2^{-4n}\le2^{-n}$, as $1+4n(3n+1)^2<2^{3n}$ for $n\ge16$; and a coin with probability at most $2^{-n}$. Each draw and each coin uses gates of its own (its comparisons), so a circuit $\mathcal C$ makes at most $|\mathcal C|$ draws, not counting the entry draws inside a matrix draw, and at most $|\mathcal C|$ coins. By a union bound over them, in the order in which they are made, its output is within statistical distance $2|\mathcal C|\cdot2^{-n}$ of its output with exact draws and coins. We analyse every reduction with exact draws and add this term at the end. Finally, the signed difference of the two acceptance probabilities of a circuit with random coins is the average, over its coins, of the signed differences with the coins fixed; so fixing the coins to a suitable value, with at most three more gates (for the constants), gives a deterministic circuit whose difference is at least as large in absolute value.
+

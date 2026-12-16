@@ -1,0 +1,101 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}%
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise]{cleveref}
+\hypersetup{pdftitle={Fully Homomorphic Encryption from Circular Variants of DCR and LPN, or of Group-Action Diffie-Hellman},pdfauthor={Aparna Gupte, Seyoon Ragavan, Vinod Vaikuntanathan}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{mainthm}{Theorem}%
+\crefname{mainthm}{Theorem}{Theorems}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{construction}{Construction}{Constructions}
+\crefname{claim}{Claim}{Claims}
+
+\definecolor{leangreen}{RGB}{0,110,70}
+\definecolor{leanbg}{RGB}{226,242,234}
+\newcommand{\leanrepo}{https://github.com/sragavan99/fhe-dcr-lpn-groupactions}
+\newcommand{\leancommit}{main}
+\makeatletter
+\newcommand{\leanentry}[5]{\@namedef{lean@entry@#1}{\@nameuse{lean@badge@#5}{#2}{#3}{#4}}}
+\newcommand{\lean@arrow}{\ensuremath{\nearrow}}
+\newcommand{\lean@box}[1]{\pretolerance=-1\relax\hfil\penalty5000\hfilneg\colorbox{leanbg}{\normalfont\scriptsize\ttfamily\frenchspacing\color{leangreen}#1}\hspace{0.4em}}
+\newcommand{\lean@link}[2]{\href{#1}{\textcolor{leangreen}{#2~\lean@arrow}}}
+\@namedef{lean@badge@full}#1#2#3{\lean@box{\lean@link{#2}{Lean:~#1}~$\cdot$~\lean@link{#3}{proof}}}
+\@namedef{lean@badge@partial}#1#2#3{\lean@box{\lean@link{#2}{Lean,~partial:~#1}~$\cdot$~\lean@link{#3}{proof}}}
+\@namedef{lean@badge@def}#1#2#3{\lean@box{\lean@link{#2}{Lean:~#1}}}
+\@namedef{lean@badge@defvariant}#1#2#3{\lean@box{\lean@link{#2}{Lean,~variant:~#1}}}
+\newcommand{\leanextra}[4]{\@ifundefined{lean@extra@#1}{\@namedef{lean@extra@#1}{}}{}\expandafter\g@addto@macro\csname lean@extra@#1\endcsname{\lean@box{\lean@link{#3}{Lean:~#2}~$\cdot$~\lean@link{#4}{proof}}}}
+\newcommand{\leanref}[1]{\ifcsname lean@entry@#1\endcsname\@nameuse{lean@entry@#1}\fi\ifcsname lean@extra@#1\endcsname\@nameuse{lean@extra@#1}\fi\ignorespaces}
+\makeatother
+\InputIfFileExists{leanlinks}{}{}
+\setlength{\emergencystretch}{1em}%
+
+\input{macros-shared}%
+\input{macros}%
+
+\title{Fully Homomorphic Encryption from Circular Variants of DCR and LPN, or of Group-Action Diffie--Hellman}
+\author{Aparna Gupte\\ MIT\\ \href{mailto:agupte@mit.edu}{\texttt{agupte@mit.edu}}
+\and Seyoon Ragavan\\ MIT\\ \href{mailto:sragavan@mit.edu}{\texttt{sragavan@mit.edu}}
+\and Vinod Vaikuntanathan\\ MIT \& RESI\\ \href{mailto:vinodv@mit.edu}{\texttt{vinodv@mit.edu}}}
+\date{\today}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+\input{sections/abstract}
+\newpage
+\input{sections/ai_statement}
+\newpage
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+\input{sections/intro}
+\input{sections/overview}
+\input{sections/open}
+\input{sections/prelims}
+\part{Levelled and fully homomorphic encryption from DCR and LPN}\label{part:dcr}
+\input{sections/p1_setup}
+\input{sections/p1_read}
+\input{sections/p1_gates}
+\input{sections/p1_levelled}
+\input{sections/p1_security}
+\input{sections/p1_cycle}
+\input{sections/p1_limits}
+\part{Levelled and fully homomorphic encryption from group-action Diffie--Hellman, with a quantum evaluator}\label{part:ga}
+\input{sections/g_setup}
+\input{sections/g_transition}
+\input{sections/g_read}
+\input{sections/g_levelled}
+\input{sections/g_cycle}
+\input{sections/g_assumption}
+\bibliographystyle{alpha}
+\bibliography{refs}
+\appendix
+\input{sections/app_primes}
+\input{sections/app_circuit}
+\input{sections/app_params}
+\input{sections/app_amplification}
+\input{sections/app_kdm}
+\input{sections/app_g_instance}
+\input{sections/app_g_qfhe}
+\IfFileExists{sections/app_g_params.tex}{\input{sections/app_g_params}}{}
+\end{document}
+

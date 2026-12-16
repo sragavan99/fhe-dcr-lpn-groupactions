@@ -1,0 +1,186 @@
+\section{Reading a masked exponent by a low-degree polynomial}\label{sec:p1-read}
+
+This section writes Paillier decryption under a modulus $N$ as a polynomial of low degree in the indicator bits of sparse masks, whose monomials the transition key encrypts under the next modulus $N'$. The target of this read is not yet a bit but a bounded integer lift $\Phi_c(\bz(\bff))=N\mu+k+lN^2$ of the plaintext $\mu$ of a unit $c$, with a small carry $k$ and a bounded winding $l$ (\Cref{lem:bounded-lift}), from which \Cref{sec:p1-gates} computes a gate; and the read uses the bits of $D^{(Q)}_N$ rather than those of $D_N$ because the factor $Q$ that this exponent puts on the plaintext cancels the factor $Q^{-1}$ that the recombination by the Chinese remainder theorem introduces. Every statement holds for every fixed transition key; the only randomness is that of the public coins with which the evaluator lifts residues to integers.
+
+In \Cref{sec:p1-read-keys} we define the indicator variables, the dictionary of monomials that a transition key encrypts (\Cref{def:dictionary}), and transition keys (\Cref{def:transition-key}); only monomials that can be non-zero on a sparse mask are encrypted (\Cref{lem:poly}). \Cref{sec:p1-read-reads} writes every linear form of the masked key bits modulo $r$ as an affine function of the indicator bits (\Cref{lem:masked-read}) and, after a random centred lift, its residue as a polynomial of low degree in them (\Cref{lem:residue-poly}); \Cref{lem:interval-failure} bounds the probability that a lift leaves the interval on which this holds. \Cref{sec:p1-read-decpoly} combines the residues of the checksums of \Cref{sec:p1-checksums} into the decryption polynomial $\Phi_c$, a bounded lift of the plaintext (\Cref{lem:bounded-lift}).
+
+\subsection{Masks, the dictionary and transition keys}\label{sec:p1-read-keys}
+
+\paragraph{Indicator variables.} For $r\in\Rset$, $1\le j\le d_r$ and $a\in\F_r\setminus\{0\}$ there is an \emph{indicator variable} $z_{r,j,a}$, of \emph{field} $r$ and \emph{coordinate} $j$; there are $V=\sum_{r\in\Rset}d_r(r-1)$ of them. For a set $I$ of indicator variables, the monomial $z_I$ is their product, $z_\emptyset=1$, and $I_r$ is the set of variables of field $r$ in $I$. A \emph{mask} is a family $\bff=(\bff_r)_{r\in\Rset}$ of vectors $\bff_r\in\F_r^{d_r}$; it is \emph{admissible} if $\wt(\bff_r)\le w_r$ for every $r\in\Rset$. The \emph{true point} $\bz(\bff)\in\{0,1\}^V$ of a mask has the coordinates $z_{r,j,a}(\bff)=[f_{r,j}=a]$, where $f_{r,j}$ is the $j$-th coordinate of $\bff_r$; we write $z_{r,j,a}(\bff)$ and $z_I(\bff)$ for the values of $z_{r,j,a}$ and $z_I$ at $\bz(\bff)$.
+
+\paragraph{Multilinear polynomials.} The evaluation key encrypts only monomials $z_I$, products of distinct variables, so we work with multilinear polynomials, in which no variable occurs squared. Every function $\mathfrak F$ on $\{0,1\}^V$ is given by exactly one multilinear polynomial, $\mathfrak F=\sum_I\hat{\mathfrak F}(I)\,z_I$ with
+\[
+\hat{\mathfrak F}(I)=\sum_{I'\subseteq I}(-1)^{|I\setminus I'|}\mathfrak F(\mathbf 1_{I'}),
+\]
+where $\mathbf 1_{I'}$ is the point with ones exactly on $I'$. (This is Möbius inversion: substituting $\mathfrak F(\mathbf 1_{I'})=\sum_{I''\subseteq I'}\hat{\mathfrak F}(I'')$ and exchanging the sums leaves only the term $I''=I$.) We call $\hat{\mathfrak F}(I)$ the \emph{coefficient} of $\mathfrak F$ at $I$. In particular, if $\mathfrak F$ takes integer values, its multilinear polynomial has integer coefficients. Replacing every positive power of a variable by the variable itself turns a polynomial into the multilinear polynomial of the same function on $\{0,1\}^V$, and does not raise the degree in the variables of any field. All polynomials in the indicator variables below are multilinear, reduced in this way after every product.
+
+\paragraph{The dictionary.} At the true point of an admissible mask, at most one variable of each coordinate is $1$, and at most $w_r$ variables of field $r$ are $1$. So a monomial with two variables of one coordinate, or with more than $w_r$ variables of field $r$, is $0$ at every admissible mask, and the transition key need not encrypt it.
+
+\begin{definition}[Dictionary]\label{def:dictionary}\leanref{def:dictionary}
+The \emph{dictionary} $\mathcal I$ is the set of sets $I$ of indicator variables such that, for every $r\in\Rset$, $I_r$ has at most $g_r$ variables and no two variables of $I_r$ have the same coordinate. Its size is $J=|\mathcal I|$. We order $\mathcal I$ by size, and sets of the same size lexicographically, comparing their variables listed in increasing order, where $z_{r,j,a}$ precedes $z_{r',j',a'}$ if $(r,j,a)$ precedes $(r',j',a')$ lexicographically.
+\end{definition}
+
+Every subset of a set in $\mathcal I$ is in $\mathcal I$; in particular $\emptyset\in\mathcal I$. Call a set $I$ of indicator variables \emph{vanishing} if $z_I(\bff)=0$ for every admissible mask $\bff$. The next lemma says that a polynomial whose degree in the variables of each field $r$ is at most $4W_r$, such as the polynomial of a NAND gate in \Cref{sec:p1-gates}, agrees at every admissible mask with its terms in the dictionary, and that these terms can be computed from the terms in the dictionary of its factors.
+
+\begin{lemma}[Polynomial representation]\label{lem:poly}\leanref{lem:poly}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item A set $I$ of indicator variables is vanishing if and only if, for some $r\in\Rset$, two variables of $I_r$ have the same coordinate or $I_r$ has more than $w_r$ variables. Every set that contains a vanishing set is vanishing. A set $I$ with $|I_r|\le4W_r$ for every $r\in\Rset$ is in $\mathcal I$ if and only if it is not vanishing.
+\item Let $\mathfrak F$ be a function on $\{0,1\}^V$ with rational values whose multilinear polynomial has degree at most $4W_r$ in the variables of each field $r\in\Rset$. Then for every admissible mask $\bff$,
+\[
+\mathfrak F(\bz(\bff))=\sum_{I\in\mathcal I}\hat{\mathfrak F}(I)\,z_I(\bff).
+\]
+\item For functions $\mathfrak F_1,\mathfrak F_2$ on $\{0,1\}^V$ and every set $I$, the coefficient of $\mathfrak F_1\mathfrak F_2$ at $I$ is $\sum\hat{\mathfrak F}_1(I_1)\hat{\mathfrak F}_2(I_2)$ over the pairs of sets with $I_1\cup I_2=I$. If $I$ is not vanishing, neither is any set in this sum.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} If two variables $z_{r,j,a}$, $z_{r,j,a'}$ with $a\ne a'$ lie in $I$, then $z_I(\bff)=0$, since $f_{r,j}$ cannot equal both $a$ and $a'$. If the variables of $I_r$ have distinct coordinates and there are more than $w_r$ of them, then $z_I(\bff)=1$ forces more than $w_r$ non-zero coordinates of $\bff_r$, which an admissible mask does not have. Conversely, if neither holds for any $r$, let $\bff_r$ have the coordinate $f_{r,j}=a$ for every $z_{r,j,a}\in I_r$ and $0$ elsewhere; this mask is admissible and $z_I(\bff)=1$. The two conditions are inherited by every larger set. Finally, let $|I_r|\le4W_r$ for every $r$. If two variables of some $I_r$ share a coordinate, then $I$ is vanishing and not in $\mathcal I$. Otherwise $|I_r|\le d_r$ for every $r$, so $|I_r|\le g_r=\min(4W_r,w_r,d_r)$ holds exactly when $|I_r|\le w_r$; hence $I\in\mathcal I$ exactly when $I$ is not vanishing.
+
+\emph{(b)} The multilinear polynomial gives $\mathfrak F(\bz(\bff))=\sum_I\hat{\mathfrak F}(I)z_I(\bff)$, over all sets $I$. If $\hat{\mathfrak F}(I)\ne0$, then $|I_r|\le4W_r$ for every $r$, so by (a) either $I\in\mathcal I$ or $I$ is vanishing, and then $z_I(\bff)=0$.
+
+\emph{(c)} On $\{0,1\}^V$, $z_{I_1}z_{I_2}=z_{I_1\cup I_2}$, so $\sum_{I_1,I_2}\hat{\mathfrak F}_1(I_1)\hat{\mathfrak F}_2(I_2)z_{I_1\cup I_2}$ is a multilinear polynomial of $\mathfrak F_1\mathfrak F_2$; by uniqueness its coefficients are those of $\mathfrak F_1\mathfrak F_2$. If $I_1$ or $I_2$ were vanishing, so would be $I_1\cup I_2=I$, by (a).
+\end{proof}
+
+Since every subset of a set in $\mathcal I$ is in $\mathcal I$, (c) shows that the coefficients of a product at the sets in $\mathcal I$ depend only on the coefficients of its factors at sets in $\mathcal I$. So a product can be computed with all other terms discarded after every multiplication; by the last sentence of (c), the same holds if only the vanishing sets are discarded. The dictionary is smaller than the set of all monomials of low degree, since each field has its own degree bound and each coordinate contributes at most one variable.
+
+\begin{lemma}[Size of the dictionary]\label{lem:dictionary-count}\leanref{lem:dictionary-count}
+\[
+J=\prod_{r\in\Rset}\ \sum_{j=0}^{g_r}\binom{d_r}{j}(r-1)^j .
+\]
+\end{lemma}
+
+\begin{proof}
+A set $I\in\mathcal I$ is determined by the sets $I_r$, $r\in\Rset$, which can be chosen independently. For each $r$, a set $I_r$ of $j\le g_r$ variables with distinct coordinates is given by $j$ of the $d_r$ coordinates and a non-zero element of $\F_r$ for each of them, in $\binom{d_r}{j}(r-1)^j$ ways ($g_r\le d_r$).
+\end{proof}
+
+\begin{definition}[Transition key]\label{def:transition-key}\leanref{def:transition-key}
+Let $N$ and $N'$ be moduli; $N'=N$ is allowed. Let $\bx\in\{0,1\}^{4t}$ be the bits of $D^{(Q)}_N$, that is, $D^{(Q)}_N=\sum_{i<4t}x_i2^i$ (\Cref{lem:paillier}(c)). A \emph{transition key from $N$ to $N'$} with an admissible \emph{mask} $\bff=(\bff_r)_{r\in\Rset}$ consists of
+\begin{enumerate}[label=(\roman*)]
+\item for each $r\in\Rset$, a matrix $\bA_r\in\F_r^{4t\times d_r}$ and the \emph{masked exponent} $\by_r=\bA_r\bff_r+\bx\in\F_r^{4t}$, with the bits of $\bx$ read in $\F_r$; and
+\item for each $I\in\mathcal I$, a unit of $\Z^*_{N'^2}$ whose plaintext is $z_I(\bff)$, the value of $z_I$ at the true point; we write $\Enc_{N'}(z_I)$ for this unit.
+\end{enumerate}
+Its public part is $N$, $N'$, the pairs $(\bA_r,\by_r)$ and the $J$ units $\Enc_{N'}(z_I)$, in the order of $\mathcal I$. The mask is secret.
+\end{definition}
+
+A statement holds \emph{for every fixed transition key} if it holds for all values of $N$, $N'$, the admissible mask $\bff$, the matrices $\bA_r$ and the units $\Enc_{N'}(z_I)$ allowed by \Cref{def:transition-key}. The schemes sample these values: key generation (\Cref{cons:levelled,cons:closed}) draws $\bA_r$ uniformly, draws $\bff_r$ from $\Drep_{\tau_r}^{d_r}$ and replaces it by $\mathbf 0$ if its weight exceeds $w_r$, and encrypts the monomials with fresh coins. No lemma of this section or of \Cref{sec:p1-gates} uses these distributions, the randomizers of the units $\Enc_{N'}(z_I)$, or any relation between $N$ and $N'$. This is why the closed scheme of \Cref{sec:p1-cycle}, which uses one transition key from $N$ to $N$, can cite them unchanged.
+
+\subsection{Reads and their residues}\label{sec:p1-read-reads}
+
+Fix a transition key and $r\in\Rset$. A \emph{read} at $r$ takes a public vector $\bomega\in\F_r^{4t}$ and expresses $\bomega^\top\bx$ through public data and the mask.
+
+\begin{lemma}[The read]\label{lem:masked-read}\leanref{lem:masked-read}
+For every matrix $\bA_r\in\F_r^{4t\times d_r}$, all vectors $\bff_r\in\F_r^{d_r}$ and $\bx\in\F_r^{4t}$ with $\by_r=\bA_r\bff_r+\bx$, and every $\bomega\in\F_r^{4t}$,
+\[
+\bomega^\top\bx=\bomega^\top\by_r-(\bA_r^\top\bomega)^\top\bff_r\qquad\text{in }\F_r .
+\]
+Moreover, with $\kappa_{j,a}=\res{-a\,(\bA_r^\top\bomega)_j}{r}$ for $1\le j\le d_r$ and $a\in\F_r\setminus\{0\}$,
+\[
+\bomega^\top\bx\equiv\res{\bomega^\top\by_r}{r}+\sum_{j=1}^{d_r}\sum_{a\ne0}\kappa_{j,a}\,z_{r,j,a}(\bff)\pmod r .
+\]
+\end{lemma}
+
+\begin{proof}
+The first identity holds because $\bomega^\top\by_r=\bomega^\top\bA_r\bff_r+\bomega^\top\bx$ and $(\bA_r^\top\bomega)^\top\bff_r=\bomega^\top\bA_r\bff_r$. For the second, every coordinate satisfies $f_{r,j}=\sum_{a\ne0}a\,z_{r,j,a}(\bff)$ in $\F_r$, since exactly one indicator of a non-zero coordinate is $1$ and none of a zero coordinate. Hence $-(\bA_r^\top\bomega)^\top\bff_r=\sum_j\sum_{a\ne0}\big(-a(\bA_r^\top\bomega)_j\big)z_{r,j,a}(\bff)$ in $\F_r$.
+\end{proof}
+
+The identity uses no property of $\bff_r$; it holds for a mask that key generation replaced by $\mathbf 0$ as well. (It is the algebra of a masked input in \cite[Protocol~3]{cky25} and \cite[Section~4.4.2]{bcgiks19}, where the monomials of the mask are secret-shared over one field instead of encrypted.)
+
+\paragraph{Lifted reads.} \Cref{lem:masked-read} gives $\bomega^\top\bx$ as a residue modulo $r$ of a sum with at most $\wt(\bff_r)\le w_r$ non-zero terms. To turn it into an integer that is small with high probability, we lift each coefficient to an integer of mean zero, and the constant to its centred residue: for an integer $\mathfrak u$, $\res{\mathfrak u}{r}^{\mathrm{cen}}$ is the integer congruent to $\mathfrak u$ modulo $r$ in $\{-(r-1)/2,\dots,(r-1)/2\}$. The \emph{lifted read} of $\bomega$ at $r$ draws, for every $j\le d_r$ and $a\ne0$, a uniform element of $\{0,\dots,r-1\}$ with fresh coins, and sets $\tilde\kappa_{j,a}=\kappa_{j,a}-r$ if that element is less than $\kappa_{j,a}$, and $\tilde\kappa_{j,a}=\kappa_{j,a}$ otherwise. So $\tilde\kappa_{j,a}$ equals $\kappa_{j,a}-r$ with probability $\kappa_{j,a}/r$, and $|\tilde\kappa_{j,a}|\le r-1$, since $\kappa_{j,a}=0$ gives $\tilde\kappa_{j,a}=0$. It returns the integer affine form
+\[
+Y=\res{\bomega^\top\by_r}{r}^{\mathrm{cen}}+\sum_{j=1}^{d_r}\sum_{a\ne0}\tilde\kappa_{j,a}\,z_{r,j,a}
+\]
+in the indicator variables of $r$. Its \emph{interval event} is $|Y(\bz(\bff))|\le W_r$. The vector $\bomega$, the coefficients $\kappa_{j,a}$ and the coins are public, and the evaluator chooses the coins. (Centring the constant as well as the coefficients lowers the half-width $W_r$ that the reads need.)
+
+\paragraph{Residue polynomials.} On an interval of $2W_r+1$ consecutive integers, the predicate $[Y\equiv s\pmod r]$ agrees with a polynomial in $Y$ of degree at most $2W_r$, which Newton's interpolation formula gives with integer coefficients in the basis of binomial coefficients. For $s\in\{0,\dots,r-1\}$ let
+\[
+\chi_{r,s}(Y)=\sum_{i=0}^{2W_r}\bigg(\sum_{i'=0}^{i}(-1)^{i-i'}\binom{i}{i'}\big[i'-W_r\equiv s\ (\mathrm{mod}\ r)\big]\bigg)\binom{Y+W_r}{i}.
+\]
+For a lifted read $Y$, we write $\chi_{r,s}(Y)$ also for the multilinear polynomial in the indicator variables of $r$ that agrees with $\chi_{r,s}(Y(\bz))$ at every $\bz\in\{0,1\}^V$.
+
+\begin{lemma}[Lifted reads and residue polynomials]\label{lem:residue-poly}\leanref{lem:residue-poly}
+Fix a transition key, $r\in\Rset$, $\bomega\in\F_r^{4t}$ and $s\in\{0,\dots,r-1\}$, and let $Y$ be the lifted read of $\bomega$ at $r$.
+\begin{enumerate}[label=(\alph*)]
+\item Every $\tilde\kappa_{j,a}$ lies in $\{\kappa_{j,a}-r,\kappa_{j,a}\}$, is congruent to $\kappa_{j,a}$ modulo $r$, and has mean $0$. For every choice of the coins, $Y(\bz(\bff))\equiv\bomega^\top\bx\pmod r$.
+\item For every choice of the coins, the multilinear polynomial $\chi_{r,s}(Y)$ has integer coefficients, involves only variables of field $r$ and has degree at most $2W_r$, and at every $\bz\in\{0,1\}^V$ with $|Y(\bz)|\le W_r$ its value is $[Y(\bz)\equiv s\pmod r]$.
+\item On the interval event, the value of $\chi_{r,s}(Y)$ at the true point is $[\bomega^\top\bx\equiv s\pmod r]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} The range and the residue hold by definition, and the mean is $(\kappa-r)\cdot\kappa/r+\kappa\cdot(1-\kappa/r)=0$ for $\kappa=\kappa_{j,a}$. Since $\tilde\kappa_{j,a}\equiv\kappa_{j,a}$ and $\res{\bomega^\top\by_r}{r}^{\mathrm{cen}}\equiv\res{\bomega^\top\by_r}{r}\pmod r$, the congruence for $Y(\bz(\bff))$ is the second statement of \Cref{lem:masked-read}.
+
+\emph{(b)} We first claim that $\chi_{r,s}$ maps every integer $\mathfrak v$ to an integer, as its coefficients and $\binom{\mathfrak v+W_r}{i}$ are integers, and that $\chi_{r,s}(\mathfrak v)=[\mathfrak v\equiv s\pmod r]$ when $|\mathfrak v|\le W_r$, by Newton's forward-difference formula: the inner sum is the $i$-th forward difference at $0$ of $\mathfrak u\mapsto[\mathfrak u-W_r\equiv s\pmod r]$.
+
+Now $\chi_{r,s}(Y(\bz))$ is a polynomial of degree at most $2W_r$ in the variables of field $r$, and in no others, because $\chi_{r,s}$ has degree at most $2W_r$ and $Y$ is affine in these variables; so its multilinear polynomial has the same property. At every Boolean point its value is $\chi_{r,s}$ of the integer $Y(\bz)$, an integer, so by Möbius inversion its coefficients are integers. The value on the interval is the claim above with $\mathfrak v=Y(\bz)$.
+
+\emph{(c)} On the interval event, (b) at $\bz=\bz(\bff)$ gives $[Y(\bz(\bff))\equiv s\pmod r]$, which is $[\bomega^\top\bx\equiv s\pmod r]$ by (a).
+\end{proof}
+
+The coefficients of $\chi_{r,s}(Y)$ can be computed by Möbius inversion: the coefficient at a set $I$ needs the $2^{|I|}$ values of $\chi_{r,s}$ at $Y(\mathbf 1_{I'})$ for $I'\subseteq I$. By \Cref{lem:poly}(c), the slots of \Cref{sec:p1-gates} need the coefficients at sets in $\mathcal I$ only; every subset of such a set is in $\mathcal I$, so $2^{|I|}\le J$, and all these coefficients take at most $J^2$ evaluations. The values are taken at integers $\mathfrak v$ with $|\mathfrak v|\le(r-1)(1+d_r(r-1))$, since every $|\tilde\kappa_{j,a}|\le r-1$, and $|\chi_{r,s}(\mathfrak v)|\le(2W_r+1)\,2^{2W_r}(|\mathfrak v|+3W_r)^{2W_r}$, since the inner sums are at most $2^{2W_r}$ in absolute value. So every coefficient has bit length polynomial in $W_r$, $r$ and $d_r$.
+
+\paragraph{Interval failures.} \Cref{lem:residue-poly}(c) needs the interval event. The next lemma bounds the probability that a read fails, over its own coins only and conditional on everything computed before it, and then over a whole computation. Only the weight of the mask enters: at the true point, a lifted read is the centred constant plus a sum of at most $w_r$ independent centred terms.
+
+\begin{lemma}[Interval failures]\label{lem:interval-failure}\leanref{lem:interval-failure}
+Fix a transition key and $r\in\Rset$. Consider a lifted read at $r$ whose vector $\bomega$ may depend on everything computed before the read, and whose coins are fresh: uniform, and independent of $\bomega$ and of everything computed before the read. Then, conditional on everything computed before the read,
+\[
+\Pr\big[|Y(\bz(\bff))|>W_r\big]\le2\exp\Big(-\frac{2(W_r-(r-1)/2)^2}{w_rr^2}\Big).
+\]
+Consequently, for a computation that makes lifted reads at one or more fixed transition keys, every read with fresh coins, the probability that some read violates its interval event is at most $\max_{r\in\Rset}2\exp(-2(W_r-(r-1)/2)^2/(w_rr^2))$ times the largest number of lifted reads the computation can make.
+\end{lemma}
+
+\begin{proof}
+Condition on everything computed before the read; then $\bomega$ and the coefficients $\kappa_{j,a}$ are fixed, and the coins are uniform. At the true point the only indicators equal to $1$ are $z_{r,j,f_{r,j}}$ with $f_{r,j}\ne0$, so
+\[
+Y(\bz(\bff))=\res{\bomega^\top\by_r}{r}^{\mathrm{cen}}+\sum_{j:\,f_{r,j}\ne0}\tilde\kappa_{j,f_{r,j}} .
+\]
+The sum has at most $\wt(\bff_r)\le w_r$ terms, which are independent (they use the coins of distinct pairs $(j,a)$), have mean $0$ and take values in intervals of length $r$ (\Cref{lem:residue-poly}(a)). Since $|\res{\bomega^\top\by_r}{r}^{\mathrm{cen}}|\le(r-1)/2$, the event $|Y(\bz(\bff))|>W_r$ forces the sum to have absolute value greater than $W_r-(r-1)/2$. If the sum has no terms, the event is impossible, as $W_r\ge(r-1)/2$; if $W_r=(r-1)/2$, the bound is at least $2$. Otherwise \Cref{lem:hoeffding} with $\mathfrak d=W_r-(r-1)/2$, $\mathsf L=r$ and at most $w_r$ terms bounds the probability by $2\exp(-2(W_r-(r-1)/2)^2/(w_rr^2))$.
+
+The second statement follows by a union bound over the reads, taken in the order in which the computation makes them, each bounded by the first statement conditional on everything computed before it.
+\end{proof}
+
+The lifts above use exact uniform coins. The algorithms of \Cref{sec:p1-levelled,sec:p1-cycle} draw them with capped samplers, which agree with exact coins except with a small probability (\Cref{lem:samplers}); the analyses there add this probability.
+
+\subsection{The decryption polynomial}\label{sec:p1-read-decpoly}
+
+We now combine the residue polynomials of the checksums into one polynomial. For each $P\in\Pset$, the residues of the checksum $S_P$ (\Cref{sec:p1-checksums}) modulo the primes $r\in\Rset$ determine $S_P$, because $0\le S_P\le T<\prod_rr$; so a sum over all candidate checksums $s$, each weighted by a product of residue polynomials, selects $\mathrm{tab}_P(S_P)$.
+
+Four objects appear in this subsection, and only one of them is approximate. The plaintext $\mu$ of $c$ is an element of $\Z_N$. The residues are exact: at the true point a lifted read $Y_{P,r}$ is congruent to $S_P$ modulo $r$ for every choice of coins, on its interval event the residue polynomials give the indicators $[S_P\equiv s\pmod r]$ exactly (\Cref{lem:residue-poly}), and $S_P$ determines the residue of $X$ modulo $P$ (\Cref{lem:checksum}). The coefficients of $\Phi_c$ are integers, neither reduced nor rounded (\Cref{lem:bounded-lift}(a)); the evaluator computes those at the sets of the dictionary, which give the value of $\Phi_c$ at every admissible mask (\Cref{lem:poly}(b)), and rounding enters only in the slots of \Cref{sec:p1-gates}, which turn the coefficients $\psi_I$ of a polynomial in decryption polynomials into exponents $\round{N'\psi_I}$ modulo $N'$. The approximate object is the bounded lift $\Phi_c(\bz(\bff))$. The recombination of the residues modulo the primes $P\in\Pset$ is exact modulo $Q$, but as an integer it is $X+kQ$ for an unknown $k$ with $0\le k<K$ (\Cref{lem:crt-identity}), and multiplying by $Q^{-1}$ modulo $N^2$ turns this multiple into the carry $k$. So, if every read satisfies its interval event, $\Phi_c(\bz(\bff))$ is $N\mu+k$ modulo $N^2$, and $\Phi_c(\bz(\bff))/N^2$ is the phase $\mu/N$ plus $k/N^2$, modulo $1$. It is not reduced modulo $N^2$: its winding $l$ is bounded but unknown.
+
+\begin{definition}[Decryption polynomial]\label{def:decryption-poly}\leanref{def:decryption-poly}
+Fix a transition key from $N$ and a unit $c\in\Z^*_{N^2}$. For each $P\in\Pset$ and $r\in\Rset$, let $Y_{P,r}$ be the lifted read at $r$ of the reduction of the checksum coefficients $\bomega_P$ of $c$ modulo $r$; the $K|\Rset|$ lifted reads use independent fresh coins. Let
+\[
+\chi_P=\sum_{s=0}^{T}\mathrm{tab}_P(s)\prod_{r\in\Rset}\chi_{r,\res{s}{r}}(Y_{P,r})\qquad\text{and}\qquad\Phi_c=\sum_{P\in\Pset}\chi_P-\res{Q^{-1}}{N^2},
+\]
+as multilinear polynomials in the indicator variables. We call $\Phi_c$ the \emph{decryption polynomial} of $c$. It depends on $c$, on the public part of the transition key and on the coins of the reads.
+\end{definition}
+
+\begin{lemma}[Decryption as a bounded lift]\label{lem:bounded-lift}\leanref{lem:bounded-lift}
+Fix a transition key from $N$, a unit $c\in\Z^*_{N^2}$ with plaintext $\mu$, and the coins of $\Phi_c$.
+\begin{enumerate}[label=(\alph*)]
+\item $\Phi_c$ has integer coefficients and, for every $r\in\Rset$, degree at most $2W_r$ in the variables of field $r$.
+\item If every read $Y_{P,r}$ satisfies its interval event, then
+\[
+\Phi_c(\bz(\bff))=N\mu+k+lN^2\qquad\text{for integers }k,l\text{ with }0\le k<K\text{ and }|l|\le K+2 .
+\]
+\end{enumerate}
+\end{lemma}
+
+We call an integer of this form a \emph{bounded lift} of $\mu$: modulo $N^2$ it is $N\mu$ plus a small \emph{carry} $k$, and its \emph{winding} $l$ is bounded.
+
+\begin{proof}
+\emph{(a)} For each $r$, $\chi_{r,s}(Y_{P,r})$ has integer coefficients and degree at most $2W_r$, and involves only variables of field $r$ (\Cref{lem:residue-poly}(b)). Factors for distinct $r$ involve disjoint sets of variables, so their product is multilinear, with integer coefficients and degree at most $2W_r$ in the variables of each field $r$. The table values and $\res{Q^{-1}}{N^2}$ are integers, and sums do not raise the degree in any field.
+
+\emph{(b)} We evaluate at the true point. Let $\bx$ be the bits of $D^{(Q)}_N$ and $X=\prod_iR_i^{x_i}$, for the representatives $R_i$ of the powers $c_i=\res{c^{2^i}}{N^2}$ (\Cref{lem:rep}). The reduction of $\bomega_P$ modulo $r$ has inner product $S_P\bmod r$ with $\bx$, so by \Cref{lem:residue-poly}(c) the factor of $r$ in the term of $s$ takes the value $[S_P\equiv s\pmod r]$. The product over $r$ is therefore $[S_P\equiv s\pmod{\prod_rr}]$, which is $[S_P=s]$, because $0\le s,S_P\le T<\prod_rr$ (\Cref{lem:checksum}, admissibility). So $\chi_P$ takes the value $\mathrm{tab}_P(S_P)=[\res{X(Q/P)^{-1}}{P}P^{-1}]_{N^2}$ (\Cref{lem:checksum}).
+
+We claim that $\Phi_c(\bz(\bff))\equiv N\mu+k\pmod{N^2}$ with $0\le k<K$. By \Cref{lem:rep}(c), $0<X<Q$, so \Cref{lem:crt-identity} gives $\sum_P(Q/P)\res{X(Q/P)^{-1}}{P}=X+kQ$ with $0\le k<K$. Multiplying by $Q^{-1}$ modulo $N^2$, and using $Q^{-1}(Q/P)\equiv P^{-1}$,
+\[
+\sum_P\chi_P(\bz(\bff))\equiv Q^{-1}(X+kQ)=Q^{-1}X+k\pmod{N^2}.
+\]
+By \Cref{lem:rep}(c) and $c_i\equiv c^{2^i}$, we have $X\equiv\prod_ic_i^{x_i}\equiv c^{D^{(Q)}_N}\equiv1+N\res{Q\mu}{N}\pmod{N^2}$ by \Cref{lem:paillier}(c). As $Q^{-1}\res{Q\mu}{N}\equiv\mu\pmod N$ and $N$ times an integer is determined modulo $N^2$ by that integer modulo $N$, we get $Q^{-1}X\equiv Q^{-1}+N\mu\pmod{N^2}$. Subtracting $\res{Q^{-1}}{N^2}$ proves the claim.
+
+It remains to bound $l=(\Phi_c(\bz(\bff))-N\mu-k)/N^2$. The value $\Phi_c(\bz(\bff))$ is a sum of $K$ residues modulo $N^2$ minus one such residue, so it lies in $[-(N^2-1),K(N^2-1)]$, while $0\le N\mu+k\le N(N-1)+K-1$. Hence $lN^2<KN^2$, and $lN^2\ge-2N^2+N+2-K>-3N^2$ because $K<N^2$. So $-2\le l\le K-1$, and in particular $|l|\le K+2$.
+\end{proof}
+
+The exponent is $D^{(Q)}_N$ rather than $D_N$ because it multiplies the plaintext by $Q$, which cancels the factor $Q^{-1}$ that the scaled recombination introduces; the unknown multiple $kQ$ then becomes the small carry $k$.
+

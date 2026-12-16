@@ -1,0 +1,158 @@
+\section{Paillier encryption, representatives and checksums}\label{sec:p1-setup}
+
+Part~I proves \Cref{thm:p1-levelled,thm:p1-fhe}. Its first three sections build one gate. This section recalls Paillier encryption, fixes the parameters of one transition, and reduces decryption to residues of linear forms of the key bits modulo small primes. \Cref{sec:p1-read} writes these residues as polynomials of low degree in the indicator bits of a sparse mask, and \Cref{sec:p1-gates} turns them into a NAND gate and follows its error along a circuit. \Cref{sec:p1-levelled} assembles the levelled scheme, \Cref{sec:p1-security} proves its security, \Cref{sec:p1-cycle} closes the chain of keys into a cycle, and \Cref{sec:p1-limits} discusses limits and extensions. \Cref{sec:p1-notation} lists the notation of Part~I.
+
+\subsection{Notation}\label{sec:p1-notation}
+
+\Cref{tab:p1-notation} lists the letters of Part~I; the letters of the preliminaries keep their meaning.
+
+\begin{table}[htp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.26\textwidth}p{0.5\textwidth}p{0.2\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$t$; $N=pq$; $N_*=2^{2t-2}$ & bits per prime; modulus; lower bound on $N$ & \Cref{sec:p1-paillier}\\
+$\Enc_N$; $D^{(Q)}_N$, $D_N$ & Paillier encryption; decryption exponents & \Cref{sec:p1-paillier}\\
+$\Pset$, $P$; $K$, $Q$; $K_*$ & CRT primes; their number and product; bound on them & \Cref{def:transition-params}\\
+$\Rset$, $r$; $T$ & small odd primes; bound on the checksums & \Cref{def:transition-params}\\
+$d_r$, $w_r$, $W_r$, $g_r$ & mask width, weight cap, read half-width, degree bound & \Cref{def:transition-params}\\
+$c_i$; $R_i=c_i+\mathsf h_iN^2$; $X$ & public powers; their representatives; selected product & \Cref{lem:rep}\\
+$\bomega_P$, $S_P$, $\mathrm{tab}_P$; $s$ & checksum coefficients, checksum, table; a value of a checksum & \Cref{sec:p1-checksums}\\
+$\bx$; $\bA_r$, $\bff_r$, $\by_r$ & bits of $D^{(Q)}_N$; matrix, mask, masked exponent & \Cref{def:transition-key}\\
+$z_{r,j,a}$, $V$; $z_I$, $I_r$; $\bz(\bff)$ & indicator variables, their number; monomials, variables of field $r$ in $I$; true point & \Cref{sec:p1-read-keys}\\
+$\mathfrak F$, $\hat{\mathfrak F}(I)$ & function on $\{0,1\}^V$; its coefficient at $I$ & \Cref{sec:p1-read-keys}\\
+$\mathcal I$, $J=|\mathcal I|$ & dictionary of encrypted monomials, its size & \Cref{def:dictionary}\\
+$\kappa_{j,a}$, $\tilde\kappa_{j,a}$; $Y$, $Y_{P,r}$ & coefficients of a read, their lifts; lifted reads & \Cref{sec:p1-read-reads}\\
+$\chi_{r,s}$; $\chi_P$, $\Phi_c$; $k$, $l$ & residue and decryption polynomials; carry, winding & \Cref{sec:p1-read-reads,sec:p1-read-decpoly}\\
+$\Psi$, $\psi_I$; $E$, $E_h$, $B_0$, $\Gamma'$ & slot polynomial, coefficients; phase errors; levels & \Cref{sec:p1-gates}\\
+$(\alpha,\theta,\delta')$; $\tau_r$, $n_r$, $n_*$ & template; noise rate and LPN dimension of the field $r$ & \Cref{def:params}\\
+$v$; $\mathsf y$, $\mathsf y'$ & $\lceil\log(\lambda+2)\rceil$; ranges of the CRT primes and small primes & \Cref{def:params}\\
+$\mathfrak f$, $\Lambda$, $\Gamma$, $H$, $\Xi$ & decryption circuit and read parameters & \Cref{def:params}\\
+$\nu_L$, $\nu$; $\iota$, $M_\iota$, $N_{\iota,h}$ & internal and output lanes; layer, boundary and inner moduli & \Cref{cons:levelled}\\
+$\mathbf c$, $\mathrm{dec}_{N,\mathbf c}$; $\mathcal L$ & public numbers, their decoder; circuit of a lane & \Cref{lem:dec-circuit}\\
+$C'$; $\hat c_{\iota,i}$, $\bx^{(\iota)}$ & levelization; encrypted key bits, bits of $D_{M_\iota}$ & \Cref{cons:levelled}\\
+$\mathcal F_1$, $\mathcal F_2$; $\Delta_{\mathrm{cor}}$ & failures inside one lane; correctness bound & \Cref{lem:one-lane,thm:levelled-correct}\\
+$n$, $d$, $\tau$, $\bar\tau$ & $n_r$, $d_r$, $\tau_r$, $(1-1/r)\tau_r$ for a fixed $r$ & \Cref{sec:p1-sec-setup}\\
+$\widetilde\bA$, $\bG$; $\mathsf r$, $\mathsf r'$ & samples, basis of a syndrome; dimensions of matrices & \Cref{lem:syndrome}\\
+$\mathsf{Syn}$; $\tau_\eta$ & map from LPN samples to a masked exponent; replacement rate of the LPN noise & \Cref{lem:samples-to-mask}\\
+$\mathsf{Sim}_\lambda$, $\mathsf{aux}$ & simulator of a hybrid step, its auxiliary output & \Cref{lem:mask-hybrid}\\
+$\mathsf{View}_b$, $\mathsf{Hyb}^b_{\mathfrak h}$, $\Delta^b_{\mathfrak h}$ & view; hybrids; differences of their acceptance & \Cref{sec:p1-sec-hybrids}\\
+$\sigma$, $\varsigma$, $L_\sigma$; $\mathbf c_i$, $\bar c_b$ & gates of $\Eval$, a gate, $\lceil\log(\sigma+1)\rceil$; bundles (a subscripted $\mathbf c_i$ is a bundle, unlike the list $\mathbf c$ of \Cref{lem:dec-circuit}) & \Cref{cons:closed}\\
+$c'$, $c'_i$ & raised operand and its powers & \Cref{cons:closed}\\
+$\hat c_i$ & derived encryption of a key bit & \Cref{lem:derived-bits}\\
+$\mathsf t$ & number of requests to $\Eval$ & \Cref{lem:multihop}\\
+$\mathsf{CYC}_b$, $c^*$ & key-cycle game, challenge & \Cref{asm:cycle}\\
+$\Delta_{\mathrm{smp}}$ & cost of the capped samplers & \Cref{lem:cycle-game}\\
+\bottomrule
+\end{tabular}
+\caption{Notation of Part~I. Every letter keeps one meaning within Part~I.}\label{tab:p1-notation}
+\end{table}
+
+\subsection{Paillier encryption}\label{sec:p1-paillier}
+
+Fix an integer $t\ge3$. A \emph{modulus} is a product $N=pq$ of two distinct primes $p,q\in[2^{t-1},2^t)$; then $N_*\le N<2^{2t}$, where $N_*=2^{2t-2}$. We use Paillier's scheme \cite[Scheme~1]{paillier99} with the base $1+N$: a plaintext $\mu\in\Z_N$ is encrypted as
+\[
+\Enc_N(\mu)=\res{(1+N)^{\res{\mu}{N}}\rho^N}{N^2}\qquad\text{for a uniform }\rho\in\Z_{N^2}^*.
+\]
+By \Cref{lem:paillier}(b) below, every unit $c\in\Z_{N^2}^*$ is congruent to $(1+N)^\mu\rho^N$ for exactly one $\mu\in\Z_N$ and some unit $\rho$; we call $\mu$ the \emph{plaintext} of $c$. The decryption exponents are, for an integer $Q$,
+\[
+D^{(Q)}_N=\varphi(N)\cdot\res{Q\,\varphi(N)^{-1}}{N},\qquad D_N=D^{(1)}_N ,
+\]
+so that $D^{(Q)}_N\equiv0\pmod{\varphi(N)}$ and $D^{(Q)}_N\equiv Q\pmod N$. The exponent $D_N$ is the decryption exponent of Damgård and Jurik \cite[Section~3.1]{dj01}, in the form used in \cite[Section~2.2]{osy21}.
+
+\paragraph{Bits as half turns.} We look at a plaintext $\mu$ through its \emph{phase} $\mu/N$, read modulo~$1$. A unit $c$ with plaintext $\mu$ \emph{encrypts the bit $b$ with phase error at most $E$} if $\circdist{\mu/N-b/2}\le E$. The \emph{clean bit encryption} of $b$ is $\Enc_N(\lfloor N/2\rfloor b)$. The \emph{decoded bit} of $c$ is $1$ if $\lceil N/4\rceil\le\mu\le\lfloor3N/4\rfloor$ and $0$ otherwise.
+
+\begin{lemma}[Paillier encryption]\label{lem:paillier}\leanref{lem:paillier}
+Let $N=pq$ be a modulus.
+\begin{enumerate}[label=(\alph*)]
+\item $\gcd(N,\varphi(N))=1$.
+\item Every unit $c\in\Z^*_{N^2}$ is congruent modulo $N^2$ to $(1+N)^\mu\rho^N$ for some unit $\rho$ and exactly one $\mu\in\Z_N$.
+\item Let $c$ be a unit with plaintext $\mu$. For every integer $D$ divisible by $\varphi(N)$, $c^D\equiv1+N\res{D\mu}{N}\pmod{N^2}$. In particular $c^{D^{(Q)}_N}\equiv1+N\res{Q\mu}{N}\pmod{N^2}$ for every integer $Q$, and $\res{c^{D_N}}{N^2}=1+N\mu$. Moreover $0\le D^{(Q)}_N<N^2<2^{4t}$.
+\item Let $c,\hat c$ be units with plaintexts $\mu,\hat\mu$, and let $\psi$ be an integer. Then $c\hat c$ and $c^\psi$ are units with plaintexts $\res{\mu+\hat\mu}{N}$ and $\res{\psi\mu}{N}$, and $c^{\res{\psi}{N}}$ has the same plaintext as $c^\psi$. In particular, $\Enc_N(\mu)$ has plaintext $\res{\mu}{N}$.
+\item Every unit with plaintext $\lfloor N/2\rfloor b$, such as the clean bit encryption of $b$, encrypts $b$ with phase error $b/(2N)\le1/(2N_*)$. A unit that encrypts $b$ with phase error less than $1/4$ has decoded bit $b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Since $N=pq$ and $\varphi(N)=(p-1)(q-1)$, it suffices that $p\nmid q-1$ and $q\nmid p-1$. If $p\mid q-1$, then $q-1$ is a positive multiple of $p$ below $2^t\le2p$, so $q=p+1$. This is impossible, because $p,q\ge2^{t-1}\ge4$ are both odd. The other case is symmetric.
+
+\emph{(b)--(d)} Since $1+N$ has order $N$ and $\gcd(N,\varphi(N))=1$ by (a), (b) is \cite[Lemma~1]{paillier99} for the base $1+N$, stated there for randomizers in $\Z_N^*$ (\cite[Proposition~2.3]{osy21} states the special case of the moduli of its Section~2); this suffices, since $\res{\rho^N}{N^2}$ depends only on $\rho$ modulo $N$ (by the binomial theorem), so a unit $\rho$ modulo $N^2$ may be replaced by its residue modulo $N$. Next, (d) is the homomorphism of \cite[Lemma~2]{paillier99}, under which an $N$-th power such as $c^{\psi-\res{\psi}{N}}$ has plaintext $0$. For (c), $c^D=(1+N)^{\mu D}\rho^{ND}\equiv1+N\res{D\mu}{N}\pmod{N^2}$ when $\varphi(N)\mid D$, since then $\rho^{ND}\equiv1$, as $\varphi(N^2)=N\varphi(N)$ divides $ND$, and $(1+N)^{\mu D}\equiv1+N\mu D$ by the binomial theorem (for $D<0$ together with $(1+N)^{-1}\equiv1-N$) (\cite[Section~2.2]{osy21} makes this calculation in the special case $D=D_N$, for its moduli); the rest of (c) follows from $D^{(Q)}_N\equiv Q$ and $D_N\equiv1\pmod N$, $1+N\mu<N^2$ and $0\le D^{(Q)}_N\le\varphi(N)(N-1)<N^2<2^{4t}$.
+
+\emph{(e)} As $N$ is odd, $\lfloor N/2\rfloor b=(N-1)b/2$, whose phase is $b/2-b/(2N)$. Let $c$ have plaintext $\mu$ and phase error less than $1/4$ for $b$. If $b=1$, then $N/4<\mu<3N/4$, so $\lceil N/4\rceil\le\mu\le\lfloor3N/4\rfloor$. If $b=0$, then $\mu<N/4\le\lceil N/4\rceil$ or $\mu>3N/4\ge\lfloor3N/4\rfloor$. In both cases the decoded bit is $b$.
+\end{proof}
+
+\subsection{Parameters}\label{sec:p1-params}
+
+The lemmas of this section and of \Cref{sec:p1-read,sec:p1-gates} hold for every choice of parameters with the properties below. \Cref{def:params} fixes the parameters as functions of $\lambda$, and whenever the parameter tests of \Cref{def:setup-tests} pass, they have these properties (\Cref{lem:admissible}).
+
+\begin{definition}[Admissible parameters]\label{def:transition-params}\leanref{def:transition-params}
+The parameters are integers $t$, $K_*$ and $T$; a set $\Pset$ of $K$ primes with product $Q$; a set $\Rset$ of odd primes; and integers $d_r$, $w_r$ and $W_r$ for each $r\in\Rset$. They are \emph{admissible} if
+\begin{enumerate}[label=(\alph*)]
+\item $t\ge64$;
+\item $\Pset$ is not empty, $K<\min\Pset$, $\max\Pset\le K_*<2^{t-1}$, and $Q>2^{4t(4t+\lceil\log(K_*+1)\rceil)}$;
+\item $T\ge4t(\max\Pset-2)$, and $\prod_{r\in\Rset}r>T$;
+\item $d_r\ge1$, $w_r\ge1$ and $W_r\ge(r-1)/2$ for every $r\in\Rset$.
+\end{enumerate}
+For each $r\in\Rset$, the \emph{degree bound} of $r$ is $g_r=\min(4W_r,w_r,d_r)$.
+\end{definition}
+
+From now on the parameters are admissible. Moduli are as in \Cref{sec:p1-paillier}, for this $t$, so every modulus $N=pq$ satisfies $N_*\le N<2^{2t}$ with $N_*=2^{2t-2}$. Three consequences are used repeatedly. First, $K<\min\Pset\le\max\Pset\le K_*$. Second, every $P\in\Pset$ is smaller than $2^{t-1}\le p,q$; so $P\nmid N$, and $Q$ and every $P\in\Pset$ are invertible modulo $N^2$. Third, $2^{16t^2}<Q<(2^{t-1})^K$, so $K>16t$; in particular $K_*>K\ge4$, and $K<K_*<2^{t-1}<N^2$. Since $r\ge3$, also $W_r\ge1$ and $g_r\ge1$ for every $r\in\Rset$.
+
+\subsection{Representatives and checksums}\label{sec:p1-checksums}
+
+Let $c\in\Z^*_{N^2}$ be a unit and $c_i=\res{c^{2^i}}{N^2}$ for $0\le i<4t$. Decrypting $c$ amounts to knowing the integer $\prod_{i<4t}c_i^{x_i}$ modulo $N^2$, where $x_i$ are the bits of the decryption exponent: a product of public powers selected by the key bits (as in \cite[Section~6.2]{scooby22} and \cite[Section~4.1]{ck24}). We replace each $c_i$ by a representative $R_i\equiv c_i\pmod{N^2}$ that no CRT prime divides (\Cref{lem:rep}). The product $X$ of the selected representatives is then a positive integer below $Q$, and its residue modulo each $P\in\Pset$ is determined by one integer linear form $S_P$ of the key bits, through discrete logarithms modulo $P$ (as in \cite{bch86,mc87,ab00}). We recombine the residues by the Chinese remainder theorem, with an explicit bound on the multiple of $Q$ that the recombination adds (\Cref{lem:crt-identity}).
+
+\begin{lemma}[Integer representatives]\label{lem:rep}\leanref{lem:rep}
+Let $N$ be a modulus and let $c_0,\dots,c_{4t-1}$ be units of $\Z^*_{N^2}$, written as integers in $[1,N^2)$. For each $i$, let $\mathsf h_i$ be the least $\mathsf h\in\{0,\dots,K\}$ such that $c_i+\mathsf hN^2$ is not divisible by any $P\in\Pset$, and let $R_i=c_i+\mathsf h_iN^2$.
+\begin{enumerate}[label=(\alph*)]
+\item Each $\mathsf h_i$ exists, and testing $\mathsf h=0,1,\dots$ in turn finds it with at most $K(K+1)$ divisibility tests.
+\item $1\le R_i<(K+1)N^2$ and $R_i\equiv c_i\pmod{N^2}$ for every $i$.
+\item For every $\bx\in\{0,1\}^{4t}$, the integer $X=\prod_{i<4t}R_i^{x_i}$ satisfies $0<X<Q$ and $X\equiv\prod_{i<4t}c_i^{x_i}\pmod{N^2}$, and no $P\in\Pset$ divides $X$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Fix $i$ and $P\in\Pset$. Since $P\nmid N$, $N^2$ is invertible modulo $P$, so $c_i+\mathsf hN^2\equiv0\pmod P$ holds for exactly one residue class of $\mathsf h$ modulo $P$. The $K+1$ candidates $0,\dots,K$ are distinct modulo $P$, because $K<\min\Pset\le P$; so $P$ excludes at most one of them. The $K$ primes of $\Pset$ together exclude at most $K$ candidates, and at least one remains. Each candidate is tested against the $K$ primes.
+
+\emph{(b)} The congruence is clear, $R_i\ge c_i\ge1$, and $R_i\le N^2-1+KN^2<(K+1)N^2$.
+
+\emph{(c)} By (b), $1\le X<((K+1)N^2)^{4t}$. Since $K+1\le K_*$ and $N^2<2^{4t}$, we have $(K+1)N^2<(K_*+1)2^{4t}\le2^{4t+\lceil\log(K_*+1)\rceil}$, so $X<2^{4t(4t+\lceil\log(K_*+1)\rceil)}<Q$ by admissibility (also when no factor is selected, as then $X=1$). The congruence follows factor by factor from (b). Each $P\in\Pset$ is prime and divides no $R_i$, so it does not divide $X$.
+\end{proof}
+
+\paragraph{Checksums and tables.} For each $P\in\Pset$, fix a generator of the cyclic group $\F_P^*$ (say the least one), and let $\mathrm{dlog}_P$ map an element of $\F_P^*$ to its discrete logarithm to this base, in $\{0,\dots,P-2\}$. For a unit $c\in\Z^*_{N^2}$, let $c_i=\res{c^{2^i}}{N^2}$ for $0\le i<4t$, and let $R_0,\dots,R_{4t-1}$ be their representatives (\Cref{lem:rep}). The \emph{checksum coefficients} of $c$ at $P$ form the integer vector $\bomega_P\in\Z^{4t}$ with
+\[
+\omega_{P,i}=\mathrm{dlog}_P\big(\res{R_i}{P}\big),
+\]
+and the \emph{checksum} is $S_P=\bomega_P^\top\bx$. For an integer $s$, let $\hat X_P(s)$ be the element of $\F_P^*$ whose discrete logarithm is $\res{s}{P-1}$. The public \emph{table} is, for $s\in\{0,\dots,T\}$,
+\[
+\mathrm{tab}_P(s)=\Big[\res{\hat X_P(s)\,(Q/P)^{-1}}{P}\cdot P^{-1}\Big]_{N^2},
+\]
+where $(Q/P)^{-1}$ is an inverse modulo $P$ and $P^{-1}$ an inverse modulo $N^2$. The coefficients and the table depend on $c$, $N$ and $\Pset$ only, so the evaluator can compute them.
+
+\begin{lemma}[Checksums]\label{lem:checksum}\leanref{lem:checksum}
+Let $c\in\Z^*_{N^2}$ be a unit, $P\in\Pset$ and $\bx\in\{0,1\}^{4t}$, and let $X=\prod_{i<4t}R_i^{x_i}$ over the integers, for the representatives $R_i$ of the powers $c_i$. Then $0\le S_P\le T$, $\hat X_P(S_P)\equiv X\pmod P$, and
+\[
+\mathrm{tab}_P(S_P)=\Big[\res{X(Q/P)^{-1}}{P}\cdot P^{-1}\Big]_{N^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Every coefficient $\omega_{P,i}$ lies in $\{0,\dots,P-2\}$, so $0\le S_P\le4t(P-2)\le4t(\max\Pset-2)\le T$ by admissibility. No $R_i$ is divisible by $P$ (\Cref{lem:rep}), so $\res{R_i}{P}\in\F_P^*$ is the generator raised to $\omega_{P,i}$. Hence $X$ is congruent modulo $P$ to the generator raised to $\sum_i\omega_{P,i}x_i=S_P$; as the generator has order $P-1$, this is $\hat X_P(S_P)$. The formula for $\mathrm{tab}_P(S_P)$ follows, since $\res{\hat X_P(S_P)(Q/P)^{-1}}{P}$ depends only on $\hat X_P(S_P)$ modulo $P$.
+\end{proof}
+
+Compared with a direct use of the powers $c_i$, which a prime of $\Pset$ may divide, the representatives make every selected factor a unit modulo every $P\in\Pset$, so one checksum per prime suffices. The recombination uses the Chinese remainder theorem in the following form, which bounds the multiple of $Q$ that it adds; as in the approximate basis conversion of \cite[Section~3.1]{behz16} (see also \cite[Section~3]{ab00}), we leave this multiple uncorrected.
+
+\begin{lemma}[The Chinese remainder theorem with a bound]\label{lem:crt-identity}\leanref{lem:crt-identity}
+Let $\Pset$ be a non-empty set of $K$ distinct primes with product $Q$, and let $X$ be an integer with $0\le X<Q$. Then
+\[
+\sum_{P\in\Pset}\frac QP\res{X(Q/P)^{-1}}{P}=X+kQ\qquad\text{for an integer }k\text{ with }0\le k<K .
+\]
+\end{lemma}
+
+\begin{proof}
+This is the bound for the fast base conversion of \cite[Section~3.1, eq.~(2)]{behz16}, with $Q$, the primes of $\Pset$ and $K$ in place of the modulus, its prime factors and their number there. Directly: the sum is congruent to $X$ modulo every $P\in\Pset$, hence modulo $Q$, and lies in $[0,KQ)$, as each of its $K$ terms lies in $[0,Q)$; since $0\le X<Q$, it is $X+kQ$ with $0\le k<K$.
+\end{proof}
+

@@ -1,0 +1,272 @@
+\section{Unbounded depth from a key cycle of DCR and LPN}\label{sec:p1-cycle}
+
+In the levelled scheme the depth bound enters key generation only through the length of the chain of keys. In this section we close the chain into a cycle on a single modulus $N$, with one transition key from $N$ to itself, and prove \Cref{thm:p1-fhe}. The lemmas of \Cref{sec:p1-setup,sec:p1-read,sec:p1-gates} hold for every fixed transition key and allow $N'=N$, so we apply them unchanged and prove only what is specific to the closed scheme.
+
+In \Cref{sec:p1-cycle-setup} we fix the parameters and define closed keys. \Cref{sec:p1-cycle-scheme} defines the scheme, in which every lane derives its own encryptions of the key bits. \Cref{sec:p1-cycle-correct} proves correctness for one lane (\Cref{lem:closed-lane}), for one evaluation (\Cref{lem:closed-correct}) and over many hops (\Cref{lem:multihop}). \Cref{sec:p1-cycle-security} states the key-cycle assumption, a circular variant of DCR and LPN, proves \Cref{thm:p1-fhe}, and shows that the part of the assumption without the monomial encryptions follows from DCR and LPN. \Cref{sec:p1-cycle-evidence} summarizes what we know about the assumption, and \Cref{app:kdm} proves an implication to exponent-bit circular security that the theorem does not use.
+
+\subsection{Setup}\label{sec:p1-cycle-setup}
+
+\paragraph{Parameters.} Throughout this section we fix $\epsD,\epsL,\delta$ and $\theta$ as in \Cref{thm:p1-levelled}, a template $(\alpha,\theta,\delta')$ that satisfies the exponent conditions of \Cref{def:params} for them (it exists by \Cref{lem:window}), and all parameters of \Cref{def:params} at that template. This is the parameter set of \Cref{thm:p1-levelled}, and \Cref{thm:p1-fhe} is stated for it. We keep all the parameter tests of \Cref{def:setup-tests}. None of them involves a depth bound, and they fail for only finitely many $\lambda$ (\Cref{lem:param-asymptotics}). We write $d_r$, $\tau_r$ and $w_r$ for the mask width, the replacement rate and the weight cap that \Cref{def:params} assigns to the prime $r\in\Rset$, and $\Xi=2^{14}HK_*|\Rset|$ as there.
+
+\paragraph{Interval failures.} The correctness bounds below use one bound for every lifted read. By the choice of $W_r$ in \Cref{def:params}, $W_r-(r-1)/2\ge r\sqrt{(7/20)\,w_r\lceil\log\Xi\rceil}$ for every $r\in\Rset$. So, by \Cref{lem:interval-failure}, a lifted read at $r$ whose coins are fresh and uniform violates its interval event, conditional on everything computed before it, with probability at most
+\begin{equation}\label{eq:p1-cycle-read}
+2\exp\Big(-\frac{2(W_r-(r-1)/2)^2}{w_rr^2}\Big)\le2\exp\Big(-\frac7{10}\lceil\log\Xi\rceil\Big)<\frac2\Xi\qquad\Big(\text{as }\tfrac7{10}\log\mathrm e>1\Big).
+\end{equation}
+
+\paragraph{Monomials.} We use the indicator variables $z_{r,j,a}$, the monomials $z_I$, the true point $\bz(\bff)$ of a mask $\bff$, and the dictionary $\mathcal I$ of \Cref{def:dictionary}, with $J=|\mathcal I|$. For definiteness we order the indicator variables lexicographically by $(r,j,a)$, and $\mathcal I$ first by size and then lexicographically; any fixed public order would do. As in \Cref{def:transition-key}, $\bx\in\{0,1\}^{4t}$ always denotes the bits of $D^{(Q)}_N$, so that $D^{(Q)}_N=\sum_{i<4t}x_i2^i$, where $Q$ is the product of the CRT primes.
+
+\begin{definition}[Closed key]\label{def:closed-key}\leanref{def:closed-key}
+A \emph{closed key} is a transition key from a modulus $N$ to the same modulus $N$, in the sense of \Cref{def:transition-key}: for each $r\in\Rset$ a matrix $\bA_r\in\F_r^{4t\times d_r}$ and the masked exponent $\by_r=\bA_r\bff_r+\bx$, where $\wt(\bff_r)\le w_r$, and for each $I\in\mathcal I$ a unit $\Enc_N(z_I)$ modulo $N^2$ whose plaintext is $z_I(\bff)$.
+\end{definition}
+
+\subsection{The closed scheme}\label{sec:p1-cycle-scheme}
+
+The scheme has one modulus $N$, and its evaluation key is one transition key from $N$ to itself. $\Eval$ runs the decryption circuit of the levelled scheme lane by lane as in \Cref{cons:levelled}, with every slot going through this transition key. It uses the lane counts $\nu_L$ and $\nu$ of \Cref{def:params}. A bundle of $\mathsf n$ lanes is written as a word of $4t\mathsf n$ bits, each lane an integer in $[0,N^2)$ written with $4t$ bits; a fresh ciphertext has one lane, and an output of $\Eval$ has $\nu$.
+
+\begin{construction}[The closed scheme]\label{cons:closed}\leanref{cons:closed}
+The parameters are those fixed at the start of this section. Every algorithm receives $1^\lambda$ and first computes the parameters and the parameter tests at $\lambda$, other than the dictionary $\mathcal I$, which $\KeyGen$ and $\Eval$ enumerate once the tests pass. If a parameter test of \Cref{def:setup-tests} fails at $\lambda$, all four algorithms are those of the clear branch of \Cref{cons:levelled}: bits are sent, and circuits evaluated, in the clear, and $\Dec$ and $\Eval$ read only the first bit of each input word (an empty word is read as $0$). Otherwise the algorithms are as follows. Every sampler is the corresponding capped sampler of \Cref{lem:samplers}, and every coin is fresh.
+
+\textbf{KeyGen.} On input $1^\lambda$:
+\begin{enumerate}
+\item Sample distinct $t$-bit primes $p,q$ and set $N=pq$. If the prime sampler is exhausted, output dummy keys, with which $\Enc$ and $\Eval$ output $4t$ and $4t\nu$ zeros and $\Dec$ outputs $0$, as in \Cref{cons:levelled}.
+\item Let $\bx$ be the bits of $D^{(Q)}_N$. For each $r\in\Rset$, sample $\bA_r$ uniformly in $\F_r^{4t\times d_r}$ and $\bff_r$ with independent coordinates of law $\Drep_{\tau_r}$; if $\wt(\bff_r)>w_r$, replace $\bff_r$ by $\mathbf 0$; set $\by_r=\bA_r\bff_r+\bx$.
+\item For each $I\in\mathcal I$, compute $\Enc_N(z_I)=\Enc_N(z_I(\bff))$ with a fresh randomizer.
+\item Output $\pk=N$, $\evk=(N,(\bA_r,\by_r)_{r\in\Rset},(\Enc_N(z_I))_{I\in\mathcal I})$, written as in \Cref{asm:cycle}, and $\sk=(p,q)$.
+\end{enumerate}
+\textbf{Enc.} On input $\pk$ and a bit $b$, output the bundle with the single lane $\Enc_N(\lfloor N/2\rfloor b)$.
+
+\textbf{Dec.} On input $\sk$ and a word, read at most its first $4t\nu+1$ bits. If the word has $4t$ or $4t\nu$ bits, cut it into $1$ or $\nu$ integers of $4t$ bits, compute the decoded bit of every entry that is less than $N^2$ and a unit modulo $N^2$, count every other entry as $0$, and output the majority of these bits, with ties going to $0$. On a word of any other length, output $0$.
+
+\textbf{Eval.} On input $\evk$, a circuit $C$ with $\ell$ inputs (\Cref{sec:prelims}; we also allow gates with a constant output), and bundles $\mathbf c_1,\dots,\mathbf c_\ell$:
+\begin{enumerate}
+\item Read at most the first $4t\nu+1$ bits of each input word $\mathbf c_i$. If the word has $4t$ or $4t\nu$ bits and each of its blocks of $4t$ bits is an integer less than $N^2$, it is the bundle of input $i$, with $1$ or $\nu$ lanes; otherwise replace it by $(\bar c_0)$, where $\bar c_b=(1+N)^{\lfloor N/2\rfloor b}\bmod N^2$. A constant gate $b$ is read as the bundle $(\bar c_b)$.
+\item Append an identity gate to the output wire of $C$, which may also be an input wire or a constant gate. Number the NAND and identity gates on which the new output depends $1,\dots,\sigma$ in a topological order, so that gate $\sigma$ is the appended one; then $1\le\sigma\le|C|+1$. Let $L_\sigma=\lceil\log(\sigma+1)\rceil$.
+\item For $\varsigma=1,\dots,\sigma$, compute the bundle of gate $\varsigma$. It has $\nu_{L_\sigma}$ lanes if $\varsigma<\sigma$ and $\nu$ lanes if $\varsigma=\sigma$, and each lane is an independent run of the closed lane below on the operand bundles of gate $\varsigma$: input bundles, constant bundles or bundles of earlier gates.
+\item Output the bundle of gate $\sigma$.
+\end{enumerate}
+\textbf{Closed lane.} On a gate type (NAND or identity) and its operand bundles:
+\begin{enumerate}
+\item From each operand bundle, select $33$ lanes uniformly and independently, with replacement.
+\item For each selected lane $c$, compute $c'=\res{c^{\res{Q^{-1}}{N}}}{N^2}$ and $c'_i=\res{c'^{2^i}}{N^2}$ for $i<4t$. Form the circuit $\mathcal L$ of \Cref{lem:dec-circuit}(b) for this gate and these selected lanes, with the public constants $c'_i$ in place of $\res{c^{2^i}}{N^2}$.
+\item For each $i<4t$, compute a derived encryption $\hat c_i$ of $x_i$ (\Cref{lem:derived-bits}), with fresh coins for every $i$.
+\item Evaluate $\mathcal L$ slot by slot as in \Cref{cons:levelled}, with $\hat c_0,\dots,\hat c_{4t-1}$ as its private inputs, every slot (\Cref{def:slot}) going through the transition key from $N$ to $N$ in $\evk$, with fresh coins at every read. Output the ciphertext of the output wire.
+\end{enumerate}
+\end{construction}
+
+Compared with \Cref{cons:levelled}, the closed scheme has one modulus and one transition key, read at every slot of every lane, of every gate and of every call to $\Eval$. It publishes no encryption of a bit of $D_N$ or of $D^{(Q)}_N$; every lane derives its own. Operands are raised to the power $\res{Q^{-1}}{N}$ before they are decoded. The circuit $C$ is not levelized: every bundle is under the same modulus, so the gates can be processed in any topological order. The number of internal lanes depends on the number $\sigma$ of gates, not on a depth. Finally, $\Eval$ treats fresh ciphertexts, constants and outputs of earlier calls alike: an operand lane enters a closed lane only through the public constants $c'_i$.
+
+\subsection{Correctness}\label{sec:p1-cycle-correct}
+
+The correctness proof has three tiers. Inside one lane, the derived encryptions of the key bits are exact except with a small probability (\Cref{lem:derived-bits}), the decryption circuit decodes with the bits of $D^{(Q)}_N$ (\Cref{lem:decode-dq}), and with the lemmas of \Cref{sec:p1-gates} the lane outputs the value of its decryption circuit at $\bx$ except with probability below $1/1024$ (\Cref{lem:closed-lane}). Across the lanes of a gate, the lanes are independent given the history, so majorities make one call to $\Eval$ correct except with probability $2^{-\log^2\lambda}$ (\Cref{lem:lane-votes-generic,lem:closed-correct}). Across calls, the errors add (\Cref{lem:multihop}). Every bound in this subsection holds for every closed key, over the coins of $\Eval$ (in \Cref{lem:multihop}, also of $\KeyGen$ and $\Enc$); no computational assumption is used.
+
+\begin{lemma}[Derived encryptions of the key bits]\label{lem:derived-bits}\leanref{lem:derived-bits}
+Fix a closed key (\Cref{def:closed-key}) and $i<4t$. Let $Y$ be the lifted read at the prime $3$ of the $i$-th unit vector $\mathbf 1_{\{i\}}\in\F_3^{4t}$, with fresh coins (\Cref{sec:p1-read}). Let $\psi_I$, for $I\in\mathcal I$, be the coefficients that \Cref{lem:poly} gives for the residue polynomial $\chi_{3,1}(Y)$, and let
+\[
+\hat c_i=\prod_{I\in\mathcal I}\Enc_N(z_I)^{\res{\lfloor N/2\rfloor\psi_I}{N}}\bmod N^2 .
+\]
+\begin{enumerate}[label=(\alph*)]
+\item For every value of the coins, the coefficients $\psi_I$ are integers, and $\hat c_i$ is a unit whose plaintext is $\res{\lfloor N/2\rfloor\,\chi_{3,1}(Y)(\bz(\bff))}{N}$.
+\item On the interval event $|Y(\bz(\bff))|\le W_3$, $\hat c_i$ has the plaintext $\lfloor N/2\rfloor x_i$ of a clean bit encryption of $x_i$, and its phase error is $x_i/(2N)\le1/(2N_*)$.
+\item If the coins are uniform, then, conditional on everything computed before they are drawn, the interval event fails with probability at most $2\exp(-2(W_3-1)^2/(9w_3))$, which is less than $2/\Xi$.
+\end{enumerate}
+\end{lemma}
+
+We call $\hat c_i$ a \emph{derived encryption} of $x_i$. (We use the prime $3$ because it is the smallest in $\Rset$; any $r\in\Rset$ would do, since a residue modulo $r\ge3$ determines a bit.)
+
+\begin{proof}\emergencystretch=1em%
+We use the lifted read, the residue polynomial and the interval bound of \Cref{sec:p1-read}, with $\bomega=\mathbf 1_{\{i\}}$ and $r=3$.
+
+(a) $\chi_{3,1}(Y)$ is a multilinear polynomial with integer coefficients and degree at most $2W_3$ in the indicator variables of the prime $3$, and it has no other variables (\Cref{lem:residue-poly}(b)). Its degree is within the bound $4W_3$ of \Cref{lem:poly}, which gives integer coefficients $\psi_I$, $I\in\mathcal I$, such that $\sum_{I\in\mathcal I}\psi_Iz_I(\bff)=\chi_{3,1}(Y)(\bz(\bff))$ for every mask with $\wt(\bff_r)\le w_r$ for all $r$, in particular for the mask of the closed key. Every $\Enc_N(z_I)$ with $I\in\mathcal I$ is a unit of the key with plaintext $z_I(\bff)$, so \Cref{lem:paillier}(d) gives the plaintext $\res{\sum_{I}\lfloor N/2\rfloor\psi_Iz_I(\bff)}{N}=\res{\lfloor N/2\rfloor\,\chi_{3,1}(Y)(\bz(\bff))}{N}$.
+
+(b) The inner product of $\mathbf 1_{\{i\}}$ with $\bx$ is $x_i$, so on the interval event \Cref{lem:residue-poly}(c) gives
+\[
+\chi_{3,1}(Y)(\bz(\bff))=[x_i\equiv1\pmod 3]=x_i\qquad(x_i\in\{0,1\}\text{ and }0\not\equiv1\pmod3).
+\]
+By (a) the plaintext is $\lfloor N/2\rfloor x_i<N$. This is the plaintext of the clean bit encryption of $x_i$, so the phase error is $x_i/(2N)\le1/(2N_*)$ by \Cref{lem:paillier}(e).
+
+(c) This is \Cref{lem:interval-failure} for this read, at the prime $r=3$, where $(r-1)/2=1$; the last bound is \eqref{eq:p1-cycle-read}.
+\end{proof}
+
+\begin{remark}[Why every lane derives its own key bits]\label{rem:per-lane}\leanref{rem:per-lane}
+By \Cref{lem:derived-bits}(c), a derivation fails with probability less than $2/\Xi$. This is small, but $\Xi$ is polynomial in $t$, so the bound is only $1/\polylog(\lambda)$, not negligible: a derived encryption cannot be treated as an exact encryption of a key bit. If one derived encryption were shared by all lanes of a gate, this bound alone would not justify the amplification over the lanes, since it would bound the failure of a read common to all of them only by $2/\Xi$. With a fresh derivation in every lane, each lane is a function of the history and of its own coins, so the lanes of a gate are independent given the history, and a failed derivation costs one lane (\Cref{lem:closed-correct}). Sharing derivations across gates, but not across the lanes of a gate, would keep the lanes of one gate independent but would correlate different gates; we do not analyse it. The cost of fresh derivations is $4t$ further reads per lane, which fit into the budget behind $W_r$ (\Cref{lem:closed-lane}).
+\end{remark}
+
+\begin{lemma}[Decoding with the bits of $D^{(Q)}_N$]\label{lem:decode-dq}\leanref{lem:decode-dq}
+Let $\lambda$ be such that all parameter tests pass, and let $N$ be the modulus of a closed key. For a unit $c$ modulo $N^2$ with plaintext $\mu$, let $c'=\res{c^{\res{Q^{-1}}{N}}}{N^2}$ and $c'_i=\res{c'^{2^i}}{N^2}$ for $i<4t$. Then the integer $X'=\prod_{i<4t}(c'_i)^{x_i}$ satisfies
+\[
+0<X'<2^{16t^2}\qquad\text{and}\qquad X'\equiv1+N\mu\pmod{N^2}.
+\]
+Consequently, for the list $\mathbf c'=(c'_0,\dots,c'_{4t-1})$, $\mathrm{dec}_{N,\mathbf c'}(\bx)$ (\Cref{lem:dec-circuit}) is the decoded bit of $c$: a circuit of \Cref{lem:dec-circuit}(b) that has the public constants $c'_i$ in place of $\res{c^{2^i}}{N^2}$ as one of its lists, run on the private input $\bx$ in place of the bits of $D_N$, takes the decoded bit of $c$ as the argument of its majority for that list.
+\end{lemma}
+
+\begin{proof}
+We first check that $\res{Q^{-1}}{N}$ exists: every CRT prime is at most $K_*<2^{t-1}\le\min(p,q)$ (\Cref{def:transition-params}), so $\gcd(Q,N)=1$. By \Cref{lem:paillier}(d), $c'$ is a unit with plaintext $\res{\res{Q^{-1}}{N}\mu}{N}$, and by \Cref{lem:paillier}(c)
+\[
+X'\equiv c'^{\sum_ix_i2^i}=c'^{D^{(Q)}_N}\equiv1+N\res{Q\res{Q^{-1}}{N}\mu}{N}=1+N\mu\pmod{N^2}.
+\]
+Every $c'_i$ is a unit, hence an integer in $[1,N^2)$, so $0<X'\le(N^2-1)^{4t}<2^{16t^2}$ because $N<2^{2t}$.
+
+By definition (\Cref{lem:dec-circuit}), for the list $\mathbf c'=(c'_0,\dots,c'_{4t-1})$ of integers in $[0,N^2)$, $\mathrm{dec}_{N,\mathbf c'}(\bx)=1$ exactly when $1+N\lceil N/4\rceil\le\res{X'}{N^2}\le1+N\lfloor3N/4\rfloor$. As $0<1+N\mu<N^2$, $\res{X'}{N^2}=1+N\mu$, so this holds exactly when $\lceil N/4\rceil\le\mu\le\lfloor3N/4\rfloor$, and $\mathrm{dec}_{N,\mathbf c'}(\bx)$ is the decoded bit of $c$. \Cref{lem:dec-circuit}(b) holds for all lists of integers in $[0,N^2)$, so it applies with $\mathbf c'$ as one of its lists: on the input $\bx$, the circuit it gives computes the function of \Cref{lem:dec-circuit}(b) in which the argument $\mathrm{dec}_{N,\mathbf c'}(\bx)$ of the majority for this list is the decoded bit of $c$.
+\end{proof}
+
+The raise to $\res{Q^{-1}}{N}$ is necessary: without it, the same product is congruent to $1+N\res{Q\mu}{N}$, which can decode a wrong plaintext (it does not for $\mu=0$). It is computed in the clear, outside the circuit, so the circuit of \Cref{lem:dec-circuit} is used unchanged, with its depth $\Gamma$ and its bound $H$ on slot invocations.
+
+\begin{lemma}[One closed lane]\label{lem:closed-lane}\leanref{lem:closed-lane}
+Fix a $\lambda$ at which all parameter tests pass, a closed key, the operand bundles of a gate, and the selections of one closed lane; this fixes the lane's circuit $\mathcal L$. Over the remaining coins of the lane, its output is a unit whose decoded bit is $\mathcal L(\bx)$, except with probability less than $1/1024$.
+\end{lemma}
+
+\begin{proof}
+The parameters are admissible (\Cref{lem:admissible}), so the lemmas of \Cref{sec:p1-setup,sec:p1-read,sec:p1-gates} apply to the closed key. Besides the selections, the lane consists of $4t$ derivations and a run of $\mathcal L$, a circuit with $\Gamma$ levels, $4t$ inputs and gate count at most $H$ (\Cref{lem:dec-circuit}(b)), slot by slot through the closed key. Let $\mathcal F_1$ be the event that some lifted read of the lane violates its interval event, and $\mathcal F_2$ the event that some capped draw of a lift coin of the lane is exhausted. We claim that $\Pr[\mathcal F_1\cup\mathcal F_2]<5/8192$, which is less than $1/1024$, and that outside $\mathcal F_1\cup\mathcal F_2$ the conclusion holds.
+
+\emph{Reads.} A slot makes at most $2K|\Rset|$ lifted reads (\Cref{def:slot,def:decryption-poly}), so the lane makes at most $2HK|\Rset|+4t\le3HK_*|\Rset|=3\cdot2^{-14}\Xi$ of them, as $K\le K_*$ and $4t\le K_*=2^{14}t^2$. With exact lift coins, each violates its interval event with probability less than $2/\Xi$, conditional on everything computed before it (\eqref{eq:p1-cycle-read}; for a derived read, \Cref{lem:derived-bits}(c)). So, with exact coins, some read violates its interval event with probability less than $6\cdot2^{-14}=3/8192$.
+
+\emph{Capped draws.} A read at $r$ draws $d_r(r-1)$ lift coins, so a slot draws at most $2KV$ of them and a derivation $2d_3\le V$; the lane draws at most $2HKV+4tV\le3HK_*V$. Each is exhausted with probability less than $2^{-t^2}$ (\Cref{lem:samplers}(c)), so $\Pr[\mathcal F_2]<3HK_*V\cdot2^{-t^2}<1/4096$ by test (10). Couple every capped draw with an exact one (\Cref{lem:samplers}(f)); outside $\mathcal F_2$ the lane is its run with exact coins, so $\Pr[\mathcal F_1\setminus\mathcal F_2]<3/8192$, and $\Pr[\mathcal F_1\cup\mathcal F_2]<2/8192+3/8192=5/8192$.
+
+\emph{Outside $\mathcal F_1\cup\mathcal F_2$.} Every derived read satisfies its interval event, so each $\hat c_i$ is a unit with plaintext $\lfloor N/2\rfloor x_i$, which encrypts $x_i$ with phase error at most $1/(2N_*)$ (\Cref{lem:derived-bits}(b)). Every read of the run of $\mathcal L$ satisfies its interval event, and test (9) gives $E_\Gamma\le1/32$ (\Cref{sec:p1-gates}). So \Cref{lem:recurrence}, with every modulus of the chain equal to $N$, shows that the output is a unit that encrypts $\mathcal L(\bx)$ with phase error at most $1/32$, and that its decoded bit is $\mathcal L(\bx)$.
+\end{proof}
+
+A bundle under a modulus $M$ is \emph{good} for a bit $b$ if at least $7/8$ of its lanes are units modulo $M^2$ whose decoded bit is $b$; a lane that is not such a unit is \emph{wrong} for $b$. This is the notion of \Cref{lem:lanes}, where every lane is a unit; here a lane that is not a unit counts as wrong. Fresh ciphertexts $\Enc_N(\lfloor N/2\rfloor b)$ and the constants $(\bar c_b)$ are good singletons for $b$, since their phase error is at most $1/(2N)$, and $\Dec$ returns $b$ on every bundle that is good for $b$, since $7/8>1/2$. For a closed key, every ciphertext that $\Enc$ or $\Eval$ produces is a unit.
+
+\Cref{lem:lane-votes-generic} turns a bound on single lanes into a bound for a whole evaluation, by charging a failure to the first gate whose bundle is not good. The next lemma checks its hypotheses for the closed scheme.
+
+\begin{lemma}[Correctness of one evaluation]\label{lem:closed-correct}\leanref{lem:closed-correct}
+Fix a closed key, a $\lambda$ at which all parameter tests pass, a circuit $C$ with $\ell$ inputs, and bundles $\mathbf c_1,\dots,\mathbf c_\ell$ of $1$ or $\nu$ lanes that are good for bits $\mu_1,\dots,\mu_\ell$. Let $\sigma$ be the number of gates that $\Eval$ processes. Then, over the coins of $\Eval$,
+\[
+\Pr\big[\Eval(\evk,C,\mathbf c_1,\dots,\mathbf c_\ell)\text{ is not good for }C(\mu_1,\dots,\mu_\ell)\big]\le2^{-\log^2\lambda}.
+\]
+The bound holds for every circuit, whatever its size, its depth and its number of inputs.
+\end{lemma}
+
+\begin{proof}
+Number the gates $1,\dots,\sigma$ as in $\Eval$; the last is the appended identity gate, so $\sigma\ge1$, and its value on $\boldsymbol\mu=(\mu_1,\dots,\mu_\ell)$ is $C(\boldsymbol\mu)$. We apply \Cref{lem:lane-votes-generic} to the computation of the bundles of gates $1,\dots,\sigma$ under $N$, for the circuit formed by the inputs, the constant gates and these gates, which has the same values; a lane of gate $\varsigma$ is correct if it is not wrong for the value of gate $\varsigma$. The bundles of $\Eval$ have $\nu_{L_\sigma}$ lanes for $\varsigma<\sigma$ and $\nu$ for $\varsigma=\sigma$, and every operand of a gate is an input bundle, good by hypothesis, a constant bundle $(\bar c_b)$, which is good, or the bundle of an earlier gate. It remains to check the hypothesis on the lanes. Fix $\varsigma$, let $\mathcal T_\varsigma$ consist of everything computed before gate $\varsigma$ (the inputs, and the coins and outputs of gates $1,\dots,\varsigma-1$), and condition on $\mathcal T_\varsigma$ such that the operand bundles of gate $\varsigma$ are good for their values.
+
+\emph{Independence.} Each lane of gate $\varsigma$ is a function of the key, of the operand bundles, which $\mathcal T_\varsigma$ fixes, and of its own coins: its selections, the coins of its $4t$ derived reads, and the coins of all reads in its slots. These blocks of coins are disjoint for different lanes, independent of each other and independent of $\mathcal T_\varsigma$. So, given $\mathcal T_\varsigma$, the lanes of gate $\varsigma$ are independent. (This is where the fresh derivations of \Cref{rem:per-lane} are needed.)
+
+\emph{One lane.} Consider an operand of gate $\varsigma$ whose bundle is good for its value $b$. By \Cref{lem:majority-selections}, with $\mathsf a=7/8$ and $\mathsf k=33$, at least $17$ of the $33$ selections from it are wrong for $b$ with probability at most $\exp(-2\cdot33(1/2-1/8)^2)<10^{-3}$. Otherwise at least $17$ selected lanes are units with decoded bit $b$, and by \Cref{lem:decode-dq} their decoders in the lane's circuit $\mathcal L$ take the value $b$ at $\bx$; so the majority for that operand is $b$. Hence, outside an event of probability at most $2\cdot10^{-3}$, $\mathcal L(\bx)$ is the value of gate $\varsigma$. Conditional on the selections, \Cref{lem:closed-lane} shows that the output of the lane is a unit with decoded bit $\mathcal L(\bx)$ except with probability less than $1/1024$. So each lane is wrong with probability at most $2\cdot10^{-3}+1/1024<1/100$.
+
+\emph{The numbers.} With lanes that are correct with probability at least $99/100$ and bundles that are good when at least $7/8$ of their lanes are correct, \Cref{lem:lane-votes-generic} bounds the probability that the bundle of gate $\sigma$ is not good for its value by
+\[
+(\sigma-1)\,\mathrm e^{-2\nu_{L_\sigma}(99/100-7/8)^2}+\mathrm e^{-2\nu(99/100-7/8)^2}\le(\sigma-1)\,\mathrm e^{-\nu_{L_\sigma}/38}+\mathrm e^{-\nu/38},
+\]
+since $2(0.115)^2=0.02645\ge1/38$. By definition $\nu_{L_\sigma}\ge4096(L_\sigma+v^2+1)$ and $\nu\ge4096(v^2+1)$, and $4096/38>107$. Since $\ln(\sigma-1)<L_\sigma$ (the term vanishes for $\sigma=1$), we get $(\sigma-1)\mathrm e^{-\nu_{L_\sigma}/38}\le\mathrm e^{L_\sigma-107(L_\sigma+v^2+1)}\le\mathrm e^{-107(v^2+1)}$, and likewise $\mathrm e^{-\nu/38}\le\mathrm e^{-107(v^2+1)}$. Finally $2\mathrm e^{-107(v^2+1)}\le2^{-v^2}\le2^{-\log^2\lambda}$.
+\end{proof}
+
+The number of internal lanes grows with $\log\sigma$ so that the bound is uniform in the circuit: a fixed number of lanes would give a bound growing linearly in $\sigma$, still negligible for every polynomial $\sigma$ but not uniformly. We now let evaluated ciphertexts be evaluated again, with the strategies and values of \Cref{def:multihop}: a strategy may be unbounded, may see $\sk$, and chooses each request to $\Enc$ or $\Eval$ adaptively, on ciphertexts produced earlier.
+
+\begin{lemma}[Multi-hop correctness]\label{lem:multihop}\leanref{lem:multihop}
+Let $\lambda$ be such that all parameter tests pass, and let $\mathsf t\ge0$. For every strategy (\Cref{def:multihop}) that stops after finitely many requests, at most $\mathsf t$ of them to $\Eval$, the probability over the coins of $\KeyGen$, $\Enc$ and $\Eval$ that some produced ciphertext is not good for its value is at most $(\mathsf t+1)\,2^{-\log^2\lambda}$. In particular, $\Dec$ returns the value of every produced ciphertext, except with this probability. The bound does not depend on the circuits, their depths, or the order of the requests.
+\end{lemma}
+
+\begin{proof}
+By \Cref{lem:samplers}, $\KeyGen$ outputs dummy keys with probability at most $2\mathrm e^{-8v^2}\le2^{-v^2}$. Otherwise its output is a closed key, whatever its capped samplers return: an exhausted field sampler returns $0$, which keeps $\wt(\bff_r)\le w_r$, and an exhausted unit sampler returns the unit $1$. Fix a closed key. A ciphertext produced by $\Enc(\pk,\mu)$ is a good singleton for $\mu$. Suppose that some produced ciphertext is not good for its value, and consider the first one. It is the output of a request to $\Eval$ all of whose inputs are good for their values. Conditional on everything before that request, which fixes the request, its coins are fresh, so by \Cref{lem:closed-correct} its output is not good with conditional probability at most $2^{-\log^2\lambda}$. Summing over the at most $\mathsf t$ requests to $\Eval$, by a union bound over the requests, each conditioned on the history before it, and adding the probability of dummy keys gives at most $2^{-v^2}+\mathsf t\,2^{-\log^2\lambda}\le(\mathsf t+1)2^{-\log^2\lambda}$. Finally, $\Dec$ returns $b$ on every bundle that is good for $b$.
+\end{proof}
+
+Only the bound on the failure probability accumulates over hops, linearly in the number of calls to $\Eval$. The phase error does not: every lane starts again from derived encryptions with phase error at most $1/(2N_*)$, and an operand lane enters it only as public constants, which the circuit decodes exactly whatever the phase of the operand.
+
+\subsection{The key-cycle assumption, and the proof of \texorpdfstring{\Cref{thm:p1-fhe}}{Theorem 2}}\label{sec:p1-cycle-security}
+
+In the IND-CPA game of the closed scheme the adversary sees $N$, the transition key from $N$ to itself and a clean bit encryption of the challenge bit under $N$; every key is used, so the hybrids of \Cref{sec:p1-security} cannot start. The key-cycle assumption says that this view hides the challenge bit. We state it with exact samplers, as a game for the parameters fixed at the start of this section; \Cref{lem:cycle-game} shows that the capped samplers of the scheme change the adversary's advantage by a negligible amount only.
+
+\begin{assumption}[Key cycle]\label{asm:cycle}\leanref{asm:cycle}
+The assumption has the template $(\alpha,\theta,\delta')$ as a parameter, and it uses the parameters of \Cref{def:params} at that template. For $b\in\{0,1\}$ and every $\lambda$ at which the parameter tests of \Cref{def:setup-tests} pass, the game $\mathsf{CYC}_b(\lambda)$ is as follows.
+\begin{enumerate}
+\item Sample $(p,q)$ uniformly among the ordered pairs of distinct primes in $[2^{t-1},2^t)$, and set $N=pq$. Let $\bx\in\{0,1\}^{4t}$ be the bits of $D^{(Q)}_N=\varphi(N)\res{Q\varphi(N)^{-1}}{N}$, where $Q$ is the product of the CRT primes, so that $D^{(Q)}_N=\sum_{i<4t}x_i2^i$.
+\item For each $r\in\Rset$, independently: sample $\bA_r$ uniformly in $\F_r^{4t\times d_r}$, and $\bff_r\in\F_r^{d_r}$ with independent coordinates of law $\Drep_{\tau_r}$; if $\wt(\bff_r)>w_r$, set $\bff_r=\mathbf 0$; set $\by_r=\bA_r\bff_r+\bx\in\F_r^{4t}$.
+\item For each $I\in\mathcal I$, set $\Enc_N(z_I)=(1+N)^{z_I(\bff)}\rho_I^N\bmod N^2$, with $\rho_I$ uniform in $\Z_{N^2}^*$, all independent.
+\item Set $c^*=(1+N)^{\lfloor N/2\rfloor b}\rho^N\bmod N^2$, with $\rho$ uniform in $\Z_{N^2}^*$ and independent.
+\end{enumerate}
+The output of the game is $(N,(\bA_r,\by_r)_{r\in\Rset},(\Enc_N(z_I))_{I\in\mathcal I},c^*)$, where $N$ and the units are written as integers in $[0,N^2)$ with $4t$ bits, elements of $\F_r$ as integers in $[0,r)$ with $\lceil\log r\rceil$ bits, matrices row by row, the pairs $(\bA_r,\by_r)$ in increasing order of $r$, and the units $\Enc_N(z_I)$ in the order of $\mathcal I$. The \emph{advantage} of a circuit $\mathcal A$ at $\lambda$ is
+\[
+\Adv_{\mathsf{CYC}}(\mathcal A)=\big|\Pr[\mathcal A(\mathsf{CYC}_1(\lambda))=1]-\Pr[\mathcal A(\mathsf{CYC}_0(\lambda))=1]\big|
+\]
+at every $\lambda$ at which the parameter tests pass, and $0$ at every $\lambda$ at which a parameter test fails. The \emph{key-cycle assumption} at the template $(\alpha,\theta,\delta')$ states that for every family $\{\mathcal A_\lambda\}$ of non-uniform classical circuits of size polynomial in $\lambda$, the advantage $\Adv_{\mathsf{CYC}}(\mathcal A_\lambda)$ is negligible in $\lambda$.
+\end{assumption}
+
+The game is defined for all but finitely many $\lambda$ (\Cref{lem:param-asymptotics}), and the advantage is $0$ at the others, which does not affect negligibility. The output contains no encryption of a bit of $D_N$ or of $D^{(Q)}_N$. It consists of $J+2|\Rset|+2$ objects of $\polylog(\lambda)$ bits each, with $J<2(\lambda+2)$ by the parameter tests, and the adversary has size $\poly(\lambda)=2^{O(\log\lambda)}$, that is, $2^{O(t^{1/\theta})}$ in terms of the length $t=\Theta(\log^\theta\lambda)$ of the primes (\Cref{lem:param-asymptotics}). As an assumption about keys of $\polylog(\lambda)$ bits, it is therefore of sub-exponential strength when $\theta>1$, like the forms of DCR and LPN in \Cref{thm:p1-levelled}; at $\theta=1$ the adversary may have size exponential in $t$.
+
+The key-cycle assumption implies, for the exponent $D^{(Q)}_N$, a form of the circular security of Paillier encryption for the bits of a decryption exponent, of the kind that two Paillier-based constructions of homomorphic secret sharing assume \cite[Theorem~1]{fgjs17}, \cite[Theorem~4.3]{osy21}; \Cref{rem:implies-kdm} in \Cref{app:kdm} states this with explicit losses and proves it.
+
+\begin{lemma}[The key-cycle game and the IND-CPA experiment]\label{lem:cycle-game}\leanref{lem:cycle-game}
+For every adversary $\mathcal A$, of any size, and every $\lambda$ at which the parameter tests pass, the advantage of $\mathcal A$ in the IND-CPA experiment of \Cref{cons:closed} with the evaluation key public and the advantage in the game of \Cref{asm:cycle} of $\mathcal A$ composed with the map that writes the game output in the format of that experiment (it writes $N$ twice) differ by at most $2\Delta_{\mathrm{smp}}(\lambda)$, where $\Delta_{\mathrm{smp}}(\lambda)\le2^{-(\log^2\lambda)/2}$ for all sufficiently large $\lambda$. In particular, \Cref{cons:closed} is IND-CPA secure with the evaluation key public, against non-uniform polynomial-size adversaries, if and only if the key-cycle assumption holds at its template.
+\end{lemma}
+
+\begin{proof}
+In the IND-CPA experiment the adversary receives $(\pk,\evk,\Enc(\pk,b))$. This is the output $(N,(\bA_r,\by_r)_r,(\Enc_N(z_I))_I,c^*)$ of the game, with $N$ written twice, except that $\KeyGen$ and $\Enc$ use the capped samplers of \Cref{lem:samplers}. We couple the two processes as in \Cref{lem:samplers}(f), letting each capped draw use the same attempts as an exact draw. The noise branches of $\Drep_{\tau_r}$ are drawn exactly in both, from fair bits: $\tau_r$ is a power of two, and it is at most $1$ by the parameter test $\tau_r<1/8$. All other values are the same functions of the draws in both processes, so the two outputs differ only if some draw is exhausted. There are three kinds of draw:
+\begin{itemize}
+\item the prime sampler, exhausted for one of the two primes with probability at most $2\mathrm e^{-8v^2}$; when it is not exhausted, it outputs a uniform ordered pair of distinct $t$-bit primes, as the game does;
+\item at most $\sum_{r}(4t+1)d_r\le(4t+1)V$ draws of field elements in step 2, each exhausted with probability below $2^{-t^2}$;
+\item $J+1$ draws of units in steps 3 and 4, each exhausted with probability at most $\mathrm e^{-2t^2}$.
+\end{itemize}
+So, by \Cref{lem:samplers}(f) for each kind, for each $b$ the two outputs are within statistical distance $\Delta_{\mathrm{smp}}=2\mathrm e^{-8v^2}+(4t+1)V\cdot2^{-t^2}+(J+1)\mathrm e^{-2t^2}$, and the two advantages differ by at most $2\Delta_{\mathrm{smp}}$.
+
+For the size of $\Delta_{\mathrm{smp}}$: $2\mathrm e^{-8v^2}\le2^{-v^2}$; \Cref{lem:admissible} gives $J\le2^{v}$, and $t\ge v$, so $(J+1)\mathrm e^{-2t^2}\le2^{v+1-2v^2\log\mathrm e}\le2^{-v^2}$; and $V$ is polynomial in $v\le t$, so $(4t+1)V\cdot2^{-t^2}\le2^{-v^2/2}/4$ for all sufficiently large $\lambda$. Hence $\Delta_{\mathrm{smp}}\le2^{-v^2/2}\le2^{-(\log^2\lambda)/2}$ for all sufficiently large $\lambda$, which is negligible.
+
+\emph{The last sentence.} Let $\phi$ be the format map; it writes $N$ twice, and the challenge unit, written with $4t$ bits, is the word of a bundle with one lane. Deleting the second copy of $N$ is a left inverse $\bar\phi$ of $\phi$, that is, $\bar\phi\circ\phi$ is the identity on game outputs; both maps are wiring and add no gate. (A view of another length, such as the view under a dummy key, is padded with zeros to the length of the ordinary view; the term $2\Delta_{\mathrm{smp}}$ covers it.) If the key-cycle assumption holds, then every IND-CPA adversary $\mathcal A$ of polynomial size has advantage at most $\Adv_{\mathsf{CYC}}(\mathcal A\circ\phi)+2\Delta_{\mathrm{smp}}(\lambda)$ at every $\lambda$ at which the tests pass, and $\mathcal A\circ\phi$ has size at most $|\mathcal A|$; this is negligible. Conversely, if the scheme is IND-CPA secure, then for every game adversary $\mathcal B$ of polynomial size, $\mathcal A=\mathcal B\circ{\bar\phi}$ has size at most $|\mathcal B|+4t$ (its $4t$ extra input wires, for the second copy of $N$, are not used) and $\mathcal A\circ\phi=\mathcal B$, so $\Adv_{\mathsf{CYC}}(\mathcal B)$ is at most the IND-CPA advantage of $\mathcal A$ plus $2\Delta_{\mathrm{smp}}(\lambda)$, which is negligible. Finitely many $\lambda$, at which a test fails, do not affect either statement.
+\end{proof}
+
+The running times of the closed scheme are counted as those of the levelled scheme; we prove the next lemma in \Cref{app:params}, with \Cref{lem:slot-cost,lem:efficiency}.
+
+\begin{lemma}[Efficiency of the closed scheme]\label{lem:closed-efficiency}\leanref{lem:closed-efficiency}
+At every $\lambda$, each algorithm of \Cref{cons:closed} computes the parameters and the parameter tests, other than $\nu_{L_\sigma}$ and the dictionary $\mathcal I$, in time polynomial in $v$. $\KeyGen$, $\Enc$ and $\Dec$ run in time $\poly(\lambda)$; the evaluation key has $\poly(\lambda)$ bits and depends on no circuit and no depth; and $\Eval$ runs in time $\poly(\lambda,|C|)$, for one polynomial, where $|C|$ counts the gates and the input wires of $C$.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{thm:p1-fhe}]
+We claim that \Cref{cons:closed}, with the parameters fixed at the start of this section, has the properties stated in \Cref{thm:p1-fhe}. The parameter tests pass for all but finitely many $\lambda$ (\Cref{lem:param-asymptotics}); at the other $\lambda$ the scheme sends bits in the clear, which is correct and compact (an output of $\Eval$ is one bit) and does not affect asymptotic statements. Fix a $\lambda$ at which the tests pass.
+
+\emph{Syntax.} $\KeyGen$ takes only $1^\lambda$, $\Enc$ encrypts one bit, and $\Eval$ accepts every circuit of fan-in-two NAND gates and constants, a complete basis, with one output and any number of inputs (\Cref{def:fhe}). $\Enc$ uses only $\pk$, and no common string or oracle is used.
+
+\emph{Correctness and multi-hop correctness.} For a circuit applied to fresh encryptions, \Cref{lem:multihop} with $\mathsf t=1$ bounds the probability of a wrong output by $2\cdot2^{-\log^2\lambda}$, which is negligible. For every polynomial number $\mathsf t(\lambda)$ of evaluations, each applied to earlier outputs chosen adaptively, it gives $(\mathsf t+1)2^{-\log^2\lambda}$, also negligible. This is the multi-hop correctness of \Cref{def:multihop}.
+
+\emph{Compactness.} If $\KeyGen$ did not output dummy keys, every output of $\Eval$ consists of exactly $\nu$ integers in $[0,N^2)$, each written with $4t$ bits; with dummy keys, it consists of $4t\nu$ zeros (\Cref{cons:closed}). Either way it has $4t\nu=O(\log^{\theta+2}\lambda)$ bits, since $t=O(\log^\theta\lambda)$ (\Cref{def:params}) and $\nu<8192(\lceil\log(\lambda+2)\rceil^2+1)$. This length does not depend on the circuit, its depth, its number of inputs, or the number of earlier hops.
+
+\emph{Efficiency} is \Cref{lem:closed-efficiency}.
+
+\emph{Security.} By \Cref{lem:cycle-game}, under \Cref{asm:cycle} the scheme is IND-CPA secure with the evaluation key public, against non-uniform polynomial-size adversaries.
+\end{proof}
+
+\Cref{thm:p1-fhe} uses the key-cycle assumption alone; DCR and LPN enter only as evidence, through the next proposition. It shows that the monomials of the masks, encrypted under the key that the masks hide, are the only part of the assumption that DCR and LPN do not give.
+
+\begin{proposition}[The scheme without the monomial encryptions]\label{rem:acyclic-part}\leanref{rem:acyclic-part}
+\Cref{thm:p1-fhe} uses the key-cycle assumption alone: correctness, compactness and efficiency hold for every closed key without any assumption (\Cref{cons:closed,lem:closed-correct,lem:multihop,lem:closed-efficiency}), and security is the assumption itself, up to a negligible term (\Cref{lem:cycle-game}). DCR and LPN enter only as evidence, as follows. Remove the units $\Enc_N(z_I)$ from the output of the game, keeping $(N,(\bA_r,\by_r)_{r\in\Rset},c^*)$. Under \Cref{asm:dcr,asm:lpn} at the exponents of \Cref{thm:p1-levelled}, no non-uniform polynomial-size circuit distinguishes this view for $b=0$ from the view for $b=1$ with non-negligible advantage. Indeed, the mask $\bff_r$ now appears only in $\by_r$, so \Cref{lem:mask-hybrid}, applied once for each $r\in\Rset$, replaces each $\by_r$ by a uniform vector independent of $\bx$; after that, the factors of $N$ enter the view only through $c^*$, and \Cref{lem:paillier-hybrid} replaces $c^*$ by a uniform unit. These are $|\Rset|+1$ hybrid steps for each bit; we give the details after the proposition. So the closed scheme without the monomial encryptions is a public-key encryption scheme that is secure under DCR and LPN, and the key-cycle assumption adds to it exactly the encryptions under $N$ of the monomials of the masks that hide the key of $N$.
+\end{proposition}
+
+The hybrids of the proof draw their values exactly, for instance matrices over the other primes of $\Rset$, which a circuit with fair coins cannot do. So the circuits $\mathsf{Sim}_\lambda$ of the proof have a fixed value of the auxiliary data built in, instead of sampling it, by the following averaging argument.
+
+\begin{lemma}[Hardwired auxiliary data]\label{lem:hardwire}\leanref{lem:hardwire}
+Let $\mathsf Z$, $\mathsf W$ and $\mathsf W'$ be random variables with finitely many values, with $\mathsf Z$ independent of $\mathsf W$ and of $\mathsf W'$. Let $\mathcal A$ be a circuit with random coins, and let $\mathsf g$ and $\mathsf g'$ map a value of $\mathsf Z$ and a value of $\mathsf W$, respectively of $\mathsf W'$, to an input of $\mathcal A$. For a value $\mathsf z$ of $\mathsf Z$, let $\Delta(\mathsf z)$ be the signed difference of the acceptance probabilities of $\mathcal A$ on $\mathsf g(\mathsf z,\mathsf W)$ and on $\mathsf g'(\mathsf z,\mathsf W')$. Then the absolute difference of the acceptance probabilities of $\mathcal A$ on $\mathsf g(\mathsf Z,\mathsf W)$ and on $\mathsf g'(\mathsf Z,\mathsf W')$ is $|\mathbb E\,\Delta(\mathsf Z)|\le\max_{\mathsf z}|\Delta(\mathsf z)|$.
+\end{lemma}
+
+\begin{proof}
+Since $\mathsf Z$ is independent of $\mathsf W$, conditioning on $\mathsf Z=\mathsf z$ leaves the law of $\mathsf W$ unchanged; so the acceptance probability on $\mathsf g(\mathsf Z,\mathsf W)$ is the average over $\mathsf Z$ of the acceptance probability on $\mathsf g(\mathsf z,\mathsf W)$, and likewise for $\mathsf W'$. The difference of the two averages is $\mathbb E\,\Delta(\mathsf Z)$, whose absolute value is at most $\max_{\mathsf z}|\Delta(\mathsf z)|$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{rem:acyclic-part}]
+Fix circuits $\mathcal A_\lambda$ of polynomial size, consider the $\lambda$ at which the parameter tests pass, and let $r_1<\dots<r_{|\Rset|}$ be the primes of $\Rset$. Let $\mathsf{Hyb}^b_0$ be the view of the proposition in $\mathsf{CYC}_b$; for $1\le\mathfrak h\le|\Rset|$, let $\mathsf{Hyb}^b_{\mathfrak h}$ be $\mathsf{Hyb}^b_{\mathfrak h-1}$ with $\by_{r_{\mathfrak h}}$ replaced by an independent uniform $\bu_{r_{\mathfrak h}}\in\F_{r_{\mathfrak h}}^{4t}$; and let $\mathsf{Hyb}^b_{|\Rset|+1}$ be $\mathsf{Hyb}^b_{|\Rset|}$ with $c^*$ replaced by a unit $\upsilon$ uniform in $\Z^*_{N^2}$ given $N$, which does not depend on $b$. With $\Delta^b_{\mathfrak h}$ the absolute difference of the acceptance probabilities of $\mathcal A_\lambda$ on $\mathsf{Hyb}^b_{\mathfrak h-1}$ and on $\mathsf{Hyb}^b_{\mathfrak h}$, the advantage of $\mathcal A_\lambda$ is at most $\sum_b\sum_{\mathfrak h}\Delta^b_{\mathfrak h}$.
+
+\emph{Mask steps.} Let $\mathfrak h\le|\Rset|$ and $r=r_{\mathfrak h}$; let $\mathsf{aux}$ consist of $N$, $c^*$ and the pairs of the view at the primes other than $r$, and $\bx$ of the bits of $D^{(Q)}_N$. Then $(\mathsf{aux},\bx)$ has the same law in $\mathsf{Hyb}^b_{\mathfrak h-1}$ and $\mathsf{Hyb}^b_{\mathfrak h}$, and $\bA_r$, the capped mask $\bff_r$ and $\bu_r$ are independent of it and of each other; up to the order of the components, the two hybrids are $(\mathsf{aux},\bA_r,\bA_r\bff_r+\bx)$ and $(\mathsf{aux},\bA_r,\bu_r)$. By \Cref{lem:hardwire} with $\mathsf Z=(\mathsf{aux},\bx)$, $\Delta^b_{\mathfrak h}\le\max_{\mathsf V,\boldsymbol\xi}|\Delta^b_{\mathfrak h}(\mathsf V,\boldsymbol\xi)|$, where $\Delta^b_{\mathfrak h}(\mathsf V,\boldsymbol\xi)$ is the signed difference of the acceptance probabilities of $\mathcal A_\lambda$ on $(\mathsf V,\bA_r,\bA_r\bff_r+\boldsymbol\xi)$ and on $(\mathsf V,\bA_r,\bu_r)$. For each $\lambda$, choose $b$, $\mathfrak h\le|\Rset|$ and $(\mathsf V,\boldsymbol\xi)$ at which $|\Delta^b_{\mathfrak h}(\mathsf V,\boldsymbol\xi)|$ takes its largest value $\Delta^*_\lambda$; let $r_\lambda=r_{\mathfrak h}$, and let $\mathsf{Sim}_\lambda$ be the circuit that outputs this $(\mathsf V,\boldsymbol\xi)$, of polynomial size (both arbitrary at the other $\lambda$). \Cref{lem:mask-hybrid} (under \Cref{asm:lpn}, by its proof in \Cref{app:amplification}), for these primes and circuits and for $\mathcal A_\lambda$ with its inputs reordered, shows that $\Delta^*_\lambda$ is negligible; and $\Delta^b_{\mathfrak h}\le\Delta^*_\lambda$ for both $b$ and every $\mathfrak h\le|\Rset|$.
+
+\emph{Paillier step.} In $\mathsf{Hyb}^b_{|\Rset|}$ and $\mathsf{Hyb}^b_{|\Rset|+1}$, the pairs $(\bA_r,\bu_r)_{r\in\Rset}$ are independent of $N$, $c^*$ and $\upsilon$. By \Cref{lem:hardwire}, with the pairs as $\mathsf Z$, $\Delta^b_{|\Rset|+1}$ is at most the absolute difference, over $N$, $c^*$ and $\upsilon$, for a value of the pairs that maximizes it. Let $\mathsf{Sim}_\lambda$, on input $N$, output this value and $\lfloor N/2\rfloor b$; it has polynomial size, $N$ has the law of \Cref{asm:dcr}, and $c^*=\Enc_N(\lfloor N/2\rfloor b)$ with its own randomizer $\rho$, uniform and independent given $N$. As $\theta\epsD>1$, \Cref{lem:paillier-hybrid} gives $\Delta^b_{|\Rset|+1}\le2^{-(2t-2)^{\epsD}}$ for all sufficiently large $\lambda$.
+
+\emph{Total.} For all sufficiently large $\lambda$, the advantage of $\mathcal A_\lambda$ is at most $2(|\Rset|\Delta^*_\lambda+2^{-(2t-2)^{\epsD}})$, which is negligible since $|\Rset|=O(\log\log\lambda)$ and $(2t-2)^{\epsD}/\log\lambda\to\infty$ (\Cref{lem:param-asymptotics}).
+
+\emph{The scheme.} Its $\KeyGen$ is that of \Cref{cons:closed} without step~3, with public key $N$ and the pairs $(\bA_r,\by_r)$, and its $\Enc$ and $\Dec$ are those of \Cref{cons:closed}. The monomial encryptions are drawn after the other values and do not affect them, so projecting the coupling in the proof of \Cref{lem:cycle-game} onto $(N,(\bA_r,\by_r)_r,c^*)$ puts the view of this scheme within statistical distance $\Delta_{\mathrm{smp}}(\lambda)$ of the view of the proposition in $\mathsf{CYC}_b$, for each $b$; this changes the advantage by at most $2\Delta_{\mathrm{smp}}(\lambda)$, which is negligible. On a key that is not a dummy key, $\Dec$ returns $b$ on $\Enc(\pk,b)$ (\Cref{lem:paillier}(e)), and dummy keys have probability at most $2\mathrm e^{-8v^2}$ (\Cref{lem:samplers}(a)).
+\end{proof}
+
+\begin{remark}[Key sizes at which the assumption can hold]\label{rem:cycle-range}\leanref{rem:cycle-range}
+\Cref{thm:p1-fhe} holds at every parameter set of \Cref{thm:p1-levelled}, but \Cref{asm:cycle} can hold only if $N$ cannot be factored in polynomial time, since the factors of $N$ decrypt $c^*$. The modulus lies in $[2^{2t-2},2^{2t})$, so it has $2t+O(1)$ bits, where $t=\Theta(\log^\theta\lambda)$ (\Cref{lem:param-asymptotics}). At $\theta=1$, $t=\lceil\log(\lambda+2)\rceil$, so $\sqrt N<2^t<2(\lambda+2)$, and trial division factors $N$ in time $\poly(\lambda)$. For every $\theta<2$, the randomized algorithm of Lenstra and Pomerance \cite{lp92} has, on every input $N$, a rigorously proved expected running time of at most $\exp((1+o(1))\sqrt{\ln N\ln\ln N})$, which is $2^{O(\log^{\theta/2}\lambda\sqrt{\log\log\lambda})}=\lambda^{o(1)}$ for all moduli at $\lambda$. Stopped after twice an upper bound on this expected time that is common to all moduli at $\lambda$, it fails on each modulus with probability at most $1/2$; with its coins fixed non-uniformly to their best value, it gives polynomial-size circuits that factor $N$ with probability at least $1/2$ over the law of $N$ in step~1 of \Cref{asm:cycle}. Heuristically, the number field sieve does the same for every $\theta<3$ \cite{pol93,llmp90,blp93}. So the assumption can hold only for $\theta\ge2$, and, by the heuristic, only for $\theta\ge3$; at smaller $\theta$, \Cref{thm:p1-fhe} remains true but says nothing. This costs nothing at the parameter sets that are plausible for \Cref{thm:p1-levelled} itself: it requires $\theta>1/\epsD$, so $\theta>3$ whenever $\epsD\le1/3$, and $\epsD\le1/3$ are the only DCR exponents that the number field sieve leaves plausible (\Cref{sec:p1-limits}).
+\end{remark}
+
+\Cref{cons:closed} is the shortest closure, with one modulus and one mask; we do not study others, such as a long cycle through one layer of the levelled scheme, or one modulus with a self-loop that also publishes encryptions of the bits of $D_N$, whose key-cycle assumption implies \Cref{asm:cycle} because its game outputs everything that ours does.
+
+\subsection{What we know about the key-cycle assumption}\label{sec:p1-cycle-evidence}
+
+This subsection summarizes what we know about the key-cycle assumption; the analysis is heuristic, and we know of no study of the assumption elsewhere.
+
+\paragraph{What the assumption says.} Let $\Pi$ be the closed scheme without the monomial encryptions, with $\bff$ as its secret key (it decrypts through $\bx=\by_3-\bA_3\bff_3$ and \Cref{lem:decode-dq}); $\Pi$ is IND-CPA secure under DCR and LPN (\Cref{rem:acyclic-part}). The key-cycle assumption states that $\Pi$ stays IND-CPA secure when the adversary also receives Paillier encryptions under $N$ of the monomials $z_I$, $I\in\mathcal I$, in the indicators of its own secret key: key-dependent message security for these monomials, which contains the weak circular security of \cite[Definition~3.8]{bv11} (degree one). As a cycle of keys it has length two, and our construction forces it: the read needs the key bits masked by a sparse secret, and the gates need the monomials of that secret under a linearly homomorphic key.
+
+\paragraph{A cycle between two schemes.} The key-cycle assumption is an instance of a conjecture of Micciancio on cycles between two encryption schemes \cite[Conjecture~2]{mic25}, in the private-key variant listed after it \cite[p.~20]{mic25}, with keys given through an encoding as in \cite[Definition~3 and the paragraph after it]{mic25}. Here the first scheme is Paillier encryption under $N$. The second has the key $(\bA_r,\bff_r)_{r\in\Rset}$, drawn as in step~2 of \Cref{asm:cycle}, and encrypts a single vector $\bx\in\{0,1\}^{4t}$, once, as $(\bA_r,\bA_r\bff_r+\bx)_{r\in\Rset}$; the conjecture asks nothing of the second scheme beyond the security of the cycle, and in its private-key variant the adversary sees a single ciphertext of that scheme, so a scheme secure for one encryption is admitted; in the cycle, $\bx$ encodes the key of the first scheme, and the key of the second enters through the encryptions of its monomials, an encoding of the kind that Micciancio's definitions allow. One mask for one vector is essential: one known vector reveals the pad $\bA_r\bff_r$, and with it every other vector encrypted under the same key. Assumptions on cycles between two different schemes also appear, for instance, for bootstrapping \cite[p.~1 and Sections~1.2 and~3.3]{gh11} (once the chain of keys is closed), \cite[p.~620 and Sections~4.2 and~5.1]{dm15}, \cite[full version, Section~4.5]{bdgm19}, and for obfuscation, between a fully homomorphic scheme based on LWE and Damgård--Jurik encryption \cite[Section~4.2]{bdgm20}, in the assumption of Gay and Pass \cite{gp21}, and as a key-randomness cycle \cite[Definition~7]{bdgm22}. In all three works for obfuscation, the security game also gives the adversary decryption hints \cite[Definition~11]{bdgm20} or leakage on the randomness \cite[Definitions~2.9 and~3.3]{gp21}, \cite[Definition~7]{bdgm22} of homomorphic evaluations that depend on its choices; our game has no leakage and no evaluation chosen by the adversary. The key-cycle assumption is introduced in this paper, and no part of it that involves the monomial encryptions is known to follow from published results (\Cref{rem:acyclic-part} proves the rest from DCR and LPN). In the other direction it implies, for the exponent $D^{(Q)}_N$, a form of the circular security of Paillier encryption for the bits of a decryption exponent (\Cref{rem:implies-kdm}), which \cite[Theorem~1]{fgjs17} and \cite[Theorem~4.3]{osy21} assume and whose analysis Fazio et al.\ list as an open problem \cite[Section~6]{fgjs17}.
+
+\paragraph{Published results, and public products of ciphertexts.} Known results on key-dependent messages under DCR \cite[Theorem~B.2]{bg10}, \cite[Theorem~4]{mty11}, LPN \cite[Theorem~8]{acps09}, \cite{dottling15}, sparse LPN (\cite[Lemma~4.1]{dijl23}, as restated in \cite[Lemma~2.4]{chkv25}) or DDH \cite{bhho08} concern affine or bounded-degree functions of the key of one scheme, and those on cycles \cite[Theorem~B.3]{bg10}, \cite[Theorem~8]{acps09} concern keys of one scheme; none covers monomials of a sparse mask encrypted under Paillier, and, unlike for circular LWE, whose linear part follows from LWE \cite[Theorem~2]{acps09}, \cite[Theorem~2]{mv24}, not even the degree-one part is known to follow from the base assumptions. Some public products of published ciphertexts encrypt plaintexts that are known or lie in a known set of polynomial size, such as the key bits $x_i$ (\Cref{lem:derived-bits}, on the interval events of the reads) or the carry of a decryption polynomial (\Cref{lem:bounded-lift}), as is typical of schemes that evaluate their own decryption; using one against the challenge seems to require deciding whether a unit that depends on the key is an $N$-th residue, which DCR does not cover. We found no test that does not already break DCR, and no attack; this was a short search.
+
+\paragraph{Lattices and counterexamples.} The closest lattice analogue we know is a circular LWE assumption with key-dependent messages of degree two \cite[Section~3]{mv24}. Ours has super-constant degree, with up to $J<2(\lambda+2)$ key-dependent ciphertexts under a key of $\polylog(\lambda)$ bits, combines two sources of hardness, and has a factoring trapdoor inside the cycle; circular variants of LWE formulated for obfuscation were broken soon after they were proposed \cite[p.~293]{mv24}, which is the relevant caution. The published counterexamples to circular security are schemes built for that purpose \cite{abbc10,cgh12,rothblum13,bhw15,krw15,mo14,ap16,gkw17,wz17}. The nearest in shape to ours, cycles of length two under SXDH \cite[Theorem~4.6]{abbc10}, \cite[Theorems~4.3 and~4.4]{cgh12}, apply a pairing to the two halves of the cycle and obtain a value in the clear; in our scheme the map that combines the two halves, the homomorphic read, outputs only ciphertexts.
+

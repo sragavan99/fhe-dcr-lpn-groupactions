@@ -1,0 +1,185 @@
+\section{The read and the gate}\label{sec:g-read}
+
+A lane is the classical record of one measured qubit, and its read under a key $\mathfrak a$ guesses the bit $\beta$ in a phase $\bar\xi\mathfrak a/|\mathbb G|+\beta/2$. Without rounding, the read would be a threshold of a public linear form in the bits of $\mathfrak a$, of high degree in these bits; we lower the degree of the next gate by the two roundings of \Cref{sec:ov-p2}, a split by the Chinese remainder theorem and a stochastic rounding on a coarse grid.
+
+In \Cref{sec:g-lane} we define lanes and their reads (\Cref{def:g-lane}) and show that a lane formed from the output of \textbf{Phase} is read correctly with probability greater than $0.74$ (\Cref{lem:g-lane}). \Cref{sec:g-gate} writes the top bit, and then the gate, as a polynomial over $\F_2$ (\Cref{lem:g-binary,lem:g-expand}), multiplies by one predicate modulo a prime power (\Cref{lem:g-predicate}), and combines them into the gate polynomial (\Cref{lem:g-gate}). \Cref{sec:g-sizes} bounds the parameters of the two grids and of the gate (\Cref{lem:g-sizes}). The parameters are those of \Cref{def:g-params}, at a bit length $\mathsf b$; $\mathsf{pp}$ is a valid description at $\mathsf b$.
+
+\Cref{tab:g-errors} lists the errors of one transition, those of \Cref{sec:g-transition} and of this section, with the lemma that bounds each and the place where it is absorbed. They meet in one lane, which is read correctly with probability at least $3/4$, less $\pi$ times its mean phase error and the probabilities of failure (\Cref{lem:g-lane}); majorities over lanes then absorb the lanes that are read wrongly (\Cref{sec:g-levelled}). The gate polynomial is where degree, denominators and error have to fit together. Its error is set by the precision $E$: at the $i$-th multiplication by a predicate, the coefficients are rounded to a denominator $\varpi^{\kappa_i}$ large enough for an error of $2^{-E-2}$, the degree grows by up to $2\varpi_{\mathsf r}\kappa_i$, and the next exponent grows with the degree, as the number of monomials does (\Cref{def:g-params}, \Cref{lem:g-gate}). Over the $\mathsf cU$ multiplications, this recursion still gives $\log J\le\mathsf jg=v^{o(1)}$ (\Cref{lem:g-sizes}). The denominators only lengthen the coefficients: neither the fusion error nor the number of trials of \textbf{Phase} depends on them (\Cref{lem:g-phase}).
+
+\begin{table}[htp]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.14\textwidth}p{0.4\textwidth}p{0.18\textwidth}p{0.2\textwidth}@{}}
+\toprule
+Error & Bound & Proved in & Absorbed in\\
+\midrule
+\raggedright Label estimate & \raggedright $\hat\xi\ne\xi$ with probability at most $4(\mathsf b+1)\mathrm e^{-128(\mathsf b+1)^2}$ in a trial, and $\hat\xi=\xi$ otherwise; with failed trials, the caps and the coherent action, the output of \textbf{Phase} has the form of \Cref{lem:g-phase} except with probability $\mathsf p\le0.005$ & \raggedright \Cref{lem:g-estimate,lem:g-label,lem:g-phase} & \raggedright the lane: $\mathsf p$ is subtracted (\Cref{lem:g-lane}(b))\tabularnewline
+\addlinespace[3pt]
+\raggedright Fusion error $\zeta$ & \raggedright $|\zeta|\le2^{-14}+J/|\mathbb G|$, which is at most $2^{-13}$ as $|\mathbb G|\ge2^{14}J$ & \raggedright \Cref{lem:g-accumulator,lem:g-phase} & \raggedright the lane: a phase error (\Cref{lem:g-lane}(b))\tabularnewline
+\addlinespace[3pt]
+\raggedright Square-free grid $Q$ & \raggedright rounding each $\bar\xi_i/|\mathbb G|$ to $\gamma_i/Q$ moves the phase $\bar\xi\mathfrak a/|\mathbb G|$ by at most $\mathsf b/(2Q)\le2^{-15}$; the split into residues modulo the primes $\varpi_k$ is exact & \raggedright \Cref{lem:g-lane}(a) & \raggedright the lane: a phase error\tabularnewline
+\addlinespace[3pt]
+\raggedright Stochastic rounding & \raggedright on the second grid $U$, mean error at most $\sqrt{\mathsf r}/(2U)\le2^{-13}$; an exhausted draw, which gives the zero lane, has probability at most $2^{-\mathsf b^2}\sum_k\varpi_k\le0.001$ & \raggedright \Cref{lem:g-lane}(a), \Cref{lem:g-sizes}(c) & \raggedright the lane: a phase error, and $0.001$ is subtracted\tabularnewline
+\addlinespace[3pt]
+\raggedright Top bit & \raggedright none: it is a polynomial over $\F_2$ of degree at most $U/2$ in the bits of the table entries; the gate, a function of $2\mathsf c$ reads, is one of degree at most $\mathsf cU$ in $W$ bits & \raggedright \Cref{lem:g-binary,lem:g-expand} & \raggedright no error; it sets the number $\mathsf cU$ of multiplications\tabularnewline
+\addlinespace[3pt]
+\raggedright Prime-power lift & \raggedright none modulo $\varpi^\kappa$; rounding the coefficients to the denominator $\varpi^\kappa$ errs by at most $\mathsf m'/(2\varpi^\kappa)$ for $\mathsf m'$ monomials, which is at most $2^{-E-2}$ at the $i$-th multiplication, by the choice of $\kappa_i$ & \raggedright \Cref{lem:g-predicate}; proof of \Cref{lem:g-gate} & \raggedright the gate polynomial: at most $\mathsf cU$ multiplications per monomial\tabularnewline
+\addlinespace[3pt]
+\raggedright Gate polynomial & \raggedright $\circdist{\mathcal P(\mathfrak a)-F_{\mathrm{gate}}(\mathfrak a)/2}\le2^{-20}$ for every $0\le\mathfrak a<2^{\mathsf b}$, a sum over at most $2^W$ monomials of $\mathcal G$ & \raggedright \Cref{lem:g-gate} & \raggedright the lane: a phase error (\Cref{lem:g-lane}(b))\tabularnewline
+\midrule
+\raggedright One lane & \raggedright read correctly with probability at least $3/4-289\pi\cdot2^{-20}-0.006>0.74$ & \raggedright \Cref{lem:g-lane}(b) & \raggedright majorities\tabularnewline
+\addlinespace[3pt]
+\raggedright Majorities & \raggedright $\mathsf c=201$ votes over a bundle with at least $7/10$ correct lanes err with probability less than $10^{-7}$, so, given good operand bundles, a lane of a node is correct with probability greater than $0.73$; at a fixed well-formed key, decryption after evaluation errs with probability at most $2\mathrm e^{-100(v^2+1)}$ & \raggedright \Cref{lem:g-node}(b), \Cref{lem:g-correct}(a) & \raggedright \Cref{lem:g-correct}(b)\tabularnewline
+\midrule
+\raggedright Degree and denominators & \raggedright degree at most $g=g_{\mathsf cU}$, and a common denominator dividing $2Q^{\kappa_{\mathsf cU}}$; $\mathsf jg=(E+1)(H^{\mathsf cU}-1)$ with $H=1+2\varpi_{\mathsf r}\mathsf j$, and $\log J\le\mathsf jg=v^{o(1)}$ & \raggedright \Cref{lem:g-gate}, \Cref{lem:g-sizes}(b) and~(d) & \raggedright $\log J\le v$ for all sufficiently large $\lambda$ (\Cref{lem:g-params}(c))\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{The errors of one transition of Part~II, under the conditions of \Cref{lem:g-lane}(b), which hold for all sufficiently large $\lambda$ (\Cref{lem:g-params}, \Cref{def:g-action}(b)). Phase errors are in turns, modulo~$1$. A lane is read correctly with probability at least $3/4$ minus $\pi$ times its mean phase error (\Cref{lem:g-lane}(a)); so the bound for one lane subtracts $\pi$ times the four phase errors, of the gate polynomial, the fusion and the two grids, $2^{-20}+2^{-13}+2^{-15}+2^{-13}=289\cdot2^{-20}$, and the two probabilities, $0.001+0.005$.}
+\label{tab:g-errors}
+\end{table}
+
+\subsection{Two grids and one lane}\label{sec:g-lane}
+
+We round stochastically, as FHEW does when it switches moduli \cite[Section~3]{dm15}: a real number $\mathsf y$ is replaced by $\lfloor\mathsf y\rfloor+1$ with probability $\mathsf y-\lfloor\mathsf y\rfloor$ and by $\lfloor\mathsf y\rfloor$ otherwise, so that the result has mean $\mathsf y$ and the errors of independent roundings cancel on average.
+
+\begin{definition}[Lanes and reads]\label{def:g-lane}\leanref{def:g-lane}
+\begin{enumerate}[label=(\alph*)]
+\item A \emph{lane} is a tuple
+\[
+\mathfrak l=\big(\vartheta,\ \hat\beta,\ (\gamma_i)_{0\le i<\mathsf b},\ (R_k(y))_{1\le k\le\mathsf r,\ 0\le y<\varpi_k}\big)
+\]
+of integers with $\vartheta\in\{0,1,2,3\}$, $\hat\beta\in\{0,1\}$, $0\le\gamma_i<Q$ and $0\le R_k(y)<U$, written with $2$, $1$, $\lceil\log Q\rceil$ and $\log U$ bits respectively, in this order; so a lane has $3+\mathsf b\lceil\log Q\rceil+\log U\sum_{k\le\mathsf r}\varpi_k$ bits. Its \emph{weights} are the $\gamma_i$ and its \emph{tables} the maps $R_k$.
+\item The \emph{form} of $\mathfrak l$ is $S_{\mathfrak l}(\mathfrak a)=\sum_{i<\mathsf b}\gamma_i\mathfrak a[i]$, and its \emph{read} at an integer $0\le\mathfrak a<2^{\mathsf b}$ is
+\[
+\rd_{\mathfrak l}(\mathfrak a)=\hat\beta\oplus\msb_U\Big((1-\vartheta)U/4+\sum_{k=1}^{\mathsf r}R_k\big(\res{S_{\mathfrak l}(\mathfrak a)}{\varpi_k}\big)\Big),
+\]
+where $\msb_U(\mathsf x)$, for an integer $\mathsf x$, is $1$ if $\res{\mathsf x}U\ge U/2$ and $0$ otherwise. The \emph{zero lane} has all entries $0$ and reads $0$ at every $\mathfrak a$; with $\hat\beta=1$ instead, it reads $1$ at every $\mathfrak a$.
+\item A lane is \emph{formed} from a header $\bar\xi\in\mathbb G$ and a qubit as follows. Let $\bar\xi_i=\res{2^i\bar\xi}{|\mathbb G|}$ and $\gamma_i=\res{\round{Q\bar\xi_i/|\mathbb G|}}{Q}$ for $i<\mathsf b$. For each $k\le\mathsf r$ and $y<\varpi_k$, let $R_k(y)$ be the residue modulo $U$ of a stochastic rounding of $U\hat Q_ky/\varpi_k$, with independent coins for all entries: the rounding adds $1$ to $\lfloor U\hat Q_ky/\varpi_k\rfloor$ exactly when a uniform residue modulo $\varpi_k$, drawn by rejection from $\lceil\log\varpi_k\rceil$ fair bits with at most $\mathsf b^2$ attempts, is less than $\res{U\hat Q_ky}{\varpi_k}$; if a draw is exhausted, the result is the zero lane. Draw $\vartheta$ uniform in $\{0,1,2,3\}$, and let $\hat\beta$ be the outcome of the quarter-turn measurement at $\vartheta$ of the qubit (\Cref{sec:g-quantum}).
+\end{enumerate}
+\end{definition}
+
+Forming a lane is classical except for the one measurement, and it takes time polynomial in $\mathsf b$, $\log Q$ and $U\sum_k\varpi_k$; so does a read. The tables do not depend on the header, only on the coins. The read is a guess for $\beta$ in a phase $\beta/2+\phi_R$ with $\phi_R\equiv\sum_kR_k(\cdot)/U$: the outcome $\hat\beta$ says on which side of the measured axis the phase lies, and the top bit says on which side $\phi_R$ lies. The next lemma bounds the loss from the two roundings, for every header; the losses are measured in turns, and the quarter-turn measurement loses at most $\pi$ times their size.
+
+\begin{lemma}[One lane]\label{lem:g-lane}\leanref{lem:g-lane}
+\begin{enumerate}[label=(\alph*)]
+\item Let $\mathfrak a,\bar\xi\in\mathbb G$ and $\beta\in\{0,1\}$, and let a qubit be in the state $\ket{+_\phi}$ with $\phi\equiv\bar\xi\mathfrak a/|\mathbb G|+\beta/2+\zeta\pmod1$ for a real number $\zeta$. The lane $\mathfrak l$ formed from $\bar\xi$ and the qubit satisfies
+\[
+\Pr[\rd_{\mathfrak l}(\mathfrak a)=\beta]\ge\frac34-\pi\cdot\big(|\zeta|+2^{-15}+2^{-13}\big)-2^{-\mathsf b^2}\sum_{k\le\mathsf r}\varpi_k ,
+\]
+over the coins of the tables and of $\vartheta$ and the measurement.
+\item Suppose that the conditions of \Cref{lem:g-phase} hold, that $|\mathbb G|\ge2^{14}J$, and that $2^{-\mathsf b^2}\sum_k\varpi_k\le0.001$. Run \textbf{Phase} as in \Cref{lem:g-phase}, on pairs with hidden shifts $\mathfrak a+\beta_k$ and coefficients $\psi_k$ with $\circdist{\sum_k\psi_k\beta_k-\beta/2}\le2^{-20}$ for a bit $\beta$. Let $\mathfrak l$ be the lane formed from its output, or the zero lane if \textbf{Phase} fails. Then $\Pr[\rd_{\mathfrak l}(\mathfrak a)=\beta]\ge3/4-289\pi\cdot2^{-20}-0.006>0.74$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} The weights depend only on $\bar\xi$; let $\mathsf s=S_{\mathfrak l}(\mathfrak a)$ and $y_k=\res{\mathsf s}{\varpi_k}$, which are fixed before the coins are drawn.
+
+\emph{First grid.} As $\mathfrak a=\sum_i2^i\mathfrak a[i]$ and $\bar\xi_i\equiv2^i\bar\xi\pmod{|\mathbb G|}$, $\bar\xi\mathfrak a/|\mathbb G|\equiv\sum_i\bar\xi_i\mathfrak a[i]/|\mathbb G|\pmod1$, and $\circdist{\gamma_i/Q-\bar\xi_i/|\mathbb G|}\le1/(2Q)$ for each $i$. So $\circdist{\mathsf s/Q-\bar\xi\mathfrak a/|\mathbb G|}\le\mathsf b/(2Q)\le2^{-15}$, as $Q\ge2^{14}\mathsf b$.
+
+\emph{The Chinese remainder theorem.} We claim that $\mathsf s/Q\equiv\sum_k\hat Q_ky_k/\varpi_k\pmod1$. Multiplied by $Q$, the right-hand side is the integer $\sum_k\hat Q_k(Q/\varpi_k)y_k$, which is congruent to $\hat Q_j(Q/\varpi_j)y_j\equiv y_j\equiv\mathsf s$ modulo each $\varpi_j$, since $\varpi_j$ divides $Q/\varpi_k$ for $k\ne j$. As the $\varpi_j$ are distinct primes with product $Q$, it is congruent to $\mathsf s$ modulo $Q$, which is the claim.
+
+\emph{Second grid.} Couple the draws with unlimited ones; they differ only if a draw is exhausted, which has probability at most $2^{-\mathsf b^2}\sum_k\varpi_k$, as there are $\sum_k\varpi_k$ draws, each attempt succeeding with probability greater than $1/2$. With unlimited draws, $R_k(y_k)\equiv U\hat Q_ky_k/\varpi_k+e_k\pmod U$, where the $e_k$ are independent, as distinct entries have independent coins, and each has mean $0$ and variance at most $1/4$. So $\phi_R=U^{-1}\sum_kR_k(y_k)$ satisfies $\phi_R\equiv\mathsf s/Q+U^{-1}\sum_ke_k$, and $\mathbb E|\sum_ke_k|\le(\mathbb E(\sum_ke_k)^2)^{1/2}\le\sqrt{\mathsf r}/2$, so $\mathbb E\circdist{\phi_R-\mathsf s/Q}\le\sqrt{\mathsf r}/(2U)\le2^{-13}$.
+
+\emph{The measurement.} Fix the tables, and let $\Delta\equiv\phi-\beta/2-\phi_R$, so that $\mathbb E\circdist\Delta\le|\zeta|+2^{-15}+2^{-13}$ by the three steps. Given $\vartheta$, let $c=\cos2\pi(\phi_R-\vartheta/4)$. As $\msb_U$ depends only on residues modulo $U$, the top bit in the read is $1$ exactly when $\phi_R-\vartheta/4+1/4$ lies in $[1/2,1)$ modulo $1$, that is, when $\phi_R-\vartheta/4$ lies in $[1/4,3/4)$ modulo $1$, where $c\le0$; elsewhere $c\ge0$. If $\Delta=0$, the outcome is $\hat\beta=\beta$ with probability $(1+c)/2$, as $\cos2\pi(\mathsf y+\beta/2)=(-1)^\beta\cos2\pi\mathsf y$; so the read is $\beta$ with probability $(1+|c|)/2$. Averaged over the four values of $\vartheta$, $|c|$ has mean $(|\cos2\pi\phi_R|+|\sin2\pi\phi_R|)/2\ge(\cos^22\pi\phi_R+\sin^22\pi\phi_R)/2=1/2$, so the read is $\beta$ with probability at least $3/4$. For general $\Delta$, each outcome probability changes by at most $\pi\circdist\Delta$, as the cosine is $2\pi$-Lipschitz in turns and has period~$1$. Averaging over the tables and adding the coupling gives (a).
+
+\emph{(b)} By \Cref{lem:g-phase}, the output of \textbf{Phase} is $(1-\mathsf p)\varrho_0+\mathsf p\varrho_1$ with $\mathsf p\le0.005$. Forming a lane acts on each component separately. In each state of the mixture $\varrho_0$, the qubit is $\ket{+_\phi}$ with $\phi\equiv\bar\xi\mathfrak a/|\mathbb G|+\beta/2+\zeta$, where $|\zeta|\le2^{-20}+2^{-14}+J/|\mathbb G|\le2^{-20}+2^{-13}$, since $|\mathbb G|\ge2^{14}J$. By (a), the read is $\beta$ with probability at least $3/4-\pi\cdot\big(2^{-20}+2^{-13}+2^{-15}+2^{-13}\big)-0.001=3/4-289\pi\cdot2^{-20}-0.001$. Subtracting $\mathsf p$ gives the claim, and $289\pi\cdot2^{-20}<0.0009$.
+\end{proof}
+
+\subsection{The gate polynomial}\label{sec:g-gate}
+
+A gate of the next level computes a Boolean function of two majorities of $\mathsf c$ reads each. We write it as a polynomial in the bits of the key in two steps. First, the top bit of a sum of table entries is a polynomial over $\F_2$ of low degree in the bits of the entries; this is a standard identity for binomial coefficients modulo $2$ (for bits of weight one, \cite[Lemma~6.3]{dghv10}), which the next lemma states as it is used.
+
+\begin{lemma}[The top bit over $\F_2$]\label{lem:g-binary}\leanref{lem:g-binary}
+Let $U\ge2$ be a power of two and $0\le\mathsf c_0<U$ an integer, and let $Y_{k,t}$, for $k$ in a finite set $\mathsf K$ and $0\le t<\log U$, be indeterminates over $\F_2$. Let $\mathcal J\in\F_2[Y]$ be the coefficient of $Z^{U/2}$ in
+\[
+(1+Z)^{\mathsf c_0}\prod_{k\in\mathsf K}\prod_{t<\log U}\big(1+Y_{k,t}Z^{2^t}\big)\in\F_2[Y][Z].
+\]
+Then $\mathcal J$ has degree at most $U/2$, and $\mathcal J(Y)=\msb_U\big(\mathsf c_0+\sum_{k,t}2^tY_{k,t}\big)$ for all bits $Y_{k,t}\in\{0,1\}$.
+\end{lemma}
+
+\begin{proof}
+Let the $Y_{k,t}$ be bits. Over $\F_2$, $(1+Z)^{2^t}=1+Z^{2^t}$, so $1+Y_{k,t}Z^{2^t}=(1+Z)^{2^tY_{k,t}}$, and the product is $(1+Z)^{\mathsf N}$ with $\mathsf N=\mathsf c_0+\sum_{k,t}2^tY_{k,t}$. Writing $\mathsf N=\sum_j\mathsf N_j\cdot2^j$ in binary, $(1+Z)^{\mathsf N}=\prod_j(1+Z^{2^j})^{\mathsf N_j}$, whose coefficient of $Z^{2^j}$ is $\mathsf N_j$, by the uniqueness of binary expansions. For $2^j=U/2$ this is the bit of $\mathsf N$ of value $U/2$, which is $\msb_U(\mathsf N)$. A monomial $\prod_{(k,t)\in\mathsf M}Y_{k,t}$ occurs in $\mathcal J$ only if $\sum_{(k,t)\in\mathsf M}2^t\le U/2$, so $|\mathsf M|\le U/2$.
+\end{proof}
+
+Each bit of a table entry is a \emph{predicate} of one residue of a form: a function $\chi(\mathfrak a)=\mathsf q(\res{S(\mathfrak a)}{\varpi})$ for a prime $\varpi$, a map $\mathsf q\colon\{0,\dots,\varpi-1\}\to\{0,1\}$ and integer weights $\gamma_i$, with $S(\mathfrak a)=\sum_{i<\mathsf b}\gamma_i\mathfrak a[i]$. With \Cref{lem:g-binary}, a gate becomes a sum of products of at most $\mathsf cU$ predicates, modulo~$1$.
+
+\begin{lemma}[The gate over $\F_2$]\label{lem:g-expand}\leanref{lem:g-expand}
+Let $\mathfrak l_1,\dots,\mathfrak l_{\mathsf c}$ and $\mathfrak l'_1,\dots,\mathfrak l'_{\mathsf c}$ be lanes, not necessarily distinct, let $F\colon\{0,1\}^2\to\{0,1\}$, and let $F_{\mathrm{gate}}(\mathfrak a)=F\big(\Maj_{j\le\mathsf c}\rd_{\mathfrak l_j}(\mathfrak a),\Maj_{j\le\mathsf c}\rd_{\mathfrak l'_j}(\mathfrak a)\big)$ for $0\le\mathfrak a<2^{\mathsf b}$. Number the $2\mathsf c$ lanes, with repetitions, as positions $j\le2\mathsf c$, and for $k\le\mathsf r$ and $t<\log U$ let $Y_{j,k,t}(\mathfrak a)$ be the $t$-th binary digit of $R_k(\res{S_{\mathfrak l}(\mathfrak a)}{\varpi_k})$ for the lane $\mathfrak l$ at position $j$; it is a predicate, with prime $\varpi_k$, the weights of that lane, and $\mathsf q(y)$ the $t$-th digit of $R_k(y)$. There is a multilinear polynomial $\mathcal G\in\F_2[Y]$ in the $W=2\mathsf c\mathsf r\log U$ indeterminates $Y_{j,k,t}$, of degree at most $\mathsf cU$, which a classical algorithm computes from the lanes and $F$ in $O(2^WW)$ operations, such that for every integer $0\le\mathfrak a<2^{\mathsf b}$
+\[
+F_{\mathrm{gate}}(\mathfrak a)/2\equiv\sum_{\mathsf M}\tfrac12\prod_{(j,k,t)\in\mathsf M}Y_{j,k,t}(\mathfrak a)\pmod1,
+\]
+the sum over the monomials $\mathsf M$ of $\mathcal G$, of which there are at most $2^W$.
+\end{lemma}
+
+\begin{proof}
+The map $(\mathsf x_1,\dots,\mathsf x_{2\mathsf c})\mapsto F(\Maj(\mathsf x_1,\dots,\mathsf x_{\mathsf c}),\Maj(\mathsf x_{\mathsf c+1},\dots,\mathsf x_{2\mathsf c}))$ on $\{0,1\}^{2\mathsf c}$ is a multilinear polynomial of degree at most $2\mathsf c$ over $\F_2$, as every function of $2\mathsf c$ bits is. Substitute for $\mathsf x_j$ the polynomial $\hat\beta+\mathcal J$ of \Cref{lem:g-binary} for the lane at position $j$, with $\mathsf c_0=\res{(1-\vartheta)U/4}U$, $\mathsf K=\{1,\dots,\mathsf r\}$ and indeterminates $Y_{j,k,t}$, and reduce modulo $Y^2=Y$. This gives a multilinear $\mathcal G\in\F_2[Y]$ of degree at most $2\mathsf c\cdot U/2=\mathsf cU$, with at most $2^W$ monomials. At the bits $Y_{j,k,t}(\mathfrak a)$, the sum in a read is $\sum_{k,t}2^tY_{j,k,t}(\mathfrak a)$; so \Cref{lem:g-binary} gives $F_{\mathrm{gate}}(\mathfrak a)\equiv\mathcal G(Y(\mathfrak a))\pmod2$. As $\mathsf n/2$ modulo $1$ depends only on $\mathsf n$ modulo $2$ for an integer $\mathsf n$, this is the claimed congruence. The algorithm computes the table of the substituted function on all $2^W$ bit vectors, and from it the coefficients of $\mathcal G$ by summation over subsets in $O(2^WW)$ operations: the coefficient of a monomial over $\F_2$ is the sum of the values at the vectors supported in it.
+\end{proof}
+
+Second, a product of predicates is multiplied out one predicate at a time. Each multiplication lifts the predicate to a polynomial that is congruent to it modulo a prime power, by Fermat's little theorem and an amplifying polynomial, and rounds the coefficients of the polynomial so far to the matching denominator. This follows Osaki and Mori's treatment of modular tests by prime-power amplification and coefficient rounding \cite[Lemmas~10 and~11]{osakimori26}, with the modulus-amplifying polynomial of Beigel and Tarui, as described there \cite[the remark before Lemma~10]{osakimori26}. We work with multilinear polynomials in indeterminates $X_0,\dots,X_{\mathsf b-1}$ with rational coefficients, written $\sum_I\psi'_IX_I$ with $X_I=\prod_{i\in I}X_i$; such a polynomial is evaluated at $\mathfrak a$ through its digits, and changing a coefficient by an integer changes every value by an integer. For $\kappa\ge1$ let
+\[
+\mathrm{Amp}_\kappa(Z)=\sum_{t=\kappa}^{2\kappa-1}\binom{2\kappa-1}tZ^t(1-Z)^{2\kappa-1-t}.
+\]
+
+\begin{lemma}[Multiplication by one predicate]\label{lem:g-predicate}\leanref{lem:g-predicate}
+Let $\chi(\mathfrak a)=\mathsf q(\res{S(\mathfrak a)}{\varpi})$ be a predicate as above, let $\kappa\ge1$, and let $\mathcal P'$ be a multilinear polynomial with rational coefficients, of degree at most $g'$ and with at most $\mathsf m'$ monomials. Let $\mathcal P''$ be obtained as follows: round each coefficient of $\varpi^\kappa\mathcal P'$ to the nearest integer, giving a polynomial $A$; let $\mathcal Z=\sum_{y<\varpi,\ \mathsf q(y)=1}\big(1-(S(X)-y)^{\varpi-1}\big)$ with $S(X)=\sum_i\gamma_iX_i$; reduce $A\cdot\mathrm{Amp}_\kappa(\mathcal Z)$ modulo the relations $X_i^2=X_i$; and divide it by $\varpi^\kappa$. Then $\mathcal P''$ has degree at most $g'+(2\kappa-1)(\varpi-1)$, its coefficients have denominators dividing $\varpi^\kappa$, and
+\[
+\circdist{\mathcal P''(\mathfrak a)-\chi(\mathfrak a)\mathcal P'(\mathfrak a)}\le\frac{\mathsf m'}{2\varpi^\kappa}\qquad\text{for every }0\le\mathfrak a<2^{\mathsf b}.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $\mathfrak a$; all values below are integers. By Fermat's little theorem, $(S(\mathfrak a)-y)^{\varpi-1}\equiv1\pmod\varpi$ unless $S(\mathfrak a)\equiv y$, when it is $\equiv0$; so $\mathcal Z(\mathfrak a)\equiv\mathsf q(\res{S(\mathfrak a)}\varpi)=\chi(\mathfrak a)\pmod\varpi$. For an integer $\mathsf x\equiv0\pmod\varpi$, every term of $\mathrm{Amp}_\kappa(\mathsf x)$ has the factor $\mathsf x^t$ with $t\ge\kappa$, so $\mathrm{Amp}_\kappa(\mathsf x)\equiv0\pmod{\varpi^\kappa}$. For $\mathsf x\equiv1\pmod\varpi$, $1=(\mathsf x+(1-\mathsf x))^{2\kappa-1}$ is $\mathrm{Amp}_\kappa(\mathsf x)$ plus the terms with $t<\kappa$, each of which has the factor $(1-\mathsf x)^{2\kappa-1-t}$ with $2\kappa-1-t\ge\kappa$; so $\mathrm{Amp}_\kappa(\mathsf x)\equiv1\pmod{\varpi^\kappa}$. Hence $\mathrm{Amp}_\kappa(\mathcal Z(\mathfrak a))\equiv\chi(\mathfrak a)\pmod{\varpi^\kappa}$, and $A(\mathfrak a)\mathrm{Amp}_\kappa(\mathcal Z(\mathfrak a))\equiv\chi(\mathfrak a)A(\mathfrak a)\pmod{\varpi^\kappa}$. The reduction modulo $X_i^2=X_i$ does not change values at bits, so $\mathcal P''(\mathfrak a)\equiv\chi(\mathfrak a)A(\mathfrak a)/\varpi^\kappa\pmod1$. Each coefficient of $A/\varpi^\kappa$ differs from that of $\mathcal P'$ by at most $1/(2\varpi^\kappa)$, and each monomial is $0$ or $1$ at $\mathfrak a$, so $|A(\mathfrak a)/\varpi^\kappa-\mathcal P'(\mathfrak a)|\le\mathsf m'/(2\varpi^\kappa)$; multiplying by $\chi(\mathfrak a)\in\{0,1\}$ keeps this bound. The degree bound holds as $\mathcal Z$ has degree at most $\varpi-1$, $\mathrm{Amp}_\kappa$ has degree $2\kappa-1$, and the reduction does not raise the degree.
+\end{proof}
+
+\begin{lemma}[The gate polynomial]\label{lem:g-gate}\leanref{lem:g-gate}
+Let $\mathfrak l_1,\dots,\mathfrak l_{\mathsf c}$ and $\mathfrak l'_1,\dots,\mathfrak l'_{\mathsf c}$ be lanes, not necessarily distinct, and let $F\colon\{0,1\}^2\to\{0,1\}$. For $0\le\mathfrak a<2^{\mathsf b}$ let
+\[
+F_{\mathrm{gate}}(\mathfrak a)=F\big(\Maj_{j\le\mathsf c}\rd_{\mathfrak l_j}(\mathfrak a),\ \Maj_{j\le\mathsf c}\rd_{\mathfrak l'_j}(\mathfrak a)\big).
+\]
+A classical algorithm computes from the lanes and $F$ rationals $\psi_I\in[0,1)$, for $I\in\mathcal I$, with a common denominator dividing $2Q^{\kappa_{\mathsf cU}}$, such that the \emph{gate polynomial} $\mathcal P=\sum_{I\in\mathcal I}\psi_IX_I$ satisfies
+\[
+\circdist{\mathcal P(\mathfrak a)-F_{\mathrm{gate}}(\mathfrak a)/2}\le2^{-20}\qquad\text{for every integer }0\le\mathfrak a<2^{\mathsf b}.
+\]
+Its running time is polynomial in $2^W$, $J$, $\mathsf b$, $\varpi_{\mathsf r}$, $U$ and $\kappa_{\mathsf cU}$.
+\end{lemma}
+
+A gate of fan-in one or zero is a map $F$ that ignores one or both of its arguments; the lemma covers it, and the lanes may coincide.
+
+\begin{proof}
+\emph{The gate over $\F_2$.} By \Cref{lem:g-expand}, $F_{\mathrm{gate}}(\mathfrak a)/2\equiv\sum_{\mathsf M}\frac12\prod_{(j,k,t)\in\mathsf M}Y_{j,k,t}(\mathfrak a)\pmod1$ for every $\mathfrak a$, the sum over the at most $2^W$ monomials $\mathsf M$ of $\mathcal G$, each a product of at most $\mathsf cU$ predicates.
+
+\emph{One term.} Fix a monomial, with predicates $\chi_1,\dots,\chi_h$ in any order, $h\le\mathsf cU$. Let $\mathcal P_0=1/2$ and, for $i=1,\dots,h$, let $\mathcal P_i$ be the polynomial of \Cref{lem:g-predicate} for $\chi_i$, $\kappa=\kappa_i$ and $\mathcal P'=\mathcal P_{i-1}$. By induction, $\mathcal P_i$ has degree at most $g_i$, as $(2\kappa_i-1)(\varpi-1)\le2\varpi_{\mathsf r}\kappa_i$. A multilinear polynomial of degree at most $g_{i-1}$ has at most $(\mathsf b+1)^{g_{i-1}}$ monomials (list the elements of a set of at most $g_{i-1}$ indices, padded with a symbol for none), and $\varpi^{\kappa_i}\ge2^{E+1}(\mathsf b+1)^{g_{i-1}}$ by the definition of $\kappa_i$; so step $i$ errs by at most $2^{-E-2}$ in \Cref{lem:g-predicate}. Since multiplying by a bit does not increase a distance modulo~$1$, induction gives $\circdist{\mathcal P_h(\mathfrak a)-\frac12\chi_1(\mathfrak a)\cdots\chi_h(\mathfrak a)}\le h\cdot2^{-E-2}$ for every $\mathfrak a$.
+
+\emph{The sum.} Let $\mathcal P$ be the sum of the polynomials $\mathcal P_h$ of all monomials of $\mathcal G$, with coefficients reduced modulo~$1$ into $[0,1)$. Its degree is at most $g_{\mathsf cU}=g$, as $g_i$ increases with $i$, so it has the form $\sum_{I\in\mathcal I}\psi_IX_I$; the denominator of $\mathcal P_h$ divides $\varpi^{\kappa_h}$ (or $2$ if $h=0$), so the common denominator divides $2Q^{\kappa_{\mathsf cU}}$. Its error is at most $2^W\mathsf cU\cdot2^{-E-2}\le2^{-22}$, by the definition of $E$.
+
+\emph{Time.} The algorithm computes $\mathcal G$ as in \Cref{lem:g-expand}. For each monomial it performs at most $\mathsf cU$ steps of \Cref{lem:g-predicate} on polynomials of degree at most $g$, so with at most $J$ monomials, and with numerators modulo $\varpi^{\kappa_i}$; a step takes $O(\kappa_i+\varpi_{\mathsf r}^2)$ products of such polynomials, for the powers of $\mathcal Z$ and $1-\mathcal Z$ and for the $\varpi$ terms of $\mathcal Z$, each with at most $J$ monomials since its degree is at most $g_i\le g$. Reducing the numerators modulo $\varpi^{\kappa_i}$ changes $\mathcal P_i$ by a polynomial with integer coefficients, and so each of its values by an integer, which leaves the bounds above unchanged. This is polynomial in the stated quantities.
+\end{proof}
+
+\subsection{Sizes}\label{sec:g-sizes}
+
+The last lemma bounds the two grids and the gate polynomials in terms of $\mathsf b$, and then at the bit length of \Cref{def:g-params}. Part~(d) makes the evaluation key and the evaluator polynomial in $\lambda$: every quantity on which the time bounds of \Cref{lem:g-phase,lem:g-gate} depend is $2^{o(v)}$, that is, $\lambda^{o(1)}$.
+
+\begin{lemma}[Sizes]\label{lem:g-sizes}\leanref{lem:g-sizes}
+Let $\mathsf b\ge1$, let $\mathsf r$, $\varpi_k$, $Q$, $U$, $W$, $E$, $\kappa_i$, $g_i$, $g$ and $J$ be as in \Cref{def:g-params} (they depend only on $\mathsf b$), and let $\mathsf j=\lceil\log(\mathsf b+1)\rceil$.
+\begin{enumerate}[label=(\alph*)]
+\item $\mathsf r\le14+\mathsf j$, $\varpi_{\mathsf r}\le32\mathsf r^2$, $\sum_{k\le\mathsf r}\varpi_k\le32\mathsf r^3$, $Q<2^{14}\mathsf b\varpi_{\mathsf r}$ and $4096\sqrt{\mathsf r}\le U<8192\sqrt{\mathsf r}$.
+\item With $H=1+2\varpi_{\mathsf r}\mathsf j$, $\kappa_i=(E+1)H^{i-1}$ and $\mathsf jg_i=(E+1)(H^i-1)$ for $1\le i\le\mathsf cU$; and $\log J\le\mathsf jg$.
+\item If $\mathsf b\ge24$, then $2^{-\mathsf b^2}\sum_{k\le\mathsf r}\varpi_k\le0.001$.
+\item At the bit length $\mathsf b$ of \Cref{def:g-params}, as $\lambda\to\infty$, $\mathsf j=\Theta((\log v)^{3/2})$, $W=O(\mathsf j\log\mathsf j)$ and $\log(\mathsf jg)=O(\sqrt{\mathsf j}\log\mathsf j)=O((\log v)^{3/4}\log\log v)$. Hence $\log J\le\mathsf jg=v^{o(1)}$, and $2^W$, $J$, $\mathsf b$, $Q$, $U$, $\varpi_{\mathsf r}$, $\kappa_{\mathsf cU}$ and $g$ are all $2^{o(v)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} The product of the first $\mathsf r-1$ primes is less than $2^{14}\mathsf b$, by the choice of $\mathsf r$, and at least $2^{\mathsf r-1}$; so $\mathsf r-1<14+\log\mathsf b<14+\mathsf j$, and $Q<2^{14}\mathsf b\varpi_{\mathsf r}$. For the bound on $\varpi_{\mathsf r}$, let $\mathsf n=16\mathsf r^2$. If a prime power $\mathsf p^{\mathsf e'}$ divides $\binom{2\mathsf n}{\mathsf n}$ exactly, then $\mathsf p^{\mathsf e'}\le2\mathsf n$: by Legendre's formula $\mathsf e'=\sum_{j\ge1}(\lfloor2\mathsf n/\mathsf p^j\rfloor-2\lfloor\mathsf n/\mathsf p^j\rfloor)$, where each term is $0$ or $1$, and $0$ once $\mathsf p^j>2\mathsf n$. So $\binom{2\mathsf n}{\mathsf n}\le(2\mathsf n)^{\mathsf N}$, where $\mathsf N$ is the number of primes up to $2\mathsf n$; and $\binom{2\mathsf n}{\mathsf n}\ge4^{\mathsf n}/(2\mathsf n+1)$, as it is the largest of $2\mathsf n+1$ binomial coefficients with sum $4^{\mathsf n}$. Hence
+\[
+\mathsf N\ge\frac{2\mathsf n-\log(2\mathsf n+1)}{\log(2\mathsf n)}\ge\frac{\mathsf n}{\log(2\mathsf n)}=\frac{16\mathsf r^2}{5+2\log\mathsf r}\ge\mathsf r,
+\]
+using $\mathsf n\ge16$ for the second step and $16\mathsf r\ge5+2\log\mathsf r$ for the last; so $\varpi_{\mathsf r}\le2\mathsf n=32\mathsf r^2$. Then $\sum_k\varpi_k\le\mathsf r\varpi_{\mathsf r}\le32\mathsf r^3$, and the bounds on $U$ hold by its definition.
+
+\emph{(b)} By induction on $i$: $\kappa_1=E+1$ and $\mathsf jg_1=2\varpi_{\mathsf r}\mathsf j(E+1)=(E+1)(H-1)$; and if $\mathsf jg_{i-1}=(E+1)(H^{i-1}-1)$, then $\kappa_i=E+1+\mathsf jg_{i-1}=(E+1)H^{i-1}$ and $\mathsf jg_i=\mathsf jg_{i-1}+(H-1)\kappa_i=(E+1)(H^i-1)$. A set in $\mathcal I$ is a list of $g$ symbols from $\{0,\dots,\mathsf b\}$ (its sorted elements, padded with $\mathsf b$), so $J\le(\mathsf b+1)^g$ and $\log J\le\mathsf jg$.
+
+\emph{(c)} For $\mathsf b\ge24$, $\mathsf r\le14+\mathsf j\le2\mathsf b$, so $\sum_k\varpi_k\le256\mathsf b^3$, and $256\mathsf b^3\cdot2^{-\mathsf b^2}\le0.001$ since $\mathsf b^2\ge18+3\log\mathsf b$.
+
+\emph{(d)} By \Cref{lem:g-params}(a), $\log\mathsf b=\Theta((\log v)^{3/2})$, so $\mathsf j=\Theta((\log v)^{3/2})$. By (a), $\mathsf r=O(\mathsf j)$, $\log U=O(\log\mathsf j)$ and $\varpi_{\mathsf r}=O(\mathsf j^2)$, so $W=2\mathsf c\mathsf r\log U=O(\mathsf j\log\mathsf j)$ and $E=O(\mathsf j\log\mathsf j)$. By (b), $\log(\mathsf jg)\le\log(E+1)+\mathsf cU\log H$, with $\mathsf cU=O(\sqrt{\mathsf j})$ and $\log H=O(\log\mathsf j)$; so $\log(\mathsf jg)=O(\sqrt{\mathsf j}\log\mathsf j)=O((\log v)^{3/4}\log\log v)$, which is $o(\log v)$, and $\mathsf jg=v^{o(1)}$. Then $\log J\le\mathsf jg=o(v)$; $\kappa_{\mathsf cU}\le\mathsf jg_{\mathsf cU}$ and $g\le\mathsf jg$ are $v^{o(1)}$ by (b); $W$, $\log\mathsf b$, $\log Q\le14+\log\mathsf b+\log\varpi_{\mathsf r}$, $\log U$ and $\log\varpi_{\mathsf r}$ are $O(\mathsf j\log\mathsf j)=o(v)$.
+\end{proof}
+

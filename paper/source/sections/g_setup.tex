@@ -1,0 +1,189 @@
+\providecommand{\msb}{\mathrm{msb}}
+\providecommand{\rd}{\mathrm{rd}}
+\providecommand{\Maj}{\mathrm{Maj}}
+
+\section{Setup}\label{sec:g-setup}
+
+This part builds, from decisional Diffie--Hellman for an effective group action of prime order alone (\Cref{def:g-action,asm:g-ddh}), a levelled scheme whose keys and ciphertexts are classical strings and whose evaluator uses a quantum computer; \Cref{sec:ov-p2} explains how it works. As in Part~I, each transition between keys turns lanes read at one secret into a lane read at the next, and half the gate applied on the way is, up to a small error, a polynomial of low degree modulo $1$ in the bits of the old secret.
+
+In \Cref{sec:g-notation} we fix the notation of Part~II. \Cref{sec:g-action-use} says what we use of the group action, \Cref{sec:g-quantum} states the quantum operations of the evaluator, and \Cref{sec:g-params} fixes the parameters and shows that the conditions of the proofs hold for all sufficiently large $\lambda$ (\Cref{lem:g-params}). \Cref{sec:g-transition} analyses one transition between keys, \Cref{sec:g-read} the read of a lane and the gate polynomial, and \Cref{sec:g-levelled} builds the scheme and proves \Cref{thm:g-levelled}.
+
+\subsection{Notation}\label{sec:g-notation}
+
+Part~II uses the letters of the preliminaries with their meanings there, among them $\lambda$, $L$, $C$, $\ell$ and $\mu$ (security parameter, depth bound, circuit, number of inputs, plaintext bits); the algorithms $\mathsf{Setup}$, $\mathsf{Act}$ and $\mathsf{Coh}$, the bit length $\mathsf b$, the description $\mathsf{pp}$, the group $\mathbb G$, the set $\mathcal X$, the action $\star$, the base point $\tilde x$ and the tape $\mathfrak r$ (\Cref{def:g-action}); and the exponent $\epsA$ (\Cref{asm:g-ddh}). As in Part~I, $v=\lceil\log(\lambda+2)\rceil$, $\mathcal I$ is the dictionary of monomials, $J=|\mathcal I|$, $g$ the degree bound, $Q$ the product of the primes of a Chinese remainder grid, $\iota$ a level, $\nu_{\mathrm{in}}$ and $\nu$ the numbers of lanes, and a \emph{bundle} is a list of \emph{lanes}. \Cref{tab:g-notation,tab:g-notation-2} list the letters that are local to Part~II; each keeps one meaning throughout the part.
+
+\begin{table}[htp]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.55\textwidth}p{0.19\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$G$ & $\lceil\log v\rceil$ & \raggedright Def.~\ref{def:g-params}\tabularnewline
+$\mathfrak a[i]$, $\mathfrak a[I]$ & $i$-th binary digit of an integer $0\le\mathfrak a<2^{\mathsf b}$; the monomial $\prod_{i\in I}\mathfrak a[i]$ & \raggedright \S\ref{sec:g-action-use}\tabularnewline
+$\mathfrak a_\iota$; $x_\iota$, $y_\iota$ & action secret of level $\iota$; its origin, and the translate $y_\iota=\mathfrak a_\iota\star x_\iota$ & \raggedright Cons.~\ref{cons:g-levelled}\tabularnewline
+$\mathfrak b$, $\mathfrak b^*$; $\mathfrak c$ & actor of a pair of points or of a ciphertext, of the challenge in the key-cycle game; hidden shift of a pair & \raggedright Def.~\ref{def:g-pairs}, Asm.~\ref{asm:g-cycle}, \S\ref{sec:g-action-use}\tabularnewline
+$(x_I,x'_I)$ & action pair of the monomial $I$ & \raggedright Def.~\ref{def:g-pairs}\tabularnewline
+$U_\star$, $\mathsf V_{\mathfrak r}$ & coherent action; the reversible circuit of a tape $\mathfrak r$ & \raggedright Lem.~\ref{lem:g-implement}\tabularnewline
+$\varrho$ (any decoration) & a quantum state & \raggedright \S\ref{sec:prelims-conv}, Lem.~\ref{lem:g-implement}\tabularnewline
+$\ket{\pm_\phi}$ & $(\ket0\pm\mathrm e^{2\pi\mathrm i\phi}\ket1)/\sqrt2$, with $\phi$ in turns & \raggedright \S\ref{sec:g-quantum}\tabularnewline
+$\mathsf H$, $\mathsf S$, $\mathsf T$; $\vartheta$, $\hat\beta$ & the Hadamard gate, $\mathrm{diag}(1,\mathrm i)$, the $\pi/8$ gate; index of the quarter-turn measurement of a lane, its outcome & \raggedright \S\ref{sec:g-quantum}, Def.~\ref{def:g-lane}\tabularnewline
+$\xi$, $\hat\xi$; $\phi_i$, $\tilde\phi_i$, $\hat\phi_i$ & label of a trial, its estimate; turns $2^i\xi/|\mathbb G|$, their axes and estimates & \raggedright Cons.~\ref{cons:g-trial}\tabularnewline
+$\hat c_i$, $\hat s_i$ & means of the scores of the $\cos$ and $\sin$ tests & \raggedright Cons.~\ref{cons:g-trial}\tabularnewline
+$\mathfrak h$ & residue tested by the filter of a run of \textbf{Phase} & \raggedright \S\ref{sec:g-fusion}\tabularnewline
+$\bar\xi$, $\bar\xi_i$ & header of a run of \textbf{Phase}; $\res{2^i\bar\xi}{|\mathbb G|}$ & \raggedright Cons.~\ref{cons:g-phase}, Def.~\ref{def:g-lane}\tabularnewline
+$\mathsf m$ & number of pairs in a run of \textbf{Phase} & \raggedright Cons.~\ref{cons:g-phase}\tabularnewline
+$\psi_k$, $\psi_I$; $\beta_k$, $\beta$ & rational coefficients in $[0,1)$; bits & \raggedright Cons.~\ref{cons:g-phase}, Lem.~\ref{lem:g-gate}\tabularnewline
+$\varsigma$; $\mathsf z$; $\zeta$ & running sum of a term; outcome of a fusion; phase error & \raggedright Cons.~\ref{cons:g-phase}, Lem.~\ref{lem:g-accumulator}\tabularnewline
+$\varpi_k$, $\mathsf r$, $\hat Q_k$; $U$ & primes of the first grid, their number, the CRT coefficients; the second grid & \raggedright Def.~\ref{def:g-params}\tabularnewline
+$\mathfrak l$; $\gamma_i$, $R_k$, $S_{\mathfrak l}$; $\rd_{\mathfrak l}$ & a lane; its weights, tables and form; its read & \raggedright Def.~\ref{def:g-lane}\tabularnewline
+$\msb_U$, $\Maj$ & top bit of a residue modulo $U$; majority of an odd number of bits & \raggedright Def.~\ref{def:g-lane}, Lem.~\ref{lem:g-gate}\tabularnewline
+$\chi$; $\mathsf q$ & a predicate of one residue of a form; its map from residues to bits & \raggedright \S\ref{sec:g-gate}\tabularnewline
+$Y_{k,t}$, $\mathcal J$; $Y_{j,k,t}$, $\mathcal G$ & indeterminates over $\F_2$, and the top bit as a polynomial in them; the bits of the table entries in a gate, and the gate as a polynomial in them & \raggedright Lem.~\ref{lem:g-binary}, \ref{lem:g-expand}\tabularnewline
+$X_i$, $X_I$; $\mathrm{Amp}_\kappa$; $\mathcal Z$ & indeterminates for the key bits, and their monomials; the amplifying polynomial; a polynomial congruent to a predicate modulo its prime & \raggedright \S\ref{sec:g-gate}, Lem.~\ref{lem:g-predicate}\tabularnewline
+$\mathsf c$, $W$, $E$, $\kappa_i$, $g_i$ & votes per majority, formal bits of a gate, precision, prime-power exponents, degrees & \raggedright Def.~\ref{def:g-params}\tabularnewline
+$F$, $F_{\mathrm{gate}}$, $\mathcal P$ & a gate of fan-in at most two; the function it computes on reads; the gate polynomial & \raggedright Lem.~\ref{lem:g-gate}\tabularnewline
+$\sigma$; $u$; $\nu_{\mathrm{in}}(\sigma)$ & number of nodes, or gates, of the circuit that an evaluation computes; a gate; internal lanes & \raggedright Def.~\ref{def:g-params}, Cons.~\ref{cons:g-closed}\tabularnewline
+$\mathsf j$; $H$ & $\lceil\log(\mathsf b+1)\rceil$; $1+2\varpi_{\mathsf r}\mathsf j$ & \raggedright Lem.~\ref{lem:g-sizes}\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Letters local to Part~II, continued in \Cref{tab:g-notation-2}. The letters of the preliminaries, and $v$, $\mathcal I$, $J$, $g$, $Q$, $\iota$, $\nu_{\mathrm{in}}$, $\nu$ in the roles they have in Part~I, are not listed; the sans-serif and Fraktur letters of the preliminaries are local to their statements there, except those of \Cref{def:g-action,asm:g-ddh}: apart from their bound variables, these keep their meaning in Part~II. Bound variables are local to the formula, statement or proof that binds them, and so are the random variables of \Cref{lem:hoeffding,lem:chernoff}. The last column gives the definition, lemma, construction or subsection where each is introduced.}
+\label{tab:g-notation}
+\end{table}
+
+\begin{table}[htp]
+\centering
+\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.55\textwidth}p{0.19\textwidth}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$C'$; $u_{\mathrm{out}}$ & the levelization of a circuit; its output node & \raggedright Cons.~\ref{cons:g-levelled}\tabularnewline
+$K$; $\Xi$; $\Delta_{\mathrm{smp}}$ & number of hybrid steps; bound on the draws and calls of $\mathsf{Act}$; the statistical distance from their failures & \raggedright \S\ref{sec:g-security}\tabularnewline
+$\mathsf{View}_\mu$, $\overline{\mathsf{View}}_\mu$; $\mathsf{Hyb}^\mu_k$ & the view of the adversary, and the view with exact draws and actions; the hybrids & \raggedright \S\ref{sec:g-security}\tabularnewline
+$\mathbb H$, $\mathcal Y$, $\tilde y$, $\diamond$ & group, set, base point and action of an effective group-action family & \raggedright Def.~\ref{def:g-ega}\tabularnewline
+$\mathsf b_{\mathbb H}$, $n_{\mathbb H}$; $\mathbf W$, $\mathbf h$, $\mathbf t$, $\mathbf k$; $\mathbf p_0$, $\mathbf p'_0$, $\mathbf p_1$, $\mathbf p'_1$ & bit lengths and dimension of ELHS; its matrix, vectors and binary secret; its vectors of points & \raggedright Asm.~\ref{asm:g-elhs}\tabularnewline
+$\mathsf f$; tag & probability that $\mathsf{Setup}(1^{\mathsf b})$ outputs $\bot$; first bit of a ciphertext of the closed scheme & \raggedright \S\ref{sec:g-cycle-scheme}\tabularnewline
+$w$, $w'$ & points acted on with the tape of a closed key; a fresh ciphertext $(w,w')$ & \raggedright \S\ref{sec:g-cycle-scheme}\tabularnewline
+$\mathsf t$ & bound on the number of requests to $\Eval$ & \raggedright Lem.~\ref{lem:g-multihop}\tabularnewline
+$\mathsf{GCYC}_\mu$, $\Adv_{\mathsf{GCYC}}$; $c^*$ & the key-cycle game and its advantage; the challenge of the game & \raggedright Asm.~\ref{asm:g-cycle}\tabularnewline
+$\varepsilon_{\mathrm{key}}$, $\varepsilon_{\mathrm{cyc}}$ & failure bound of closed key generation; coupling bound of the key-cycle game & \raggedright Lem.~\ref{lem:g-closed-good}, \ref{lem:g-cycle-game}\tabularnewline
+$\Pi$, $\Pi'$; $\mathfrak A$; $\mathsf W_\mu$ & formatting maps between the key-cycle game and the IND-CPA experiment; the advantage given a valid description; the views in the proofs of Lem.~\ref{lem:g-cycle-game} and Prop.~\ref{prop:g-acyclic-part} &\raggedright Lem.~\ref{lem:g-cycle-game}, Prop.~\ref{prop:g-acyclic-part}\tabularnewline
+\bottomrule
+\end{tabular}
+\caption{Letters local to Part~II, continued from \Cref{tab:g-notation}, with its conventions.}
+\label{tab:g-notation-2}
+\end{table}
+
+\subsection{The group action}\label{sec:g-action-use}
+
+The scheme is built on an effective group action of prime order (\Cref{def:g-action}), used at the bit length $\mathsf b$ of \Cref{def:g-params}. Key generation runs $\mathsf{Setup}(1^{\mathsf b})$ itself and puts the description into the keys, so there is no public setup; security rests on \Cref{asm:g-ddh}, which is averaged over the sampler in the same way. A valid description fixes the group $\mathbb G=\Z_{|\mathbb G|}$, written additively, the set $\mathcal X$ with its encodings, and the base point $\tilde x$.
+
+\paragraph{Bits and monomials.} For an integer $0\le\mathfrak a<2^{\mathsf b}$, and in particular for $\mathfrak a\in\mathbb G$, we write $\mathfrak a[i]\in\{0,1\}$ for its $i$-th binary digit, so that $\mathfrak a=\sum_{i<\mathsf b}2^i\mathfrak a[i]$, and $\mathfrak a[I]=\prod_{i\in I}\mathfrak a[i]$ for $I\subseteq\{0,\dots,\mathsf b-1\}$, with $\mathfrak a[\emptyset]=1$. Every function of $\mathsf b$ bits, such as a polynomial in $\mathsf b$ variables, is evaluated at $\mathfrak a$ through its digits; so a statement ``for every $0\le\mathfrak a<2^{\mathsf b}$'' is a statement about every bit vector. Where a bit is added to an element of $\mathbb G$, it is read as $0$ or $1$ in $\Z_{|\mathbb G|}$.
+
+\paragraph{Hidden shifts and draws.} Since the action is free and transitive, for $x,x'\in\mathcal X$ there is exactly one $\mathfrak c\in\mathbb G$ with $x'=\mathfrak c\star x$, the \emph{hidden shift} of the pair $(x,x')$. Our algorithms draw a uniform element of $\mathbb G$ by rejection from $\mathsf b$ fair bits, with at most $\mathsf b^2$ attempts; each attempt succeeds with probability $|\mathbb G|/2^{\mathsf b}\ge1/2$, so the draw is \emph{exhausted} with probability at most $2^{-\mathsf b^2}$, and otherwise it is exactly uniform. A uniform point of $\mathcal X$ is $\mathfrak g\star\tilde x$ for a uniform $\mathfrak g\in\mathbb G$, computed with $\mathsf{Act}$, or with the circuit of a tape run on bits (\Cref{sec:g-cycle}). The algorithms $\mathsf{Act}$ and $\mathsf{Coh}$ are correct only on valid inputs (\Cref{def:g-action}); the scheme never tests whether a string encodes a point, and its analysis only applies them to points that it has computed itself or that it received from key generation and encryption.
+
+\begin{proposition}[A published description]\label{rem:g-published-pp}\leanref{rem:g-published-pp}
+Our schemes sample the description in key generation, and \Cref{asm:g-ddh} is averaged over the sampler. Suppose instead that an action satisfies the \emph{pointwise} form of \Cref{asm:g-ddh}: the same bound holds conditioned on each valid description, for all sufficiently large $\mathsf b$, for every circuit of the given size, which may then depend on the description. The pointwise form implies \Cref{asm:g-ddh}. Under the pointwise form one may draw one description at each bit length, publish it once as a public setup, and give it to all algorithms and all adversaries as an additional input, in place of running $\mathsf{Setup}$ in key generation; the security proof of \Cref{sec:g-levelled} applies with the description fixed.
+\end{proposition}
+
+\begin{proof}
+Averaging over the sampler shows that the pointwise form implies \Cref{asm:g-ddh}. The security proof of \Cref{sec:g-levelled} applies with the description fixed, since each of its reductions receives one Diffie--Hellman instance with the same description as the keys.
+\end{proof}
+
+\subsection{Quantum operations}\label{sec:g-quantum}
+
+The evaluator of Part~II applies gates of our set (\Cref{sec:prelims-conv}) and computational-basis measurements of one qubit to fresh qubits, under classical control, and one further operation, the coherent action. All of them are exact except the coherent action, whose implementation fails with a small probability over its tape (\Cref{lem:g-implement}).
+
+\paragraph{Conventions.} Phases are measured in turns: a real number $\phi$ stands for $\mathrm e^{2\pi\mathrm i\phi}$, so only $\phi$ modulo $1$ matters, and $\circdist\phi$ is its distance to the nearest integer. For $\phi\in\R$, the \emph{equatorial} states are $\ket{\pm_\phi}=(\ket0\pm\mathrm e^{2\pi\mathrm i\phi}\ket1)/\sqrt2$, and $\ket+=\ket{+_0}$. A \emph{group register} is a register of $\mathsf b$ qubits; it holds an integer $0\le\mathfrak g<2^{\mathsf b}$ as the basis state $\ket{\mathfrak g}$ of its binary representation, and the states $\ket{\mathfrak g}$ with $\mathfrak g\in\mathbb G$ span its \emph{group subspace}. A \emph{point register} holds a string of the length of an encoding; the encodings of points span its \emph{point subspace}.
+
+\paragraph{Exact gates and reversible circuits.} Our gate set gives the following gates exactly. With $\mathsf T=\mathrm{diag}(1,\mathrm e^{\mathrm i\pi/4})$ the $\pi/8$ gate and $\mathsf H$ the Hadamard gate, $\mathsf S=\mathrm{diag}(1,\mathrm i)=\mathsf T^2$ and $\mathsf S^{-1}=\mathsf T^6$; the NOT gate is $\mathsf H\mathsf T^4\mathsf H$; and the Toffoli gate has an exact circuit over the Hadamard, $\pi/8$, inverse $\pi/8$ and CNOT gates \cite[Figure~13]{ammr13}, where $\mathsf T^{-1}=\mathsf T^7$. So a reversible circuit of NOT, CNOT and Toffoli gates, which permutes bit strings, becomes a quantum circuit over our gate set that applies the same permutation to basis states. Every classical computation that the evaluator applies to a register in superposition is of this kind: a Boolean circuit for it is computed gate by gate into fresh bits with Toffoli, CNOT and NOT gates, its result is copied out by CNOT gates, and the gates are undone in reverse order, which returns the fresh bits to $0$; and a permutation $\mathsf P$ of strings for which circuits compute $\mathsf P$ and $\mathsf P^{-1}$ replaces its input by its output, by computing $\mathsf P(\mathfrak w)$ into a fresh register and then adding $\mathsf P^{-1}(\mathsf P(\mathfrak w))=\mathfrak w$ to the input register, which clears it. Such circuits have size polynomial in the size of the Boolean circuits.
+
+\paragraph{The operations.} The evaluator uses four kinds of operation.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Uniform actor.} Apply $\mathsf H$ to each qubit of a group register in the state $\ket0$, compute the bit $[\mathfrak g<|\mathbb G|]$ into a fresh qubit by a reversible comparison, and measure that qubit. On outcome $1$, the register is in the state $|\mathbb G|^{-1/2}\sum_{\mathfrak g\in\mathbb G}\ket{\mathfrak g}$, since the projection of the uniform superposition of all $2^{\mathsf b}$ basis states onto the group subspace is uniform on it. On outcome $0$, discard the register and start again, with at most $\mathsf b^2$ attempts; each attempt succeeds with probability $|\mathbb G|/2^{\mathsf b}\ge1/2$, so the preparation is \emph{exhausted} with probability at most $2^{-\mathsf b^2}$.
+\item \emph{Coherent action.} The unitary $U_\star\ket{\mathfrak g}\ket x\ket{\mathfrak w}=\ket{\mathfrak g}\ket x\ket{\mathfrak w\oplus(\mathfrak g\star x)}$ on a group register, a point register and a third register of the length of an encoding, for $\mathfrak g\in\mathbb G$ and $x\in\mathcal X$ (\Cref{lem:g-implement}).
+\item \emph{Hadamard tests.} For $\mathfrak c\in\mathbb G$, the \emph{controlled translation by $-\mathfrak c$} acts on a control qubit and a group register; it maps $\ket1\ket{\mathfrak g}$ to $\ket1\ket{\res{\mathfrak g-\mathfrak c}{|\mathbb G|}}$ for $\mathfrak g\in\mathbb G$, and fixes all other basis states. It is a permutation of basis states, applied exactly by a reversible circuit as above. A \emph{test} of type $\cos$ (respectively $\sin$) with constant $\mathfrak c$ prepares a control qubit in $\ket+$, applies the controlled translation by $-\mathfrak c$, applies nothing (respectively $\mathsf S^{-1}$) to the control, then $\mathsf H$, and measures the control; it \emph{scores} $+1$ on outcome $0$ and $-1$ on outcome~$1$. If the group register is in an eigenvector of the translation by $-\mathfrak c$ with eigenvalue $\mathrm e^{2\pi\mathrm i\phi}$, the controlled translation puts the control into $\ket{+_\phi}$ and leaves the register unchanged; $\mathsf S^{-1}$ turns $\ket{+_\phi}$ into $\ket{+_{\phi-1/4}}$; and $\mathsf H\ket{+_\phi}$ gives outcome $0$ with probability $|1+\mathrm e^{2\pi\mathrm i\phi}|^2/4=(1+\cos2\pi\phi)/2$. So the score has mean $\cos2\pi\phi$ (respectively $\cos2\pi(\phi-1/4)=\sin2\pi\phi$), and the register keeps its state.
+\item \emph{Quarter-turn measurement.} For $\vartheta\in\{0,1,2,3\}$, the \emph{quarter-turn measurement at $\vartheta$} applies $\mathsf S^{-\vartheta}$, then $\mathsf H$, to a qubit and measures it, as in the blind computation of \cite[Protocol~1]{bfk09}. Since $\mathsf S^{-\vartheta}\ket{+_\phi}=\ket{+_{\phi-\vartheta/4}}$, on the state $\ket{+_\phi}$ it gives
+\[
+\text{the outcome }0\quad\text{with probability}\quad\frac{1+\cos2\pi(\phi-\vartheta/4)}2 .
+\]
+\end{enumerate}
+The tests replace the Fourier transform over $\mathbb G$ that two-point hidden-shift sampling usually ends with: the eigenvalues of the translations, which the tests estimate, are what a Fourier transform would measure (\Cref{lem:g-label}).
+
+The coherent action comes from \Cref{def:g-action}(e). The next lemma says that its implementation by the circuit of a fresh tape changes the outcomes of a procedure only with a small probability, and that this probability enters as one term of a convex combination, which is the form the later lemmas use.
+
+\begin{lemma}[The coherent action]\label{lem:g-implement}\leanref{lem:g-implement}
+Let $\mathsf{pp}$ be a valid description at a bit length $\mathsf b$ at which the bound of \Cref{def:g-action}(e) holds.
+\begin{enumerate}[label=(\alph*)]
+\item For a good tape $\mathfrak r$, the circuit $\mathsf V_{\mathfrak r}$, with each NOT and Toffoli gate replaced by its exact circuit over our gate set, maps $\ket{\mathfrak g}\ket x\ket{\mathfrak w}\ket0$ to $(U_\star\ket{\mathfrak g}\ket x\ket{\mathfrak w})\ket0$ for every $\mathfrak g\in\mathbb G$, $x\in\mathcal X$ and string $\mathfrak w$ of the length of an encoding, where the last register holds the work bits.
+\item Consider a procedure that, on a classical input, applies to fresh qubits gates of our set, computational-basis measurements of one qubit and $U_\star$, each chosen as a function of the input and of the earlier outcomes. Suppose that every run of it applies $U_\star$ at most $\mathsf M$ times, and that, when every application is exact, each application of $U_\star$ receives a state supported, jointly with all other registers, on the span of the states $\ket{\mathfrak g}\ket x\ket{\mathfrak w}$ of (a). If every application of $U_\star$ is replaced by $\mathsf V_{\mathfrak r}$ for a fresh uniform tape $\mathfrak r$, with fresh work qubits, then the joint state of all outcomes other than the tapes and of all remaining registers at the end is $(1-\mathsf p)\varrho+\mathsf p\varrho'$, where $\varrho$ is that state when every application is exact, $\varrho'$ is some state and $\mathsf p\le\mathsf M\cdot2^{-\mathsf b^2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} By \Cref{def:g-action}(e), $\mathsf V_{\mathfrak r}$ permutes bit strings and maps the string $(\mathfrak g,x,\mathfrak w,0)$ to $(\mathfrak g,x,\mathfrak w\oplus(\mathfrak g\star x),0)$; with the exact circuits for its gates, it applies this permutation to basis states.
+
+\emph{(b)} Draw in advance $\mathsf M$ independent uniform tapes $\mathfrak r_1,\dots,\mathfrak r_{\mathsf M}$, and let the $j$-th application in a run use $\mathfrak r_j$; each application then uses a fresh uniform tape, as required. The tapes are independent of everything else, and by \Cref{def:g-action}(e) and a union bound, all of them are good except with probability $\mathsf p\le\mathsf M\cdot2^{-\mathsf b^2}$. Fix good tapes. We claim that the procedure with these tapes produces exactly the state $\varrho$. Indeed, before the first application the two runs agree; if they agree up to the $j$-th application, then the state that it receives is the one of the exact run, which is supported on the span of (a), so by (a) and linearity $\mathsf V_{\mathfrak r_j}$ acts on it as $U_\star$ and returns its work qubits to $\ket0$, which are then discarded; and the operations after it are the same in both runs. So the final state, averaged over the tapes, is $(1-\mathsf p)\varrho+\mathsf p\varrho'$, where $\varrho'$ is the final state averaged over the tuples of tapes that contain a bad tape.
+\end{proof}
+
+\subsection{Parameters}\label{sec:g-params}
+
+All parameters are functions of $\lambda$ through $v=\lceil\log(\lambda+2)\rceil$, except the number of internal lanes, which also depends on the number of nodes of the circuit to be evaluated. None depends on $\epsA$ or on the depth bound. \Cref{tab:g-requirements} says what each requirement on the parameters is for.
+
+\begin{table}[htp]
+\centering
+\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.2\textwidth}p{0.58\textwidth}@{}}
+\toprule
+Requirement & Parameters & Purpose\\
+\midrule
+Rounding error & \raggedright first grid $Q\ge2^{14}\mathsf b$ & \raggedright $Q$ is square-free, so the Chinese remainder theorem splits a residue modulo $Q$ into $\mathsf r=O(\log\mathsf b)$ residues modulo small primes; rounding a weight to it moves a sum of $\mathsf b$ weights by at most $2^{-15}$ of a turn (\Cref{lem:g-lane}) \tabularnewline
+Rounding error & \raggedright second grid $U\ge4096\sqrt{\mathsf r}$ & \raggedright keeps the sum of $\mathsf r$ independent stochastic roundings within $2^{-13}$ of a turn on average (\Cref{lem:g-lane}) \tabularnewline
+Amplification & \raggedright $\mathsf c=201$ & \raggedright the number of votes per majority: a gate takes the majority of $\mathsf c$ reads of each operand (\Cref{cons:g-levelled}) \tabularnewline
+Gate error & \raggedright $W$, $E$ and $\kappa_i$ & \raggedright a gate depends on $W$ formal bits, so its polynomial has at most $2^W$ terms, each a product of at most $\mathsf cU$ predicates; each multiplication by a predicate errs by at most $2^{-E-2}$, so the whole gate errs by at most $2^{-20}$; and $\kappa_i$ is the exponent of the prime power that absorbs the rounding of the coefficients at the $i$-th multiplication (\Cref{lem:g-gate}) \tabularnewline
+\raggedright Hardness margin; dictionary size & \raggedright bit length $\mathsf b$ & \raggedright $\mathsf b$ grows faster than every power of $v$, so $2^{\mathsf b^{\epsA}}$ exceeds every polynomial in $\lambda$ for every $\epsA>0$; and it grows slowly enough that $\log J\le v$: the degree bound is $g=2^{O(\sqrt{\log\mathsf b}\,\log\log\mathsf b)}$, and $\log\mathsf b=\Theta((\log v)^{3/2})$, so $\log J\le g\lceil\log(\mathsf b+1)\rceil=v^{o(1)}$ (\Cref{lem:g-sizes}) \tabularnewline
+Amplification & \raggedright internal lanes $\nu_{\mathrm{in}}(\sigma)$ & \raggedright internal bundles have $\nu_{\mathrm{in}}(\sigma)$ lanes, so that a union bound over all nodes of the circuit stays small (\Cref{sec:g-levelled}) \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{What the requirements on the parameters of Part~II are for (\Cref{def:g-params}). The powers of two make the draws from fair coins exact.}
+\label{tab:g-requirements}
+\end{table}
+
+\begin{definition}[Parameters of Part~II]\label{def:g-params}\leanref{def:g-params}
+The parameters at $\lambda\ge0$ are the following.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Bit length.} $v=\lceil\log(\lambda+2)\rceil$, $G=\lceil\log v\rceil$, and
+\[
+\mathsf b=2^{G\max(4,\lceil\sqrt{G}\rceil)}+8 .
+\]
+The group action is used at bit length $\mathsf b$: key generation runs $\mathsf{Setup}(1^{\mathsf b})$.
+\item \emph{Two grids.} Let $\varpi_1<\varpi_2<\cdots$ be the primes in increasing order, let $\mathsf r$ be the least integer with $Q=\varpi_1\varpi_2\cdots\varpi_{\mathsf r}\ge2^{14}\mathsf b$, and let $\hat Q_k=\res{(Q/\varpi_k)^{-1}}{\varpi_k}$ for $1\le k\le\mathsf r$. Let $U$ be the least power of two that is at least $4096\sqrt{\mathsf r}$.
+\item \emph{Gate polynomials.} $\mathsf c=201$, $W=2\mathsf c\mathsf r\log U$ and $E=W+\lceil\log(\mathsf cU+1)\rceil+20$. Let $g_0=0$ and, for $1\le i\le\mathsf cU$,
+\[
+\kappa_i=E+1+g_{i-1}\lceil\log(\mathsf b+1)\rceil,\qquad g_i=g_{i-1}+2\varpi_{\mathsf r}\kappa_i ;
+\]
+the degree bound is $g=g_{\mathsf cU}$.
+\item \emph{Dictionary.} $\mathcal I$ is the set of subsets of $\{0,\dots,\mathsf b-1\}$ with at most $g$ elements, ordered first by size and then lexicographically, and $J=|\mathcal I|=\sum_{i\le\min(\mathsf b,g)}\binom{\mathsf b}i$.
+\item \emph{Lanes.} $\nu$ is the least power of two that is at least $2^{16}(v^2+1)$. For an integer $\sigma\ge0$, the number of nodes of the circuit that an evaluation computes (its layered form in \Cref{cons:g-levelled}, its gates in any order in \Cref{cons:g-closed}), $\nu_{\mathrm{in}}(\sigma)$ is the least power of two that is at least $2^{16}(v^2+1+\lceil\log(\sigma+2)\rceil)$.
+\end{enumerate}
+\end{definition}
+
+The next lemma collects what the proofs of Part~II need of the parameters. Part~(b) says that the reductions of the security proof fall in the range of \Cref{asm:g-ddh} for every fixed $\epsA>0$, and parts~(a) and~(c) give the conditions of the lemmas on one transition. We prove it in \Cref{app:g-params}.
+
+\begin{lemma}[Parameters]\label{lem:g-params}\leanref{lem:g-params}
+Consider the parameters of \Cref{def:g-params} as functions of $\lambda$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\lambda\ge0$, $v^4+8\le\mathsf b\le2^{12v}+8$ and $\log(\mathsf b-8)\ge(\log v)^{3/2}$; $v\ge2$ for $\lambda\ge1$. Moreover, $\log\mathsf b=O((\log v)^{3/2})$.
+\item For every constant $c>0$, $\mathsf b^c/v\to\infty$ as $\lambda\to\infty$; in particular $\mathsf b\to\infty$, so $\mathsf b$ exceeds any fixed threshold for all sufficiently large $\lambda$. Hence, for every $\epsA>0$ and every polynomial $\mathsf h$ with $\mathsf h(\lambda)>0$ for all $\lambda$, for all sufficiently large $\lambda$,
+\[
+\mathsf h(\lambda)\le2^{\mathsf b^{\epsA}},\qquad2^{-\mathsf b^{\epsA}}\le\frac1{\mathsf h(\lambda)},\qquad2^{-\sqrt{\mathsf b}}\le\frac1{\mathsf h(\lambda)}\qquad\text{and}\qquad\mathsf h(\lambda)\cdot2^{-\mathsf b^2}\le\frac1{\mathsf h(\lambda)} .
+\]
+\item For all sufficiently large $\lambda$: $\log J\le v$; $2^{\mathsf b-1}\ge2^{14}J$; and $2^{-\mathsf b^2}\sum_{k\le\mathsf r}\varpi_k\le0.001$. For every effective group action of prime order, for all sufficiently large $\lambda$ (depending on the action), the bounds of \Cref{def:g-action}(a), (d) and (e) hold at $\mathsf b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{remark}[Galactic parameters of Part~II]\label{rem:g-galactic}\leanref{rem:g-galactic}
+The theorems of Part~II are asymptotic: the scheme has no parameter tests and no branch for small $\lambda$, and its algorithms run as described at every $\lambda$. The explicit conditions of \Cref{lem:g-params}(c) begin to hold at about $\lambda\approx2^{2^{2.9\cdot10^{29}}}$, and they hold at every $\lambda$ from about $2^{2^{2.4\cdot10^{30}}}$ on; the last of them to hold is $J\le2^v$, which fails again on three ranges in between, where the second grid $U$ doubles (\Cref{app:g-params}). The bounds of \Cref{def:g-action} hold from a bit length that depends on the action. The costs are galactic in a second way: for all sufficiently large $\mathsf b$, one evaluation of the action of \Cref{app:g-instance} takes at most $2^{1.4\cdot10^5}(\mathsf b^4+2)^{330}$ bit operations (\Cref{lem:gi-cost}), where $\mathsf b^4$ is the bit length of its field characteristic. The thresholds above were computed by the script \texttt{v3\_threshold.py}, and the counts behind this cost by the script \texttt{v3\_instance.py}, both in the repository \repourl.
+\end{remark}
+

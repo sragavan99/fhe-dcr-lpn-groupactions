@@ -1,0 +1,173 @@
+\providecommand{\acc}{\mathrm{acc}}
+
+\section{Security}\label{sec:p1-security}
+
+In this section we prove that the levelled scheme is IND-CPA secure with its evaluation key public (\Cref{thm:levelled-secure}), and complete the proof of \Cref{thm:p1-levelled}. The proof is a hybrid argument backwards along the chain of keys, as in \cite[Theorem~4.2.3]{gentry09thesis}: each step replaces one Paillier ciphertext by a uniform unit, by DCR (\Cref{lem:paillier-hybrid}), or one masked exponent by a uniform vector, by LPN (\Cref{lem:mask-hybrid}). We prove the LPN step here under the stronger form \Cref{asm:lpn-strong} of LPN, where it is the standard reduction from LPN to its syndrome form together with the weight cap. \Cref{asm:lpn} bounds the advantage only by the constant $1/2$; under it, an inverse-polynomial gap has to be amplified to a constant advantage from a single batch of samples, and \Cref{app:amplification} does this. The theorem is stated under \Cref{asm:lpn}.
+
+\Cref{sec:p1-sec-setup} fixes notation and proves the two parts of the LPN step that need no assumption (\Cref{lem:weight-cap,lem:samples-to-mask}). \Cref{sec:p1-sec-hybrids} proves the two kinds of hybrid step and \Cref{thm:levelled-secure}, and \Cref{sec:p1-sec-main} proves \Cref{thm:p1-levelled}.
+
+\subsection{Setup}\label{sec:p1-sec-setup}
+
+\paragraph{Parameters.} Throughout, $\epsD$ is the exponent of \Cref{asm:dcr}, $\epsL$ and $\delta$ are the time and noise exponents of \Cref{asm:lpn} (and of \Cref{asm:lpn-strong}), and the parameters are those of \Cref{def:params} at a template $(\alpha,\theta,\delta')$ for $(\epsD,\delta,\epsL)$, that is, at rational numbers that satisfy the exponent conditions of \Cref{def:params}. For $r\in\Rset$, the LPN dimension $n_r$, the mask width $d_r=4n_r+1$, the replacement rate $\tau_r$ and the weight cap $w_r$ are as there. We use the parameters through four facts, each of which holds for all sufficiently large $\lambda$ and every $r\in\Rset$:
+\begin{enumerate}[label=(F\arabic*)]
+\item\label{it:sec-tests} all parameter tests of \Cref{def:setup-tests} pass (\Cref{lem:param-asymptotics}(b));
+\item\label{it:sec-sizes} $\log^\theta\lambda\le t\le O(\log^\theta\lambda)$ and $2\log^\alpha\lambda\le n_r\le O(\log^\alpha\lambda)$ (\Cref{def:params}, \Cref{lem:param-asymptotics}(a));
+\item\label{it:sec-tau} $\frac r{r-1}n_r^{-\delta'}\le\tau_r<1/8$ (\Cref{def:params}, and the parameter test $\tau_r<1/8$);
+\item\label{it:sec-ratios} $n_r/\log\lambda$, $n_r^{\epsL}/\log\lambda$ and $d_r\tau_r/\log\lambda$ tend to infinity, and $r\le\log^2n_r$ (\Cref{lem:param-asymptotics}(c)).
+\end{enumerate}
+The constants implicit in \ref{it:sec-sizes} depend on the template, as in \Cref{lem:param-asymptotics}(a). At a $\lambda$ at which a parameter test fails, $\tau_r$ can exceed $1$, and then $\Drep_{\tau_r}$ is not defined; so the statements below about the parameters of \Cref{def:params} concern the $\lambda$ at which the parameter tests pass, which by \ref{it:sec-tests} include all sufficiently large $\lambda$. When we fix one prime $r$, we drop the index $r$ and write $n$, $d=4n+1$ and $\tau$, with $0\le\tau\le1$. Vectors and matrices are over $\F_r$.
+
+\paragraph{Replacement noise.} We use the laws $\Drep_\tau$ of \Cref{def:replacement-noise}, and write $\bar\tau=(1-1/r)\tau$ for the probability that a coordinate of law $\Drep_\tau$ is non-zero; given that it is non-zero, it is uniform in $\F_r\setminus\{0\}$. So the noise of \Cref{asm:lpn} at rate $\eta\le1-1/r$ has law $\Drep_{r\eta/(r-1)}$; here $\eta=n^{-\delta}\le1/2$ for all sufficiently large $\lambda$. If $Z$ and $Z'$ are independent with laws $\Drep_{\tau'}$ and $\Drep_{\tau''}$, then $Z+Z'$ has law $\Drep_{1-(1-\tau')(1-\tau'')}$: the sum is $0$ if neither is replaced by a uniform element, and uniform otherwise. In particular, adding independent noise of law $\Drep_{(\tau-\tau')/(1-\tau')}$ turns noise of law $\Drep_{\tau'}$, for $\tau'\le\tau<1$, into noise of law $\Drep_\tau$, and keeps a uniform element uniform.
+
+\paragraph{The syndrome form.} The reductions to LPN turn $d$ samples $(\widetilde\bA,\widetilde\bA\bs+\bff)$ into a syndrome $(\bG,\bG\bff)$ of their noise $\bff$, in which the secret $\bs$ no longer appears, by the transformation of Micciancio and Mol \cite[Lemma~4.8]{mm11}.
+
+\begin{lemma}[Syndrome form]\label{lem:syndrome}\leanref{lem:syndrome}
+Let $r$ be a prime and $n\ge1$, with $d=4n+1$. Let $\widetilde\bA$ be uniform in $\F_r^{d\times n}$, and let $\bs\in\F_r^n$ and $\bff\in\F_r^d$ be fixed.
+\begin{enumerate}[label=(\alph*)]
+\item $\Pr[\mathrm{rank}\,\widetilde\bA<n]\le r^{-3n}$.
+\item Conditional on $\mathrm{rank}\,\widetilde\bA=n$, let $\bG\in\F_r^{(3n+1)\times d}$ be a uniformly random ordered basis of the left kernel $\{\mathbf q\in\F_r^{1\times d}:\mathbf q\widetilde\bA=\mathbf 0\}$. Then $\bG$ is uniform among the $(3n+1)\times d$ matrices of rank $3n+1$, and $\bG(\widetilde\bA\bs+\bff)=\bG\bff$.
+\item For $\mathsf r\le d$, a uniform $\mathsf r\times d$ matrix of rank $\mathsf r$ is within statistical distance $r^{\mathsf r-d}/(r-1)$ of a uniform $\mathsf r\times d$ matrix.
+\item For positive integers $\mathsf r\le\mathsf r'$, $\mathsf r$ independent uniform vectors in $\F_r^{\mathsf r'}$ are linearly dependent with probability at most $r^{\mathsf r-\mathsf r'}/(r-1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(d), (a) and (c). The $i$-th of $\mathsf r$ independent uniform vectors in $\F_r^{\mathsf r'}$ lies in the span of the previous ones with probability at most $r^{i-1-\mathsf r'}$, so they are dependent with probability at most $\sum_{i\le\mathsf r}r^{i-1-\mathsf r'}\le r^{\mathsf r-\mathsf r'}/(r-1)$, which is (d). For the $n$ columns of $\widetilde\bA$ ($\mathsf r'=d$) this is $r^{-3n-1}/(r-1)\le r^{-3n}$, which is (a). For the $\mathsf r$ rows of a uniform $\mathsf r\times d$ matrix ($\mathsf r'=d$) it is the probability that the matrix has rank below $\mathsf r$; a uniform matrix of rank $\mathsf r$ is a uniform matrix conditioned on the complement of this event, which gives (c).
+
+(b) This is the transformation in the proof sketch of \cite[Lemma~4.8]{mm11}, with $r$ and $d$ in place of the modulus and the number of samples there: a uniformly random ordered basis of the left kernel of a uniform matrix of rank $n$ is uniform among the matrices of rank $d-n=3n+1$, and $\bG\widetilde\bA=\mathbf 0$ gives $\bG(\widetilde\bA\bs+\bff)=\bG\bff$. Directly: multiplying $\widetilde\bA$ on the left by an invertible matrix moves its left kernel by the inverse action, which is transitive on subspaces of dimension $3n+1$, so the kernel is uniform, and a uniform ordered basis of it is uniform among matrices of rank $3n+1$.
+\end{proof}
+
+Reductions draw uniform elements and invertible matrices from fair bits by capped rejection sampling, and biased coins by comparison with a hardwired cutoff; \Cref{app:sampling} gives the implementation and bounds its effect on a reduction $\mathcal C$ by $2|\mathcal C|2^{-n}$.
+
+\paragraph{Masks and syndromes.} The next two lemmas are the two parts of the LPN step below that need no assumption: the cap on the weight of a mask, which \Cref{app:amplification} also uses, and the map that turns LPN samples into a masked exponent.
+
+\begin{lemma}[Weight cap]\label{lem:weight-cap}\leanref{lem:weight-cap}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$. For each $\lambda$ at which the parameter tests pass, let $r=r_\lambda\in\Rset$, and let $\bff$ have law $\Drep_{\tau_r}^{d_r}$. Then $\Pr[\wt(\bff)>w_r]\le(\mathrm e/4)^{(1-1/r)d_r\tau_r}$ at every such $\lambda$, and this bound, defined as $0$ at every $\lambda$ at which a parameter test fails, is negligible in $\lambda$.
+\end{lemma}
+
+\begin{proof}
+Write $d=d_r$, $\tau=\tau_r$ and $\bar\tau=(1-1/r)\tau$. The weight of $\bff$ is a sum of $d$ independent indicators with mean $\bar\tau d$, and $w_r\ge2\bar\tau d$; so by \Cref{lem:chernoff}(a) with the threshold $2\bar\tau d$, $\Pr[\wt(\bff)>w_r]\le\mathrm e^{-\bar\tau d}(\mathrm e/2)^{2\bar\tau d}=(\mathrm e/4)^{\bar\tau d}$. Since $\bar\tau\ge2\tau/3$ and $d\tau/\log\lambda\to\infty$ by \ref{it:sec-ratios}, $(\mathrm e/4)^{\bar\tau d}=2^{-\bar\tau d\log(4/\mathrm e)}$ is negligible.
+\end{proof}
+
+\begin{lemma}[From LPN samples to a masked exponent]\label{lem:samples-to-mask}\leanref{lem:samples-to-mask}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$, let the parameter tests pass at $\lambda$, let $r\in\Rset$, write $n=n_r$, $d=d_r$ and $\tau=\tau_r$, and let $\tau_\eta=rn^{-\delta}/(r-1)$. Let $\mathsf{Syn}$ be the following randomized map on $(\widetilde\bA,\tilde{\mathbf o})\in\F_r^{d\times n}\times\F_r^d$. It adds to every entry of $\tilde{\mathbf o}$ independent noise of law $\Drep_{(\tau-\tau_\eta)/(1-\tau_\eta)}$, which gives $\tilde{\mathbf o}'$. If $\mathrm{rank}\,\widetilde\bA<n$, it outputs $\bot$. Otherwise it computes a basis of the left kernel of $\widetilde\bA$ by Gaussian elimination and multiplies it on the left by a uniform invertible $(3n+1)\times(3n+1)$ matrix, which gives a uniformly random ordered basis $\bG$, and it outputs the first $4t$ rows $\bA$ and $\mathbf o$ of $\bG$ and of $\bG\tilde{\mathbf o}'$ (by test (5), $4t\le2n+1<3n+1$). Then $\tau_\eta\le\tau<1/8$, and, with exact draws:
+\begin{enumerate}[label=(\alph*)]
+\item on $d$ samples $(\widetilde\bA,\widetilde\bA\bs+\be)$ of \Cref{asm:lpn-strong} in dimension $n$ over $\F_r$, the output of $\mathsf{Syn}$ is within statistical distance $r^{-2n}$ of $(\bA_r,\bA_r\bff)$, where $\bA_r$ is uniform in $\F_r^{4t\times d}$ and $\bff$, of law $\Drep_\tau^d$, is independent of it;
+\item on uniform samples, the output of $\mathsf{Syn}$ is within statistical distance $r^{-2n}$ of $(\bA_r,\bu)$, where $\bu$ is uniform in $\F_r^{4t}$ and independent of $\bA_r$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \ref{it:sec-tau} and $\delta'\le\delta$, $\tau_\eta\le\tau<1/8$, so $n^{-\delta}\le1-1/r$ and the noise of \Cref{asm:lpn-strong} has law $\Drep_{\tau_\eta}$ (\Cref{def:replacement-noise} and the remark after it). The rank is below $n$ with probability at most $r^{-3n}$ (\Cref{lem:syndrome}(a)); condition on rank $n$. Then $\bG$ is uniform among the matrices of rank $3n+1$ (\Cref{lem:syndrome}(b)), so $\bA$ is uniform among the $4t\times d$ matrices of rank $4t$, as each of these has the same number of completions to a matrix of rank $3n+1$; by \Cref{lem:syndrome}(c) it is within $r^{4t-d}/(r-1)\le r^{-2n}/2$ of uniform. For samples of \Cref{asm:lpn-strong}, $\tilde{\mathbf o}'=\widetilde\bA\bs+\be'$, where $\be'$ has law $\Drep_\tau^d$ and is independent of $\widetilde\bA$, hence of $\bG$ (\Cref{sec:p1-sec-setup}); so $\mathbf o=\bA\be'$ by \Cref{lem:syndrome}(b). For uniform samples, $\tilde{\mathbf o}'$ is uniform and independent of $\widetilde\bA$, so $\bG\tilde{\mathbf o}'$ is uniform and independent of $\bG$, as $\bG$ maps $\F_r^d$ onto $\F_r^{3n+1}$; hence $\mathbf o$ is uniform and independent of $\bA$. The claim follows, as $r^{-3n}+r^{-2n}/2\le r^{-2n}$.
+\end{proof}
+
+\subsection{The hybrid steps}\label{sec:p1-sec-hybrids}
+
+The two lemmas \Cref{lem:mask-hybrid,lem:paillier-hybrid} below are the two kinds of hybrid step. In each, $\mathsf{aux}$ stands for the rest of the adversary's view, sampled by a circuit together with the secret information that the step needs; the closed scheme uses the same two lemmas (\Cref{rem:acyclic-part}).
+
+\begin{lemma}[One mask hybrid]\label{lem:mask-hybrid}\leanref{lem:mask-hybrid}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$, and assume \Cref{asm:lpn} with time exponent $\epsL$ and noise exponent $\delta$. For each $\lambda$ at which the parameter tests pass, let $r=r_\lambda\in\Rset$, and let $\mathsf{Sim}_\lambda$ be a circuit with random coins, of size polynomial in $\lambda$, whose output is a pair $(\mathsf{aux},\bx)$ with $\bx\in\F_r^{4t}$. Let $\bA_r$ be uniform in $\F_r^{4t\times d_r}$ and $\bu$ uniform in $\F_r^{4t}$; let $\bff_r$ have law $\Drep_{\tau_r}^{d_r}$, replaced by $\mathbf 0$ if $\wt(\bff_r)>w_r$; all of them independent of each other and of the output of $\mathsf{Sim}_\lambda$. Then for every family of circuits $\mathcal A_\lambda$ of size polynomial in $\lambda$, the difference
+\[
+\big|\Pr[\mathcal A_\lambda(\mathsf{aux},\bA_r,\bA_r\bff_r+\bx)=1]-\Pr[\mathcal A_\lambda(\mathsf{aux},\bA_r,\bu)=1]\big|,
+\]
+defined as $0$ at every $\lambda$ at which a parameter test fails, is negligible in $\lambda$. Moreover, for $\bff$ of law $\Drep_{\tau_r}^{d_r}$, $\Pr[\wt(\bff)>w_r]\le(\mathrm e/4)^{(1-1/r)d_r\tau_r}$ at every such $\lambda$, and this bound, defined as $0$ at every $\lambda$ at which a parameter test fails, is negligible in $\lambda$.
+\end{lemma}
+
+\Cref{asm:lpn-strong} implies \Cref{asm:lpn}, since $2^{-n^{\epsL}}\le1/2$. We prove \Cref{lem:mask-hybrid} here under \Cref{asm:lpn-strong}, and in \Cref{app:amplification} under \Cref{asm:lpn} as stated. The reduction below is the decision form of the transformation of \Cref{lem:syndrome} (see the remark after \cite[Lemma~4.9]{mm11}): it turns $d$ samples of LPN into the first $4t$ rows of a syndrome, which have the law of a masked exponent.
+
+\begin{proof}[Proof under \Cref{asm:lpn-strong}]
+Let the parameter tests pass at $\lambda$ (elsewhere the difference is $0$). Write $n=n_r$, $d=d_r$, $\tau=\tau_r$ and $\bar\tau=(1-1/r)\tau$, and let $\bff$ have law $\Drep_\tau^d$, so that $\bff_r=\bff$ unless $\wt(\bff)>w_r$.
+
+\emph{The weight cap.} By \Cref{lem:weight-cap}, $\Pr[\wt(\bff)>w_r]\le(\mathrm e/4)^{\bar\tau d}$, and this bound is negligible; this is the last claim of the lemma. Replacing $\bff_r$ by $\bff$ changes each probability in the lemma by at most this amount.
+
+\emph{The reduction.} By tests (1) and (5), $2n+1\ge4t\ge256$, so $n\ge128$; in particular $n\ge16$, as \Cref{app:sampling} requires. Let $\mathcal C_\lambda$ be the following circuit with random coins. On input $(\widetilde\bA,\tilde{\mathbf o})\in\F_r^{d\times n}\times\F_r^d$, it computes the map $\mathsf{Syn}$ of \Cref{lem:samples-to-mask} (each noise coin with a hardwired integer cutoff and, if it comes up $1$, a uniform element of $\F_r$), and outputs $0$ if $\mathsf{Syn}$ outputs $\bot$. Otherwise it runs $\mathsf{Sim}_\lambda$ to get $(\mathsf{aux},\bx)$ and outputs $\mathcal A_\lambda(\mathsf{aux},\bA,\mathbf o+\bx)$, where $(\bA,\mathbf o)$ is the output of $\mathsf{Syn}$.
+
+We claim that, with exact draws and coins, the acceptance probability of $\mathcal C_\lambda$ on samples of \Cref{asm:lpn-strong} is within $r^{-2n}$ of $\Pr[\mathcal A_\lambda(\mathsf{aux},\bA_r,\bA_r\bff+\bx)=1]$, and on uniform samples within $r^{-2n}$ of $\Pr[\mathcal A_\lambda(\mathsf{aux},\bA_r,\bu)=1]$. Indeed $(\mathsf{aux},\bx)$ is independent of the output of $\mathsf{Syn}$, so this follows from \Cref{lem:samples-to-mask}; for uniform samples, $\bu+\bx$ is uniform and independent of $(\mathsf{aux},\bA_r)$.
+
+\emph{Conclusion.} Besides $\mathcal A_\lambda$ and $\mathsf{Sim}_\lambda$, the circuit $\mathcal C_\lambda$ makes $d$ coins and at most $d$ scalar draws, one draw of an invertible matrix (\Cref{app:sampling}), a rank test and a kernel basis by Gaussian elimination on a $d\times n$ matrix, the products $\bG$ and $\bG\tilde{\mathbf o}'$, and $4t$ additions in $\F_r$; each takes a number of gates polynomial in $n$, since field elements have $\lceil\log r\rceil\le\log n+1$ bits ($r\le\log^2n\le n$ by \ref{it:sec-ratios}). So $\mathcal C_\lambda$ has size at most $|\mathcal A_\lambda|+|\mathsf{Sim}_\lambda|+\pi(n)$ for a polynomial $\pi$, which is polynomial in $\lambda$ by \ref{it:sec-sizes}; its implemented draws and coins change each acceptance probability by at most $2|\mathcal C_\lambda|2^{-n}$, and fixing its coins gives a deterministic circuit of at most three more gates whose advantage on $d$ samples of \Cref{asm:lpn-strong} in dimension $n$ over $\F_r$ is at least
+\[
+\Delta_\lambda-(\mathrm e/4)^{\bar\tau d}-2r^{-2n}-4|\mathcal C_\lambda|2^{-n},
+\]
+where $\Delta_\lambda$ is the difference in the lemma. By \ref{it:sec-ratios}, $n$ grows with $\lambda$, $r\le\log^2n$, and $n^{\epsL}/\log\lambda\to\infty$, so this circuit has size at most $2^{n^{\epsL}}$ for all sufficiently large $\lambda$, and \Cref{asm:lpn-strong}, for the polynomial number $m(n)=4n+1$ of samples, bounds its advantage by $2^{-n^{\epsL}}$. Hence $\Delta_\lambda\le2^{-n^{\epsL}}+(\mathrm e/4)^{\bar\tau d}+2r^{-2n}+4|\mathcal C_\lambda|2^{-n}$, and each term is negligible, since $n^{\epsL}$, $n$ and $\bar\tau d$ grow faster than $\log\lambda$ (\ref{it:sec-ratios}) and $|\mathcal C_\lambda|$ is polynomial in $\lambda$.
+\end{proof}
+
+\begin{lemma}[One Paillier hybrid]\label{lem:paillier-hybrid}\leanref{lem:paillier-hybrid}
+Assume \Cref{asm:dcr} with exponent $\epsD$, and let $\theta\epsD>1$. For each $\lambda$ at which the parameter $t$ of \Cref{def:params} is at least $3$, let $N=pq$ with $p,q$ as in \Cref{asm:dcr} for this $t$, and let $\mathsf{Sim}_\lambda$ be a circuit with random coins, of size polynomial in $\lambda$, that on input $N$ outputs a pair $(\mathsf{aux},\mu)$ with $\mu\in\Z_N$. Let $\rho$ and $\upsilon$ be uniform in $\Z_{N^2}^*$ given $N$, and independent of each other and of the coins of $\mathsf{Sim}_\lambda$ given $N$; let $\Enc_N(\mu)=\res{(1+N)^\mu\rho^N}{N^2}$ be the encryption of $\mu$ with the fresh randomness $\rho$. Then for every family of circuits $\mathcal A_\lambda$ of size polynomial in $\lambda$ and all sufficiently large $\lambda$,
+\[
+\big|\Pr[\mathcal A_\lambda(N,\mathsf{aux},\Enc_N(\mu))=1]-\Pr[\mathcal A_\lambda(N,\mathsf{aux},\upsilon)=1]\big|\le2^{-(2t-2)^{\epsD}}.
+\]
+\end{lemma}
+
+\begin{proof}
+We use the reduction in the proof of \cite[Theorem~5]{paillier99}, with the auxiliary input. Let $\mathcal C_\lambda$ be the circuit that, on input $N$ and a unit $c\in\Z_{N^2}^*$, runs $\mathsf{Sim}_\lambda(N)$ with its own coins to get $(\mathsf{aux},\mu)$ and outputs $\mathcal A_\lambda(N,\mathsf{aux},\res{(1+N)^\mu c}{N^2})$. In the experiment of \Cref{asm:dcr}, $c$ is $\res{\rho^N}{N^2}$ or $\rho'$, with $\rho$ and $\rho'$ uniform in $\Z_{N^2}^*$ given $N$ and independent of the coins of $\mathcal C_\lambda$.
+
+We claim that the two acceptance probabilities of $\mathcal C_\lambda$ are those of $\mathcal A_\lambda$ in the lemma. Condition on $N$ and on the coins of $\mathsf{Sim}_\lambda$, and hence on $(\mathsf{aux},\mu)$; then $\rho$ and $\rho'$ are still uniform in $\Z_{N^2}^*$. For $c=\res{\rho^N}{N^2}$, the unit given to $\mathcal A_\lambda$ is $\Enc_N(\mu)$ with the randomness $\rho$, as in the lemma. For $c=\rho'$, it is uniform in $\Z_{N^2}^*$, as $\upsilon$ is, since multiplication by the unit $(1+N)^\mu$ permutes $\Z_{N^2}^*$. Averaging over the conditioning proves the claim.
+
+Fixing the coins of $\mathcal C_\lambda$ (\Cref{app:sampling}) gives a deterministic circuit of size at most $\pi(\lambda)$, for a polynomial $\pi$, whose acceptance probabilities differ by at least the difference in the lemma. By \ref{it:sec-sizes}, $2t-2\ge t\ge\log^\theta\lambda$, so $(2t-2)^{\epsD}\ge\log^{\theta\epsD}\lambda$ with $\theta\epsD>1$, and $\pi(\lambda)\le2^{(2t-2)^{\epsD}}$ for all sufficiently large $\lambda$. As $t$ tends to infinity with $\lambda$, \Cref{asm:dcr} applies to this circuit for all sufficiently large $\lambda$ and gives the bound.
+\end{proof}
+
+The hybrids follow the chain of secrets of the scheme.
+
+\begin{lemma}[The chain of secrets]\label{lem:chain}\leanref{lem:chain}
+Let the parameter tests pass at $\lambda$. Consider a run, with capped or with exact draws (\Cref{lem:samplers}(f)), of the key generation $\KeyGen(1^\lambda,1^L)$ of \Cref{cons:levelled} that outputs a well-formed key (\Cref{sec:p1-levelled-correct}; that is, not a dummy key), followed by $\Enc(\pk,b)$. A \emph{secret} is a random variable of this run named by the place where it is sampled: the pair of factors of the modulus $M_\iota$ or $N_{\iota,h}$, or the mask $\bff_r$ of the transition key from $N_{\iota,h}$ to $N_{\iota,h+1}$, for each $\iota$, $h$ and $r$. Secrets sampled at different places are different secrets, even when their values coincide. List the Paillier ciphertexts and masked exponents of the view $(\pk,\evk,\Enc(\pk,b))$ in the following groups. In this \emph{chain order}, the challenge comes first; then, for $\iota=0,\dots,L-1$, come the $4t$ encryptions under $N_{\iota,0}$ of the bits of $D_{M_\iota}$, followed, for $h=0,\dots,\Gamma-1$, by the masked exponents $\by_r$, $r\in\Rset$, of the transition key from $N_{\iota,h}$ to $N_{\iota,h+1}$ and then by its $J$ encryptions $\Enc_{N_{\iota,h+1}}(z_I)$, $I\in\mathcal I$. Say that the factors of a modulus \emph{hide} the ciphertexts under it, and that the mask $\bff_r$ hides $\by_r$. Then every secret that hides a value of a group is used in the view, apart from the modulus that the factors of a modulus form, only by the values of that group that it hides, and otherwise only to form the next group in the chain order, as the plaintexts of its ciphertexts or as the vector $\bx$ of its masked exponents. The factors of $M_L$ are used in the view only by the values that they hide.
+\end{lemma}
+
+\begin{proof}
+By inspection of \Cref{cons:levelled}, place by place; since the key is not a dummy key, every modulus, encrypted key bit and transition key of the construction is sampled and appears in the view. Apart from randomizers, moduli and the matrices $\bA_r$, the factors of $M_\iota$ enter the view only as the plaintexts of the encryptions under $N_{\iota,0}$, those of $N_{\iota,h}$ ($h<\Gamma$) only as the vector $\bx$ of the masked exponents leaving $N_{\iota,h}$, and a mask $\bff_r$ only in $\by_r$ and as the plaintexts $z_I(\bff)$ of its own transition key, in each case the next group in the chain order; no transition key leaves $M_L$, and $\sk$ is not in the view.
+\end{proof}
+
+So draw an edge from each secret to the secrets that hide the values of the next group that it is used to form, as their plaintexts or as their vector $\bx$; its role as the secret that hides values of its own group gives no edge. Then every edge goes from a secret that hides values of one group to one that hides values of the next group in the chain order, and we get an acyclic graph: a path from the factors of $M_0$ to those of $M_L$, in which the masks of each transition key form $|\Rset|$ parallel nodes. The proof below therefore uses no circular-security assumption. Which monomials the dictionary contains does not matter here: only the pattern of the chain does.
+
+\paragraph{Hybrids.} Fix a polynomial $L=L(\lambda)$, let the parameter tests pass at $\lambda$, and write $\mathsf{View}_b$ for the view $(\pk,\evk,\Enc(\pk,b))$. With exact draws (uniform distinct $t$-bit primes, uniform units, uniform field elements), the key is not a dummy key, and \Cref{lem:chain} applies, with secrets named by the places where they are sampled. List the values of $\mathsf{View}_b$ with exact draws as $\mathsf v_1,\dots,\mathsf v_{\mathfrak h_{\max}}$ in the chain order of \Cref{lem:chain}, with $\mathfrak h_{\max}=1+L(4t+\Gamma(|\Rset|+J))$, and let $\mathsf{Hyb}^b_{\mathfrak h}$ be $\mathsf{View}_b$ with exact draws and with $\mathsf v_{\mathfrak h+1},\dots,\mathsf v_{\mathfrak h_{\max}}$ replaced by independent uniform elements of their ranges ($\Z_{N'^2}^*$ for a ciphertext under $N'$, $\F_r^{4t}$ for $\by_r$). Then $\mathsf{Hyb}^b_{\mathfrak h_{\max}}$ is $\mathsf{View}_b$ with exact draws, and $\mathsf{Hyb}^b_0$ does not depend on $b$, since only the challenge $\mathsf v_1$ does. For an adversary $\mathcal A$, $\Delta^b_{\mathfrak h}$ is the absolute difference of the acceptance probabilities of $\mathcal A$ on $\mathsf{Hyb}^b_{\mathfrak h}$ and on $\mathsf{Hyb}^b_{\mathfrak h-1}$, which differ only in $\mathsf v_{\mathfrak h}$. The next two lemmas show that the capped samplers do not matter and reduce each step to one of the two hybrid lemmas.
+
+\begin{lemma}[Exact draws suffice]\label{lem:exact-draws}\leanref{lem:exact-draws}
+Let $L=L(\lambda)$ be a polynomial, and consider the $\lambda$ at which the parameter tests pass.
+\begin{enumerate}[label=(\alph*)]
+\item The statistical distance between $\mathsf{View}_b$ and $\mathsf{View}_b$ with exact draws is negligible in $\lambda$.
+\item For each such $\lambda$, let $\mathsf{Sim}_\lambda$ be a circuit that makes, with the capped samplers of \Cref{lem:samplers}, at most $2(L+1)(\Gamma+1)$ runs of the prime sampler and at most $\pi(\lambda)$ unit and field draws, for a polynomial $\pi$, whatever it outputs when one of its samplers is exhausted. Then the statistical distance between its output and the output of its run with exact draws is negligible in $\lambda$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By \Cref{lem:samplers}, each capped draw of $\KeyGen$ and $\Enc$ is exhausted with negligible probability, and they make $\poly(\lambda)$ draws; outside this event the capped draws coincide with exact ones (\Cref{lem:samplers}(f)). (b) Each run of the prime sampler is exhausted with probability at most $\mathrm e^{-8\lceil\log(\lambda+2)\rceil^2}$ given what precedes it, and each unit and field draw with negligible probability given what precedes it (\Cref{lem:samplers}); outside these events the output of $\mathsf{Sim}_\lambda$ is that of its run with exact draws (\Cref{lem:samplers}(f)).
+\end{proof}
+
+\begin{lemma}[One step of the chain]\label{lem:chain-step}\leanref{lem:chain-step}
+Let $L=L(\lambda)$ be a polynomial, and consider the $\lambda$ at which the parameter tests pass. For each such $\lambda$, let $1\le\mathfrak h\le\mathfrak h_{\max}$ and $b\in\{0,1\}$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\mathsf v_{\mathfrak h}$ is a ciphertext under a modulus $N$ with plaintext $\mu$, there is a circuit $\mathsf{Sim}_\lambda$ as in \Cref{lem:paillier-hybrid} such that $\mathsf{Hyb}^b_{\mathfrak h}$ and $\mathsf{Hyb}^b_{\mathfrak h-1}$ are, up to the order of the components and a negligible statistical distance, $(N,\mathsf{aux},\Enc_N(\mu))$ and $(N,\mathsf{aux},\upsilon)$ of that lemma.
+\item If $\mathsf v_{\mathfrak h}$ is a masked exponent $\by_r$, there is a circuit $\mathsf{Sim}_\lambda$ as in \Cref{lem:mask-hybrid}, for $r_\lambda=r$, such that $\mathsf{Hyb}^b_{\mathfrak h}$ and $\mathsf{Hyb}^b_{\mathfrak h-1}$ are, up to the order of the components and a negligible statistical distance, $(\mathsf{aux},\bA_r,\bA_r\bff_r+\bx)$ and $(\mathsf{aux},\bA_r,\bu)$ of that lemma.
+\end{enumerate}
+The polynomial that bounds the size of $\mathsf{Sim}_\lambda$ and the negligible function depend on $L$, but not on $\mathfrak h$ or $b$.
+\end{lemma}
+
+\begin{proof}
+In both hybrids the values after $\mathsf v_{\mathfrak h}$ are uniform. So by \Cref{lem:chain}, the secret that hides $\mathsf v_{\mathfrak h}$ is used only by $\mathsf v_{\mathfrak h}$ and by earlier values of its group that it hides. The circuits $\mathsf{Sim}_\lambda$ below use the capped samplers. If one of their prime samplers is exhausted, which leaves a modulus without factors, a circuit $\mathsf{Sim}_\lambda$ outputs fixed auxiliary values of the prescribed length, together with $\mu=0$ or $\bx=\mathbf 0$ as its step requires, which is a legal output for every input modulus and every field; detecting the exhaustion takes polynomially many gates. Otherwise it outputs what is described below. It samples at most the values of one view, with at most $2(L+1)(\Gamma+1)$ runs of the prime sampler and at most as many unit and field draws as $\KeyGen$, $\Enc$ and the uniform values $\mathsf v_{\mathfrak h+1},\dots,\mathsf v_{\mathfrak h_{\max}}$ need together. So one polynomial, which depends on $L$ but not on $\mathfrak h$ or $b$, bounds its size and its number of draws; by \Cref{lem:exact-draws}(b), applied with this polynomial, its output is then within negligible statistical distance, with one negligible function for all $\mathfrak h$ and $b$, of the output of its run with exact draws, which we describe.
+
+(a) Let $\mathsf{Sim}_\lambda(N)$ sample, at every other place, the moduli with their factors, the masks and the matrices, and the values $\mathsf v_1,\dots,\mathsf v_{\mathfrak h-1}$ (those under $N$ as fresh encryptions of their plaintexts, which depend only on secrets that $\mathsf{Sim}_\lambda$ sampled), and uniform $\mathsf v_{\mathfrak h+1},\dots,\mathsf v_{\mathfrak h_{\max}}$. In $\mathsf{Hyb}^b_{\mathfrak h}$ the value $\mathsf v_{\mathfrak h}$ is $\Enc_N(\mu)$ with a randomizer sampled at its own place, and in $\mathsf{Hyb}^b_{\mathfrak h-1}$ it is a uniform unit sampled at its own place; given $N$, this randomizer and this unit are uniform and independent of everything that $\mathsf{Sim}_\lambda$ samples, as \Cref{lem:paillier-hybrid} requires.
+
+(b) Let $\mathsf v_{\mathfrak h}$ be $\by_r$ in the transition key leaving $N_{\iota,h}$, and let $\mathsf{Sim}_\lambda$ sample everything except the pair $(\bA_r,\bff_r)$ sampled at the place of $\mathsf v_{\mathfrak h}$, including the factors of $N_{\iota,h}$ and hence $\bx$; then $\mathsf{Hyb}^b_{\mathfrak h}$ and $\mathsf{Hyb}^b_{\mathfrak h-1}$ are $(\mathsf{aux},\bA_r,\bA_r\bff_r+\bx)$ and $(\mathsf{aux},\bA_r,\bu)$, up to the order of the components.
+\end{proof}
+
+\begin{theorem}[Security of the levelled scheme]\label{thm:levelled-secure}\leanref{thm:levelled-secure}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$, and assume \Cref{asm:dcr} with exponent $\epsD$ and \Cref{asm:lpn} with time exponent $\epsL$ and noise exponent $\delta$. Then the levelled scheme of \Cref{cons:levelled} is IND-CPA secure with the evaluation key public: for every polynomial $L=L(\lambda)$ and every non-uniform adversary $\mathcal A$ of polynomial size,
+\[
+\big|\Pr[\mathcal A(\pk,\evk,\Enc(\pk,0))=1]-\Pr[\mathcal A(\pk,\evk,\Enc(\pk,1))=1]\big|\le\negl(\lambda),
+\]
+where $(\pk,\evk,\sk)\gets\KeyGen(1^\lambda,1^L)$. The proof uses \Cref{asm:dcr,asm:lpn} only, along the chain of \Cref{lem:chain}.
+\end{theorem}
+
+\begin{proof}
+Fix $L$ and $\mathcal A$. For all sufficiently large $\lambda$ the scheme is on its ordinary branch, by \ref{it:sec-tests}, and we consider only such $\lambda$. By \Cref{lem:exact-draws}(a), changing $\mathsf{View}_b$ by negligible statistical distance, we may assume exact draws. Then $\mathsf{Hyb}^b_{\mathfrak h_{\max}}$ is the view, and $\mathsf{Hyb}^b_0$ does not depend on $b$; so the advantage of $\mathcal A$ is at most $\sum_b\sum_{\mathfrak h}\Delta^b_{\mathfrak h}$. For a ciphertext $\mathsf v_{\mathfrak h}$, \Cref{lem:chain-step}(a) and \Cref{lem:paillier-hybrid} give $\Delta^b_{\mathfrak h}\le2^{-(2t-2)^{\epsD}}+\negl(\lambda)$; for a masked exponent, \Cref{lem:chain-step}(b) reduces $\Delta^b_{\mathfrak h}$ to the difference of \Cref{lem:mask-hybrid}, which applies (under \Cref{asm:lpn}, by \Cref{app:amplification}).
+
+\emph{Counting.} Since $\mathfrak h_{\max}$ is polynomial in $\lambda$ (\Cref{lem:param-asymptotics}(a), $J<2(\lambda+2)$), an advantage at least $1/\pi_2(\lambda)$ for infinitely many $\lambda$ gives, as the passage to exact draws costs only a negligible amount, an advantage at least $1/(2\pi_2(\lambda))$ on the views with exact draws for infinitely many $\lambda$, and hence, for infinitely many $\lambda$, a step $\mathfrak h_\lambda$ of one fixed kind with $\Delta^{b_\lambda}_{\mathfrak h_\lambda}\ge1/(4\mathfrak h_{\max}\pi_2(\lambda))$, contradicting \Cref{lem:paillier-hybrid} for a ciphertext and \Cref{lem:mask-hybrid}, with the circuits $\mathsf{Sim}_\lambda$ of \Cref{lem:chain-step} for $\mathfrak h_\lambda$, completed arbitrarily at the other $\lambda$, for a masked exponent.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:p1-levelled}}{the levelled theorem of Part I}}\label{sec:p1-sec-main}
+
+\begin{proof}[Proof of \Cref{thm:p1-levelled}]
+Let $\epsD,\epsL,\delta$ and $\theta$ be as in \Cref{thm:p1-levelled}: $\min(\epsD,\epsL)>(1-\delta)/2$, and $\theta\ge1$ is rational with $1/\epsD<\theta<2/(1-\delta)$. By \Cref{lem:window} there are rational numbers $\alpha$ and $\delta'$ such that $(\alpha,\theta,\delta')$ is a template for $(\epsD,\delta,\epsL)$; explicitly, any rational $\alpha$ with $\max(\theta,1/\epsL,1/(1-\delta))<\alpha<2/(1-\delta)$ and any rational $\delta'$ with $\max(0,1-2/\alpha)<\delta'\le\delta$ will do. (At $\epsD=\epsL=3/10$, $\delta=3/5$ and $\theta=4$, this allows $\alpha=9/2$ and $\delta'=3/5$, the example template of \Cref{def:params}.)
+
+Consider the scheme of \Cref{cons:levelled} with the parameters of \Cref{def:params} at this template. It is a public-key levelled homomorphic encryption scheme for Boolean circuits, and by \Cref{thm:levelled-correct} it has properties (i), (iii) and (iv) of \Cref{thm:p1-levelled}. By \Cref{thm:levelled-secure}, under \Cref{asm:dcr,asm:lpn} it has property (ii); its proof uses only these two assumptions, through hybrids along the acyclic chain of secrets of \Cref{lem:chain}.
+\end{proof}
+

@@ -1,0 +1,238 @@
+\providecommand{\rd}{\mathrm{rd}}%
+\providecommand{\Maj}{\mathrm{Maj}}%
+\providecommand{\nuin}{\nu_{\mathrm{in}}}%
+\providecommand{\Setup}{\mathsf{Setup}}%
+\providecommand{\Coh}{\mathsf{Coh}}%
+\providecommand{\GCYC}{\mathsf{GCYC}}%
+
+\section{Unbounded depth from a key cycle of one action secret}\label{sec:g-cycle}
+
+In the levelled scheme of \Cref{sec:g-levelled} the depth bound enters key generation only through the number of levels. In this section we close the chain into a loop at one action secret $\mathfrak a$, whose evaluation key encrypts under $\mathfrak a$ the monomials of its own bits. A gate then maps lanes read at $\mathfrak a$ to lanes read at $\mathfrak a$, so one evaluation key serves circuits of every depth, and outputs can be evaluated again. We prove \Cref{thm:g-fhe} under a key-cycle assumption that we introduce here (\Cref{asm:g-cycle}).
+
+\Cref{sec:g-cycle-scheme} defines the closed scheme and bounds its costs; \Cref{sec:g-cycle-correct} proves correctness over many hops (\Cref{lem:g-multihop}); \Cref{sec:g-cycle-security} states the key-cycle assumption and shows that it is the security of the scheme (\Cref{lem:g-cycle-game}) and that the view without the pairs is secure under group-action Diffie--Hellman (\Cref{prop:g-acyclic-part}); and \Cref{sec:g-cycle-main} proves \Cref{thm:g-fhe}.
+
+\subsection{Closed keys and the closed scheme}\label{sec:g-cycle-scheme}
+
+\paragraph{Setup.} Throughout this section we fix an effective group action of prime order (\Cref{def:g-action}), with its algorithms $\Setup$, $\mathsf{Act}$ and $\Coh$, and the parameters of \Cref{def:g-params}. They depend on $\lambda$ only, except the number $\nuin(\sigma)$ of lanes inside an evaluation of $\sigma$ gates; there is no depth bound. No hardness assumption is made in this subsection and the next. We use the bits $\mathfrak a[i]$ and the monomials $\mathfrak a[I]$ of an integer $0\le\mathfrak a<2^{\mathsf b}$, and the hidden shift of a pair of points, which is unique as the action is free, as in \Cref{sec:g-action-use}. Uniform elements of $\mathbb G$ are drawn as in \Cref{sec:g-scheme}: a draw fails with probability at most $2^{-\mathsf b^2}$, returns $0$ when it fails, and otherwise returns a uniform element. We write $\mathsf f$ for the probability that $\Setup(1^{\mathsf b})$ outputs $\bot$; for all sufficiently large $\lambda$, $\mathsf f\le2^{-\sqrt{\mathsf b}}$ (\Cref{def:g-action}(a), \Cref{lem:g-params}(c)).
+
+\paragraph{The action with a tape.} For a valid description $\mathsf{pp}$ and a tape $\mathfrak r$, the circuit $\mathsf V_{\mathfrak r}=\Coh(\mathsf{pp},\mathfrak r)$ of \Cref{def:g-action}(e) consists of NOT, CNOT and Toffoli gates, so it can be run on bits as a Boolean circuit. For $\mathfrak g\in\mathbb G$ and a point $w$, the \emph{action with the tape $\mathfrak r$} runs $\mathsf V_{\mathfrak r}$ on $(\mathfrak g,w,0,0)$ and returns the content of its target register. It takes time polynomial in $\mathsf b$, and if $\mathfrak r$ is good it returns the encoding of $\mathfrak g\star w$, for every $\mathfrak g\in\mathbb G$ and every $w\in\mathcal X$ at once. The closed scheme computes every action of its key generation, encryption and decryption in this way, with one tape that key generation draws and publishes. Every algorithm that receives the tape then computes the same circuit: $\Coh$ is deterministic given $(\mathsf{pp},\mathfrak r)$, and the length of the tape is computed from $\mathsf{pp}$ (\Cref{def:g-action}(e)); so one good tape makes every one of these computations exact. (The classical action $\mathsf{Act}$ errs on each call with probability at most $2^{-\mathsf b^2}$; summed over the unboundedly many encryptions that \Cref{def:multihop} allows, these errors would have no bound. With a good public tape, every encryption and decryption is exact.)
+
+\begin{definition}[Closed key]\label{def:g-closed-key}\leanref{def:g-closed-key}
+Let $\mathsf{pp}$ be a valid description at the bit length $\mathsf b$, which fixes $\mathbb G$, $\mathcal X$ and the base point $\tilde x$. A \emph{closed key} for $\mathsf{pp}$ consists of an action secret $\mathfrak a\in\mathbb G$; an origin $x\in\mathcal X$ and a point $y\in\mathcal X$; for each $I\in\mathcal I$, a pair $(x_I,x'_I)$ of points of $\mathcal X$; and a tape $\mathfrak r$ of the length that $\mathsf{pp}$ fixes for $\Coh$. Its \emph{public key} is $\pk=(\mathsf{pp},\mathfrak r,x,y)$, its \emph{evaluation key} is $\evk=(\mathsf{pp},x,y,(x_I,x'_I)_{I\in\mathcal I})$, with the pairs in the order of $\mathcal I$ (\Cref{def:g-params}), and its \emph{secret key} is $\sk=(\mathsf{pp},\mathfrak r,\mathfrak a)$. The closed key is \emph{good} if the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item $y=\mathfrak a\star x$.
+\item For every $I\in\mathcal I$, the pair $(x_I,x'_I)$ has the hidden shift $\mathfrak a+\mathfrak a[I]$.
+\item The tape $\mathfrak r$ is good (\Cref{def:g-action}(e)).
+\end{enumerate}
+\end{definition}
+
+In a good closed key, the pair of $I$ is an encryption of the monomial $\mathfrak a[I]$ under $\mathfrak a$, in the form in which the scheme encrypts a bit: it is $(\mathfrak b\star x,(\mathfrak b+\mathfrak a[I])\star y)$ for the element $\mathfrak b$ with $x_I=\mathfrak b\star x$. Key generation forms the action pairs of $\mathfrak a$ under $\mathfrak a$ at $x$ (\Cref{def:g-pairs}, with the same secret in both roles). The pair of the empty set encrypts $\mathfrak a[\emptyset]=1$, and the pairs of the sets $\{i\}$ encrypt the bits of $\mathfrak a$. The tape is a uniform string, independent of $\mathfrak a$.
+
+Every ciphertext begins with one bit, its \emph{tag}: $0$ for a pair of points (a fresh ciphertext) and $1$ for a list of $\nu$ lanes (an evaluated one). A lane $\mathfrak l$ is \emph{read at} $\mathfrak a$ by $\rd_{\mathfrak l}(\mathfrak a)$ (\Cref{def:g-lane}).
+
+\begin{construction}[The closed scheme]\label{cons:g-closed}\leanref{cons:g-closed}
+Every algorithm receives $1^\lambda$ and first computes $v$ and the parameters of \Cref{def:g-params}. Elements of $\mathbb G$ are drawn as in \Cref{sec:g-scheme}, and every action in $\KeyGen$, $\Enc$ and $\Dec$ is computed with the tape $\mathfrak r$ of the key.
+
+\textbf{KeyGen.} On input $1^\lambda$:
+\begin{enumerate}
+\item Run $\Setup(1^{\mathsf b})$. If it outputs $\bot$, output $\pk=\evk=\sk=\bot$, a fixed failure string, and stop. Otherwise let $\mathsf{pp}$ be its output, as in \Cref{cons:g-levelled}.
+\item Draw a uniform tape $\mathfrak r$ of the length that $\mathsf{pp}$ fixes, and compute $\mathsf V_{\mathfrak r}=\Coh(\mathsf{pp},\mathfrak r)$.
+\item Draw $\mathfrak g$ uniform in $\mathbb G$, and let the origin be $x=\mathfrak g\star\tilde x$; $\mathfrak g$ is not used again.
+\item Draw $\mathfrak a$ uniform in $\mathbb G$, and let $y=\mathfrak a\star x$.
+\item For each $I\in\mathcal I$, in the order of $\mathcal I$, draw $\mathfrak b_I$ uniform in $\mathbb G$, and let $(x_I,x'_I)=(\mathfrak b_I\star x,(\mathfrak b_I+\mathfrak a[I])\star y)$.
+\item Output $\pk$, $\evk$ and $\sk$ as in \Cref{def:g-closed-key}.
+\end{enumerate}
+
+\textbf{Enc.} On input $\pk$ and a bit $\mu$: if $\pk=\bot$, output $\bot$. Otherwise draw $\mathfrak b$ uniform in $\mathbb G$, and output the tag $0$ and the pair $(\mathfrak b\star x,(\mathfrak b+\mu)\star y)$.
+
+\textbf{Eval.} On input $\evk$, a circuit $C$ with $\ell$ inputs and ciphertexts $c_1,\dots,c_\ell$. (If $\evk$ is $\bot$ or does not have the format of an output of $\KeyGen$ at $\lambda$, or $C$ is not a circuit or has a number of inputs other than $\ell$, output the tag $1$ followed by $\nu$ zero lanes. Every $c_i$ that is neither the tag $0$ with two strings of the length of an encoding nor the tag $1$ with $\nu$ strings of the length of a lane is replaced by the tag $0$ with the pair $(x,y)$.)
+\begin{enumerate}
+\item \emph{Gates.} Append an identity gate to the output wire of $C$, which may be an input wire. The \emph{gates of the evaluation} are: an \emph{initial gate} for every input wire $i$ from which a path leads to the new output and whose $c_i$ has the tag $0$, with the single operand $c_i$; the NAND gates of $C$ from which a path leads to the new output; and the appended identity gate. In the NAND gates and the identity gate, an operand that is an input wire $i$ stands for the initial gate of $i$ if $c_i$ has the tag $0$, and for the list of lanes of $c_i$ otherwise. Number the gates of the evaluation $1,\dots,\sigma$ in a topological order, the appended gate last; then $1\le\sigma\le|C|+1$.
+\item \emph{Bundles.} For $u=1,\dots,\sigma$, compute the bundle of gate $u$: $\nuin(\sigma)$ lanes if $u<\sigma$ and $\nu$ lanes if $u=\sigma$, each computed independently, as follows.
+\begin{itemize}
+\item For an initial gate whose operand $c_i$ is the tag $0$ with a pair $(w,w')$: run \textbf{Phase} (\Cref{cons:g-phase}), with the parameters $J$ and $v$, on the one pair $(w,w')$ with the coefficient $1/2$, and form a lane from its output (\Cref{def:g-lane}(c)), as for the inputs in \Cref{cons:g-levelled}.
+\item For a NAND gate or the identity gate: select $\mathsf c=201$ lanes $\mathfrak l_1,\dots,\mathfrak l_{\mathsf c}$ uniformly and independently, with replacement, from the bundle of the first operand, and $\mathfrak l'_1,\dots,\mathfrak l'_{\mathsf c}$ likewise from the bundle of the second (for the identity gate, $\mathfrak l'_j=\mathfrak l_j$). Let $F=\NAND$, or $F(\beta,\beta')=\beta$ for the identity gate, and let $F_{\mathrm{gate}}(\mathfrak a')=F\big(\Maj_j\rd_{\mathfrak l_j}(\mathfrak a'),\Maj_j\rd_{\mathfrak l'_j}(\mathfrak a')\big)$ for $0\le\mathfrak a'<2^{\mathsf b}$. Compute the coefficients $\psi_I$, $I\in\mathcal I$, of the gate polynomial of $F_{\mathrm{gate}}$ (\Cref{lem:g-gate}). Run \textbf{Phase}, with the parameters $J$ and $v$, on the $J$ pairs $(x_I,x'_I)$ of $\evk$ with the coefficients $\psi_I$, and form a lane from its output.
+\end{itemize}
+If \textbf{Phase} fails, the lane is the zero lane (\Cref{def:g-lane}(b),(c)).
+\item \emph{Output} the tag $1$ followed by the bundle of gate $\sigma$.
+\end{enumerate}
+
+\textbf{Dec.} On input $\sk$ and a ciphertext: if $\sk=\bot$, output $0$. On the tag $1$ with $\nu$ lanes $\mathfrak l_1,\dots,\mathfrak l_\nu$, output the majority of $\rd_{\mathfrak l_1}(\mathfrak a),\dots,\rd_{\mathfrak l_\nu}(\mathfrak a)$, with ties going to $0$. On the tag $0$ with two strings $w,w'$ of the length of an encoding, compute $(\mathfrak a+1)\star w$ with the tape $\mathfrak r$, and output $1$ if it is $w'$ and $0$ otherwise. On any other input, output $0$.
+\end{construction}
+
+Compared with \Cref{cons:g-levelled}, the closed scheme has one action secret, one origin and one set of $J$ pairs, through which every lane of every NAND or identity gate, in every call to $\Eval$, goes. The circuit is not levelized: every bundle is read at $\mathfrak a$, so the gates can be processed in any topological order, no identity chains are needed, and outputs of earlier calls, lists of $\nu$ lanes read at $\mathfrak a$, are operands like any other bundle. Fresh ciphertexts enter through initial gates, as the inputs do in \Cref{cons:g-levelled}. The number $\nuin(\sigma)$ of internal lanes depends on the number $\sigma$ of gates, as it depends on the number of nodes in \Cref{cons:g-levelled}, so no key depends on a depth. As for \Cref{cons:g-levelled}, $\KeyGen$, $\Enc$ and $\Dec$ are classical, $\Eval$ is a quantum algorithm with classical input and output, and the evaluation key is a classical string, used only to prepare fresh states, which serves any number of evaluations.
+
+The next lemma gives the lengths and running times of the closed scheme; it is the counterpart of \Cref{lem:g-efficiency}.
+
+\begin{lemma}[Lengths and running times of the closed scheme]\label{lem:g-closed-efficiency}\leanref{lem:g-closed-efficiency}
+There is a polynomial $\pi$ such that, for all $\lambda$ and every circuit $C$: $\KeyGen$, $\Enc$ and $\Dec$ run in time $\pi(\lambda)$, and the keys have at most $\pi(\lambda)$ bits; $\Eval$, as a quantum algorithm, runs in time at most $\pi(\lambda+|C|)$; and every output of $\Eval$ has $1+\nu(3+\mathsf b\lceil\log Q\rceil+\log U\sum_k\varpi_k)$ bits, which is $(\log\lambda)^{O(\sqrt{\log\log\lambda})}$, for every circuit, number of inputs and number of earlier hops. No key depends on a circuit or a depth.
+\end{lemma}
+
+\begin{proof}
+As in the first step of the proof of \Cref{lem:g-efficiency}, finitely many $\lambda$ are absorbed into the polynomial, so we may take $\lambda$ large enough for the conditions of \Cref{lem:g-params}(c), and use the bounds of that proof.
+
+\emph{KeyGen, Enc and Dec.} $\KeyGen$ runs $\Setup(1^{\mathsf b})$ and $\Coh$ once each, makes $J+2$ draws and runs $\mathsf V_{\mathfrak r}$ $2J+2$ times, each in time polynomial in $\mathsf b$, and computes the $J\le2(\lambda+2)$ bits $\mathfrak a[I]$, each a product of at most $\mathsf b$ bits of $\mathfrak a$; its keys hold a description, a tape and $2J+2$ encodings. As $\mathsf b$ is at most a polynomial in $\lambda$ (\Cref{lem:g-params}(a)), this is polynomial in $\lambda$. $\Enc$ makes one draw and runs $\Coh$ once and $\mathsf V_{\mathfrak r}$ twice. $\Dec$ computes $\nu$ reads, or runs $\Coh$ and $\mathsf V_{\mathfrak r}$ once. None of them receives a circuit or a depth.
+
+\emph{Eval.} $\Eval$ reads its input, finds the gates from which a path leads to the output and orders them, in time polynomial in $\lambda$ and $|C|$, which counts the input wires. It processes $\sigma\le|C|+1$ gates, each with at most $\nuin(\sigma)<2^{17}(v^2+2+\log(\sigma+2))$ lanes. As in the proof of \Cref{lem:g-efficiency}, one lane, with its $2\mathsf c$ selections, its gate polynomial and its run of \textbf{Phase}, takes the classical algorithm time polynomial in $\lambda$ and $\log(\sigma+2)$ to write, and its part of the quantum circuit has size polynomial in the same. So $\Eval$ runs in time $\poly(\lambda,|C|)$, for one polynomial.
+
+\emph{Length.} An output of $\Eval$ is the tag $1$ followed by $\nu$ lanes of the format of \Cref{def:g-lane}, which gives the stated number of bits; by the length step of the proof of \Cref{lem:g-efficiency}, $\nu$ such lanes have $(\log\lambda)^{O(\sqrt{\log\log\lambda})}$ bits.
+\end{proof}
+
+\subsection{Correctness}\label{sec:g-cycle-correct}
+
+Phase sampling and fusion (\Cref{lem:g-phase}), the lane and its read (\Cref{def:g-lane,lem:g-lane}) and the gate polynomial (\Cref{lem:g-gate}) are stated for an arbitrary element $\mathfrak a$ of $\mathbb G$, arbitrary pairs with hidden shifts $\mathfrak a+\beta_k$ for arbitrary bits $\beta_k$, and every integer $0\le\mathfrak a<2^{\mathsf b}$ at which a lane is read: none of them has a condition on the key, or a relation between the bits $\beta_k$ and $\mathfrak a$. So they apply with $\beta_I=\mathfrak a[I]$, the monomials of the secret whose translate the pairs use, and we prove only what is specific to the closed scheme.
+
+The proof has three tiers. Inside one lane, \Cref{lem:g-lane,lem:g-gate} apply with the same secret on both sides of the gate (\Cref{lem:g-closed-lane}). Across the gates of one evaluation, \Cref{lem:lane-votes-generic}, with the number of gates in place of a depth, keeps the bundles good (\Cref{lem:g-closed-correct}). Across calls, the failure probabilities add (\Cref{lem:g-multihop}). Every bound holds for every good closed key, over the coins and measurement outcomes of $\Eval$, and \Cref{lem:g-closed-good} bounds the probability that key generation gives a closed key that is not good. No computational assumption is used. Throughout, $\lambda$ is large enough for the conditions of \Cref{lem:g-params}(c); the statements are asymptotic, and \Cref{rem:g-galactic} says from which $\lambda$ on the explicit conditions among them hold.
+
+\paragraph{Good ciphertexts.} Fix a closed key. A ciphertext is \emph{good for} a bit $\mu$ if it is the tag $0$ with a pair of points of $\mathcal X$ whose hidden shift is $\mathfrak a+\mu$, or the tag $1$ with a list of $\nu$ lanes of which at least $7/10$ have read $\mu$ at $\mathfrak a$. On a good closed key, every output of $\Enc(\pk,\mu)$ is good for $\mu$: the tape is good, so $\Enc$ computes $\mathfrak b\star x$ and $(\mathfrak b+\mu)\star y$ exactly, whatever element $\mathfrak b$ the draw returns, and $(\mathfrak b+\mu)\star y=(\mathfrak a+\mu)\star(\mathfrak b\star x)$ by (a) of \Cref{def:g-closed-key}. On a good closed key, $\Dec$ returns $\mu$ on every ciphertext that is good for $\mu$: on a list of lanes since $7/10>1/2$; and on a pair $(w,w')$ with $w'=(\mathfrak a+\mu)\star w$ since, with the good tape, $\Dec$ computes $(\mathfrak a+1)\star w$, which equals $w'$ exactly when $\mu=1$, as the action is free, encodings are unique and $1\ne0$ in $\mathbb G$. $\Dec$ uses no coins.
+
+\paragraph{The levelled evaluator on a closed key.} A good closed key, with its secret, origin, translate and pairs repeated at every level, is a well-formed key of every depth $L$ in the sense of \Cref{sec:g-correct}: $\mathfrak a_\iota=\mathfrak a$, $x_\iota=x$ and $y_\iota=y=\mathfrak a\star x$ for $\iota\le L$, by (a) of \Cref{def:g-closed-key}, and the pairs of every level have the hidden shifts $\mathfrak a_\iota+\mathfrak a_{\iota-1}[I]=\mathfrak a+\mathfrak a[I]$, by (b); and a fresh ciphertext that is good for $\mu$ is a pair with the hidden shift $\mathfrak a_0+\mu$. So \Cref{lem:g-correct}(a) applies: the evaluator of \Cref{cons:g-levelled}, given these repeated pairs, evaluates a circuit of any depth on fresh ciphertexts, and decryption at $\mathfrak a$ is correct except with probability at most $2\mathrm e^{-100(v^2+1)}$. That is one hop. The closed evaluator must do more, which \Cref{lem:g-correct}(a) does not state: its inputs may be outputs of earlier calls, lists of lanes rather than pairs; and its output must be good for its value, not only decrypt to it, so that it can be evaluated again. We therefore prove its correctness directly, with the argument of \Cref{lem:g-node,lem:g-correct}, in \Cref{lem:g-closed-lane,lem:g-closed-correct}.
+
+\begin{lemma}[Good closed keys]\label{lem:g-closed-good}\leanref{lem:g-closed-good}
+The closed key that $\KeyGen$ generates is good except with probability at most
+\[
+\varepsilon_{\mathrm{key}}=\mathsf f+2^{-\mathsf b^2},
+\]
+where the failure string $\bot$ counts as a closed key that is not good.
+\end{lemma}
+
+\begin{proof}
+$\Setup(1^{\mathsf b})$ outputs $\bot$ with probability $\mathsf f$. Otherwise $\mathsf{pp}$ is valid, and the uniform tape $\mathfrak r$ is good except with probability at most $2^{-\mathsf b^2}$, by \Cref{def:g-action}(e) (its bound holds at $\mathsf b$ by \Cref{lem:g-params}(c)); this is (c). With a good tape, every action that $\KeyGen$ computes is exact, as its inputs are elements of $\mathbb G$ and points of $\mathcal X$: $x=\mathfrak g\star\tilde x$ lies in $\mathcal X$, $y=\mathfrak a\star x$, and $x'_I=(\mathfrak b_I+\mathfrak a[I])\star(\mathfrak a\star x)=(\mathfrak a+\mathfrak a[I])\star x_I$ for every $I\in\mathcal I$, whatever elements of $\mathbb G$ the draws return, also when they fail. So (a) and (b) hold whenever (c) does, and adding the two bounds proves the lemma.
+\end{proof}
+
+\begin{lemma}[One closed lane]\label{lem:g-closed-lane}\leanref{lem:g-closed-lane}
+Fix a good closed key, and condition on any value of everything that $\Eval$ has computed before a lane, in particular the operand bundles of its gate.
+\begin{enumerate}[label=(\alph*)]
+\item If the gate is an initial gate whose operand is a pair with the hidden shift $\mathfrak a+\beta$, where $\beta\in\{0,1\}$, the lane has read $\beta$ at $\mathfrak a$ with probability greater than $0.74$.
+\item If the gate is a NAND gate, and at least $7/10$ of the lanes of the bundle of its first operand have read $\mu$ at $\mathfrak a$ and at least $7/10$ of those of its second have read $\mu'$, then the lane has read $\NAND(\mu,\mu')$ at $\mathfrak a$ with probability greater than $0.73$. If the gate is the identity gate and at least $7/10$ of the lanes of its operand bundle have read $\mu$ at $\mathfrak a$, the lane has read $\mu$ with probability greater than $0.73$.
+\end{enumerate}
+Both probabilities are over the coins and measurement outcomes of the lane.
+\end{lemma}
+
+The proof is that of \Cref{lem:g-node}, with one secret on both sides of the gate.
+
+\begin{proof}
+The conditions of \Cref{lem:g-phase} and of \Cref{lem:g-lane}(b) hold, by \Cref{lem:g-params}(a) and~(c) and \Cref{def:g-action}(b) (and $v\ge2$, as $\lambda\ge1$). Both lemmas fix an arbitrary $\mathfrak a\in\mathbb G$ and pairs with hidden shifts $\mathfrak a+\beta_k$ for arbitrary bits $\beta_k$, and they hold for any fixed pairs and coefficients, so conditional on anything that fixes them. By \Cref{lem:g-lane}(b), if the coefficients $\psi_k$ of a run of \textbf{Phase} satisfy $\circdist{\sum_k\psi_k\beta_k-\beta/2}\le2^{-20}$ for a bit $\beta$, the lane formed from its output has read $\beta$ at $\mathfrak a$ with probability greater than $0.74$.
+
+\emph{(a)} \textbf{Phase} runs on one pair, with hidden shift $\mathfrak a+\beta$, and the coefficient $1/2$; so $\sum_k\psi_k\beta_k=\beta/2$, and the lane has read $\beta$ with probability greater than $0.74$.
+
+\emph{(b)} Condition also on the selections, which fix $F_{\mathrm{gate}}$ and its coefficients $\psi_I$. By \Cref{lem:g-gate} at the integer $\mathfrak a$, $\circdist{\sum_{I\in\mathcal I}\psi_I\mathfrak a[I]-F_{\mathrm{gate}}(\mathfrak a)/2}\le2^{-20}$. By (b) of \Cref{def:g-closed-key}, the pair of $I$ has the hidden shift $\mathfrak a+\mathfrak a[I]$, so \textbf{Phase} runs on pairs with $\beta_I=\mathfrak a[I]$, and the lane has read $F_{\mathrm{gate}}(\mathfrak a)$ with probability greater than $0.74$, conditional on any selections. It remains to bound the probability that $F_{\mathrm{gate}}(\mathfrak a)$ is not the value of the gate. Each lane selected from an operand bundle whose bit is $\mu''$ has read $\mu''$ at $\mathfrak a$ with probability at least $7/10$, independently; the majority of the $201$ selected reads is not $\mu''$ only if at most $100$ of them are $\mu''$, which by \Cref{lem:hoeffding}, applied to the indicators of the other reads, has probability at most $\exp(-2\cdot40.7^2/201)<10^{-7}$. Outside these events for the two lists (one list for the identity gate), $F_{\mathrm{gate}}(\mathfrak a)$ is $\NAND(\mu,\mu')$, respectively $\mu$. So the read is the value of the gate with probability greater than $0.74-2\cdot10^{-7}>0.73$.
+\end{proof}
+
+\Cref{lem:lane-votes-generic} turns these bounds into a bound for a whole evaluation, by looking at the first gate whose bundle is not good. Its bound involves only the gates from which a path leads to the output, and $\Eval$ processes no others; with $\Theta(v^2+\log\sigma)$ lanes per gate the bound does not depend on the circuit.
+
+\begin{lemma}[Correctness of one evaluation]\label{lem:g-closed-correct}\leanref{lem:g-closed-correct}
+Fix a good closed key, a circuit $C$ with $\ell$ inputs, and ciphertexts $c_1,\dots,c_\ell$ that are good for bits $\mu_1,\dots,\mu_\ell$. Then, over the coins and measurement outcomes of $\Eval$,
+\[
+\Pr\big[\Eval(\evk,C,c_1,\dots,c_\ell)\text{ is not good for }C(\mu_1,\dots,\mu_\ell)\big]\le2\mathrm e^{-117(v^2+1)}.
+\]
+The bound holds for every circuit, whatever its size, its depth and its number of inputs.
+\end{lemma}
+
+\begin{proof}
+Number the gates of the evaluation $1,\dots,\sigma$ as in $\Eval$. The evaluation key of a closed key has the format of an output of $\KeyGen$, and good ciphertexts have formats that $\Eval$ accepts, so nothing is replaced. The \emph{value} of a gate is the bit it computes on $(\mu_1,\dots,\mu_\ell)$: $\mu_i$ for the initial gate of the input wire $i$, and $C(\mu_1,\dots,\mu_\ell)$ for gate $\sigma$. We apply \Cref{lem:lane-votes-generic} with $\mathsf a=7/10$ and $\mathsf p=0.27$ to the computation of the bundles of gates $1,\dots,\sigma$, for the circuit whose input wires are those of $C$ and whose gates are these, in this order, with the operands of step~1 of $\Eval$. The bundle of the input wire $i$ is the one-element list $(c_i)$ if $c_i$ has the tag $0$, and the list of lanes of $c_i$ otherwise. We tag the elements of bundles: a lane $\mathfrak l$ enters as $(1,\mathfrak l)$, which is \emph{correct} for a bit if $\rd_{\mathfrak l}(\mathfrak a)$ is that bit, and a ciphertext $c_i=(0,w,w')$ with the tag $0$ enters as itself, which is correct for $\beta$ if $(w,w')$ has the hidden shift $\mathfrak a+\beta$; for the fixed key, these are fixed properties of a tagged element and a bit. So the bundles of the input wires are good for their values, and a list of lanes is good in the sense of \Cref{lem:lane-votes-generic} exactly when it is good for its value. Every gate has at most two operands, and gates $1,\dots,\sigma$ form the output cone of gate $\sigma$, since $\Eval$ keeps only the gates from which a path leads to its output. The lane counts are fixed by $C$ and the tags of the $c_i$, and every random choice of $\Eval$ is from a finite set, as every run of \textbf{Phase} and every draw has a cap.
+
+\emph{The hypothesis.} Fix a gate $u$, and condition on everything computed before it, at a value at which the operand bundles of $u$ are good for their values. Each lane of $u$ is a function of the key, of the operand bundles and of its own coins and measurement outcomes, on its own fresh qubits; so the lanes of $u$ are independent. By \Cref{lem:g-closed-lane}, each is correct for the value of $u$ with probability greater than $0.73=1-\mathsf p$.
+
+\emph{The numbers.} As $2(1-\mathsf a-\mathsf p)^2=2\cdot0.03^2=0.0018$, \Cref{lem:lane-votes-generic}(b) bounds the probability that the bundle of some gate is not good for its value by
+\[
+(\sigma-1)\,\mathrm e^{-0.0018\,\nuin(\sigma)}+\mathrm e^{-0.0018\,\nu}.
+\]
+We have $\nuin(\sigma)\ge2^{16}(v^2+1+\lceil\log(\sigma+2)\rceil)$, $\nu\ge2^{16}(v^2+1)$ (\Cref{def:g-params}) and $0.0018\cdot2^{16}>117$. Since $\lceil\log(\sigma+2)\rceil\ge\ln(\sigma+2)$ and $\sigma-1<(\sigma+2)^{117}$, the first term is at most $\mathrm e^{-117(v^2+1)}$, and so is the second. The output of $\Eval$ is the tag $1$ with the bundle of gate $\sigma$, which proves the bound.
+\end{proof}
+
+We now let evaluated ciphertexts be evaluated again, with the strategies and values of \Cref{def:multihop}, in the form of \Cref{def:qfhe}: a strategy may be unbounded, may see $\sk$ and all measurement outcomes, and chooses each request to $\Enc$ or $\Eval$ adaptively, on ciphertexts produced earlier.
+
+\begin{lemma}[Multi-hop correctness]\label{lem:g-multihop}\leanref{lem:g-multihop}
+Let $\mathsf t\ge0$. For every strategy that stops after finitely many requests, at most $\mathsf t$ of them to $\Eval$, the probability over the coins of $\KeyGen$, $\Enc$ and $\Eval$ and the measurement outcomes of $\Eval$ that the closed key is not good or some produced ciphertext is not good for its value is at most $\varepsilon_{\mathrm{key}}+2\mathsf t\,\mathrm e^{-117(v^2+1)}$, with $\varepsilon_{\mathrm{key}}$ as in \Cref{lem:g-closed-good}. Outside this event, $\Dec$ returns the value of every produced ciphertext. The bound does not depend on the circuits, on the number of requests to $\Enc$, or on the order of the requests.
+\end{lemma}
+
+\begin{proof}
+By \Cref{lem:g-closed-good}, the closed key is not good with probability at most $\varepsilon_{\mathrm{key}}$. Fix a good closed key. Every ciphertext produced by a request $\Enc(\pk,\mu)$ is good for its value $\mu$, whatever the coins of $\Enc$ (paragraph on good ciphertexts). Suppose that some produced ciphertext is not good for its value, and consider the first one. It is the output of a request to $\Eval$ whose inputs were produced earlier, and are therefore good for their values; by \Cref{def:multihop}, the value of the output is the circuit of the request applied to these values.
+
+For $j\ge1$, let $\mathcal T_j$ be everything before the $j$-th request to $\Eval$: the coins of the earlier requests and the measurement outcomes of the earlier requests to $\Eval$, which the strategy sees, and so the requests themselves, which are functions of these and of the keys. Given $\mathcal T_j$, the $j$-th request to $\Eval$, if it is made, runs $\Eval$ with fresh coins and on fresh qubits, on the classical evaluation key and inputs that $\mathcal T_j$ fixes. So, by \Cref{lem:g-closed-correct}, conditional on any value of $\mathcal T_j$ at which its inputs are good for their values, its output is not good for its value with probability at most $2\mathrm e^{-117(v^2+1)}$. Taking the expectation over $\mathcal T_j$ and a union bound over the at most $\mathsf t$ requests to $\Eval$, some produced ciphertext is not good with probability at most $2\mathsf t\,\mathrm e^{-117(v^2+1)}$ for a good closed key. Finally, on a good closed key, $\Dec$ returns $\mu$ on every ciphertext that is good for $\mu$ (paragraph on good ciphertexts).
+\end{proof}
+
+Only the failure probability accumulates over hops, linearly in the number of calls to $\Eval$. The phase error does not: every lane starts from fresh phase samples of the pairs in the evaluation key, and an operand lane enters it only through its read, a function of the bits of $\mathfrak a$ that the gate polynomial approximates.
+
+\subsection{The key-cycle assumption}\label{sec:g-cycle-security}
+
+In the IND-CPA game of the closed scheme the adversary sees the public key, the $J$ action pairs, which encrypt under $\mathfrak a$ the monomials of degree at most $g$ in the bits of $\mathfrak a$, and a fresh encryption of the challenge bit under $\mathfrak a$. The secret hides data about itself, so the hybrids of \Cref{sec:g-security} cannot start. The key-cycle assumption says that this view hides the challenge bit. We state it with exact draws and exact actions, as a game for the parameters of \Cref{def:g-params}, against the adversaries of Part~II (\Cref{sec:prelims-conv}); \Cref{lem:g-cycle-game} shows that the failures of the draws and of the tape change the advantage by a negligible amount only.
+
+\begin{assumption}[Key cycle of one action secret]\label{asm:g-cycle}\leanref{asm:g-cycle}
+The assumption has as parameter an effective group action of prime order (\Cref{def:g-action}), and it uses the parameters $\mathsf b$, $g$, $\mathcal I$ and $J$ of \Cref{def:g-params}, which are functions of $\lambda$. For $\mu\in\{0,1\}$ and every $\lambda$ at which $\Setup(1^{\mathsf b})$ outputs a valid description with positive probability, the game $\GCYC_\mu(\lambda)$ is as follows; every draw other than that of $\mathsf{pp}$ is uniform, and all draws are independent.
+\begin{enumerate}
+\item Draw $\mathsf{pp}$ from the law of the output of $\Setup(1^{\mathsf b})$ conditioned on $\mathsf{pp}\ne\bot$; it fixes $\mathbb G$ and $\mathcal X$.
+\item Draw $x\in\mathcal X$ and $\mathfrak a\in\mathbb G$, and set $y=\mathfrak a\star x$.
+\item For each $I\in\mathcal I$, draw $\mathfrak b_I\in\mathbb G$ and set $(x_I,x'_I)=(\mathfrak b_I\star x,(\mathfrak b_I+\mathfrak a[I])\star y)$, where $\mathfrak a[I]=\prod_{i\in I}\mathfrak a[i]$ is a monomial in the bits of the integer $0\le\mathfrak a<|\mathbb G|$, $\mathfrak a[\emptyset]=1$, read as $0$ or $1$ in $\mathbb G$.
+\item Draw $\mathfrak b^*\in\mathbb G$ and set $c^*=(\mathfrak b^*\star x,(\mathfrak b^*+\mu)\star y)$.
+\end{enumerate}
+The output of the game is $(\mathsf{pp},x,y,(x_I,x'_I)_{I\in\mathcal I},c^*)$, where every point of $\mathcal X$ is written as its encoding and the pairs are listed in the order of $\mathcal I$, first by size and then lexicographically. The \emph{advantage} of a quantum circuit $\mathcal A$ at $\lambda$, run on its advice, is
+\[
+\Adv_{\GCYC}(\mathcal A)=\big|\Pr[\mathcal A(\GCYC_1(\lambda))=1]-\Pr[\mathcal A(\GCYC_0(\lambda))=1]\big|
+\]
+at every $\lambda$ at which the game is defined, and $0$ at the others. The \emph{key-cycle assumption} for the action states that, for every adversary $(\mathcal A_\lambda,\varrho_\lambda)_\lambda$ of polynomial size, a non-uniform family of quantum circuits with quantum advice (\Cref{sec:prelims-conv}), the advantage $\Adv_{\GCYC}(\mathcal A_\lambda)$ is negligible in $\lambda$.
+\end{assumption}
+
+Steps~1, 2 and~4 give the public key, without its tape, and a fresh encryption of $\mu$; step~3 gives the action pairs, which encrypt under $\mathfrak a$ the monomials of degree at most $g$ in its own bits. So the assumption is a circular variant of group-action Diffie--Hellman: the encryption $(\mathfrak b\star x,(\mathfrak b+\mu)\star y)$ under $\mathfrak a$, which group-action Diffie--Hellman makes secure (\Cref{prop:g-acyclic-part}), is asked to stay secure when the evaluation key also encrypts the functions $\mathfrak a\mapsto\mathfrak a[I]$ of the key, for $|I|\le g$. It is a self-loop: one secret encrypts the monomials of its own bits. As in Part~I (\Cref{rem:acyclic-part}), the view without the monomial encryptions is secure under the assumption of the levelled scheme (\Cref{prop:g-acyclic-part}); unlike the key cycle of Part~I, which joins the modulus and the masks, this one has a single secret. The output has $J+1$ pairs, with the challenge, and two further points, with $J\le2^v\le2(\lambda+2)$ for all sufficiently large $\lambda$ (\Cref{lem:g-params}(c)); the assumption asks for polynomial hardness only, against quantum circuits with quantum advice. We know of no study of it. \Cref{sec:g-assumption} discusses the group action.
+
+\begin{lemma}[The key-cycle game and the IND-CPA experiment]\label{lem:g-cycle-game}\leanref{lem:g-cycle-game}
+Let $\Pi$ be the randomized map that draws a uniform tape $\mathfrak r$ of the length that $\mathsf{pp}$ fixes for $\Coh$ and writes an output of the game of \Cref{asm:g-cycle} as
+\[
+\Pi\colon\big(\mathsf{pp},x,y,(x_I,x'_I)_{I\in\mathcal I},c^*\big)\longmapsto\big((\mathsf{pp},\mathfrak r,x,y),\ (\mathsf{pp},x,y,(x_I,x'_I)_{I\in\mathcal I}),\ (0,c^*)\big),
+\]
+in the format of $(\pk,\evk,\Enc(\pk,\mu))$ in \Cref{cons:g-closed}, and let $\varepsilon_{\mathrm{cyc}}=(J+4)\,2^{-\mathsf b^2}$. Let $\lambda$ be large enough for the conditions of \Cref{lem:g-params}(c), and let $\mathcal A$ be an adversary of any size; write $\Adv(\mathcal A)$ for its advantage in the IND-CPA experiment of \Cref{cons:g-closed} with the evaluation key public (\Cref{def:fhe}(iv)). There is a number $\mathfrak A$ with
+\[
+\Adv(\mathcal A)=(1-\mathsf f)\,\mathfrak A\qquad\text{and}\qquad\big|\mathfrak A-\Adv_{\GCYC}(\mathcal A\circ\Pi)\big|\le2\varepsilon_{\mathrm{cyc}}.
+\]
+In particular, \Cref{cons:g-closed} is IND-CPA secure with the evaluation key public, against non-uniform quantum circuits of polynomial size with quantum advice, if and only if the action satisfies \Cref{asm:g-cycle}.
+\end{lemma}
+
+\begin{proof}
+Fix $\mu$. In the IND-CPA experiment the adversary receives $(\pk,\evk,\Enc(\pk,\mu))$, computed by $\KeyGen$ and $\Enc$. If $\Setup$ outputs $\bot$, an event of probability $\mathsf f$, this view is $(\bot,\bot,\bot)$ for both values of $\mu$, so the event contributes equally to both acceptance probabilities, and
+\[
+\Adv(\mathcal A)=(1-\mathsf f)\,\mathfrak A,\qquad\mathfrak A=\big|\Pr[\mathcal A(\mathsf W_1)=1]-\Pr[\mathcal A(\mathsf W_0)=1]\big|,
+\]
+where $\mathsf W_\mu$ is the view conditional on a valid description, which has positive probability as $\mathsf f\le2^{-\sqrt{\mathsf b}}<1$. Conditional on it, $\mathsf{pp}$ has the law of step~1 of the game. We compare $\mathsf W_\mu$ with $\Pi(\GCYC_\mu(\lambda))$, and draw the game with the same draws as $\KeyGen$ and $\Enc$, which does not change its law: $x=\mathfrak g\star\tilde x$ with $\mathfrak g$ uniform in $\mathbb G$ is uniform in $\mathcal X$, as the action is free and transitive. Let $\Pi$ draw the tape that $\KeyGen$ draws. Couple each draw with an exact uniform draw that equals it unless the draw fails. With a good tape, every action of $\KeyGen$ and $\Enc$ is exact, and all other values are the same functions of the draws in both; so $\mathsf W_\mu=\Pi(\GCYC_\mu(\lambda))$ unless the tape is bad or one of the $J+3$ draws fails ($\mathfrak g$, $\mathfrak a$, the $J$ actors of the pairs and the actor of $\Enc$). By \Cref{def:g-action}(e) and the bound on a draw, this has probability at most $\varepsilon_{\mathrm{cyc}}$. So $\mathsf W_\mu$ and $\Pi(\GCYC_\mu(\lambda))$ are within statistical distance $\varepsilon_{\mathrm{cyc}}$ for each $\mu$, and $|\mathfrak A-\Adv_{\GCYC}(\mathcal A\circ\Pi)|\le2\varepsilon_{\mathrm{cyc}}$.
+
+For the last sentence, note that $\varepsilon_{\mathrm{cyc}}$ is negligible by \Cref{lem:g-params}(b), as $J+4<2(\lambda+4)$, and that $\mathsf f\le2^{-\sqrt{\mathsf b}}\le1/2$ for all sufficiently large $\lambda$. An adversary $\mathcal A$ in the IND-CPA experiment gives the adversary $\mathcal A\circ\Pi$ in the game, and $\Adv(\mathcal A)\le\Adv_{\GCYC}(\mathcal A\circ\Pi)+2\varepsilon_{\mathrm{cyc}}$. An adversary $\mathcal B$ in the game gives the adversary $\mathcal B\circ\Pi'$ in the IND-CPA experiment, where $\Pi'$ removes the tape, the tag and the second copies of $\mathsf{pp}$, $x$ and $y$, so that $\Pi'\circ\Pi$ is the identity, and maps the view $(\bot,\bot,\bot)$ to a fixed string; the argument above, with $\mathcal B\circ\Pi'$ in place of $\mathcal A$, gives $\Adv_{\GCYC}(\mathcal B)\le\Adv(\mathcal B\circ\Pi')/(1-\mathsf f)+2\varepsilon_{\mathrm{cyc}}\le2\Adv(\mathcal B\circ\Pi')+2\varepsilon_{\mathrm{cyc}}$. The maps $\Pi$ and $\Pi'$ are classical circuits of size polynomial in $\lambda$, as $J\le2(\lambda+2)$, and $\Pi$ draws its tape from fair coins, which a quantum circuit makes by measuring qubits prepared by a Hadamard gate. A quantum circuit applies one of them to its classical input and then runs the given adversary once, on that adversary's advice state, which it holds as its own advice. So the two advantages are negligible for the same adversaries of polynomial size.
+\end{proof}
+
+\Cref{thm:g-fhe} uses the key-cycle assumption alone. The next proposition shows that group-action Diffie--Hellman gives the part of the view without the pairs; what the key-cycle assumption adds is the pairs, the encryptions of the monomials of the bits of $\mathfrak a$ under $\mathfrak a$.
+
+\begin{proposition}[The acyclic part]\label{prop:g-acyclic-part}\leanref{prop:g-acyclic-part}
+Remove the pairs from the output of the game of \Cref{asm:g-cycle}, keeping $(\mathsf{pp},x,y,c^*)$. If the action satisfies \Cref{asm:g-ddh} with some exponent $\epsA>0$, then no adversary of polynomial size (a non-uniform quantum circuit with quantum advice) distinguishes this view for $\mu=0$ from this view for $\mu=1$ with non-negligible advantage: the view is one Diffie--Hellman challenge.
+\end{proposition}
+
+\begin{proof}
+Fix an adversary $(\mathcal A_\lambda,\varrho_\lambda)_\lambda$ of polynomial size, and $\mu\in\{0,1\}$. Let $\mathcal B_\mu$ be the following quantum circuit. It holds the advice state $\varrho_\lambda$ as its own advice, and it receives a tuple $(\mathsf{pp},x,y,x',y')$ of the game of \Cref{asm:g-ddh} at $\mathsf b$: $\mathsf{pp}$ from $\Setup(1^{\mathsf b})$ conditioned on $\mathsf{pp}\ne\bot$, $x$ uniform in $\mathcal X$, $y=\mathfrak a\star x$, $x'=\mathfrak b\star x$, and $y'=(\mathfrak a+\mathfrak b)\star x$ or $y'=\mathfrak u\star x$, with $\mathfrak a,\mathfrak b,\mathfrak u$ uniform in $\mathbb G$. It computes $y''=\mu\star y'$, with $\mathsf{Act}$ if $\mu=1$ (and $y''=y'$ if $\mu=0$), as a circuit of size polynomial in $\mathsf b$ whose coins are qubits prepared by a Hadamard gate and measured; it then runs $\mathcal A_\lambda$ once, on $\varrho_\lambda$ and the classical input $(\mathsf{pp},x,y,(x',y''))$, and outputs its output.
+
+With an exact action: if $y'=(\mathfrak a+\mathfrak b)\star x$, then $(x',y'')=(\mathfrak b\star x,(\mathfrak b+\mu)\star y)$, with $x$, $\mathfrak a$ and $\mathfrak b$ uniform and independent, so the input of $\mathcal A_\lambda$ is the view of the proposition for $\mu$, with $\mathfrak b^*=\mathfrak b$. If $y'=\mathfrak u\star x$, then $y''=(\mathfrak u+\mu)\star x$ is uniform in $\mathcal X$ and independent of everything else, so this input $\mathsf R$ has the same law for $\mu=0$ and $\mu=1$. For all sufficiently large $\lambda$, the one call of $\mathsf{Act}$ errs with probability at most $2^{-\mathsf b^2}$ (\Cref{def:g-action}(d), \Cref{lem:g-params}(c)). So, with $\mathsf W_\mu$ the view of the proposition and $\Adv_{\mathrm{DDH}}$ the advantage in the game of \Cref{asm:g-ddh},
+\begin{align*}
+&\big|\Pr[\mathcal A_\lambda(\mathsf W_1)=1]-\Pr[\mathcal A_\lambda(\mathsf W_0)=1]\big|\\
+&\qquad\le\sum_{\mu\in\{0,1\}}\big|\Pr[\mathcal A_\lambda(\mathsf W_\mu)=1]-\Pr[\mathcal A_\lambda(\mathsf R)=1]\big|\tag*{(triangle inequality)}\\
+&\qquad\le\sum_{\mu\in\{0,1\}}\big(\Adv_{\mathrm{DDH}}(\mathcal B_\mu)+2\cdot2^{-\mathsf b^2}\big).\tag*{(\Cref{asm:g-ddh} game through $\mathcal B_\mu$; one call of $\mathsf{Act}$)}
+\end{align*}
+The size of $\mathcal B_\mu$ is that of $\mathcal A_\lambda$, which counts its advice, plus that of one run of $\mathsf{Act}$, so at most a polynomial $\pi(\lambda)$ (\Cref{def:g-action}(d), \Cref{lem:g-params}(a)). By \Cref{lem:g-params}(b), for all sufficiently large $\lambda$, $\mathsf b$ is beyond the threshold of \Cref{asm:g-ddh}, $\pi(\lambda)\le2^{\mathsf b^{\epsA}}$, and \Cref{asm:g-ddh} bounds each $\Adv_{\mathrm{DDH}}(\mathcal B_\mu)$ by $2^{-\mathsf b^{\epsA}}$. The advantage of $\mathcal A_\lambda$ is therefore at most $2\cdot2^{-\mathsf b^{\epsA}}+4\cdot2^{-\mathsf b^2}$, which is negligible by \Cref{lem:g-params}(b).
+\end{proof}
+
+The same holds when the pair of the empty monomial is kept: it has the law of a fresh encryption of $1$, which $\mathcal B_\mu$ forms as $(\mathfrak b'\star x,(\mathfrak b'+1)\star y)$ with a fresh uniform $\mathfrak b'$. The pairs of the sets $\{i\}$ encrypt the bits of $\mathfrak a$ under $\mathfrak a$, and this reduction cannot form them, as it does not know those bits. We do not know whether this degree-one part, the pairs of the empty set and of the singletons, follows from group-action Diffie--Hellman; the key-dependent-message results we know of concern other schemes, such as the symmetric scheme of \cite[Section~5.1]{admp20}, whose key is a bit vector and which is secure for the projections of its key under the linear hidden-shift assumption \cite[Lemma~5.6]{admp20}.
+
+\subsection{The fully homomorphic scheme}\label{sec:g-cycle-main}
+
+We prove \Cref{thm:g-fhe}, stated in \Cref{sec:intro-qe}.
+
+By \Cref{prop:g-instance}, the action of \Cref{app:g-instance} is an effective group action of prime order, so \Cref{thm:g-fhe} holds for it if it satisfies \Cref{asm:g-cycle}. As for \Cref{thm:g-levelled}, the statement is asymptotic: \Cref{rem:g-galactic} says from which security parameter on the explicit conditions of the proof hold.
+
+\begin{proof}[Proof of \Cref{thm:g-fhe}]
+We claim that \Cref{cons:g-closed} has the stated properties. Claims (i) and (ii) are asymptotic, so for them we may take $\lambda$ large enough for the conditions of \Cref{lem:g-params}(c), so that $\mathsf f\le2^{-\sqrt{\mathsf b}}$. Then $\varepsilon_{\mathrm{key}}\le2^{-\sqrt{\mathsf b}}+2^{-\mathsf b^2}$ is negligible, by \Cref{lem:g-params}(b).
+
+\emph{Syntax.} $\KeyGen$ takes only $1^\lambda$ and runs the sampler, $\Enc$ encrypts one bit using only $\pk$, and $\Eval$ accepts every circuit with any number of inputs (\Cref{def:fhe}). Keys and ciphertexts are classical strings; $\KeyGen$, $\Enc$ and $\Dec$ are classical, and $\Eval$ is a quantum algorithm with classical input and output, for the reasons given after \Cref{cons:g-levelled}: a classical algorithm computes from its input one quantum circuit over the fixed gate set that carries out all its steps, each run of \textbf{Phase} unrolled to its cap.
+
+\emph{Correctness and multi-hop correctness.} For a circuit applied to fresh encryptions, \Cref{lem:g-multihop} with $\mathsf t=1$ bounds the probability of a wrong output by $\varepsilon_{\mathrm{key}}+2\mathrm e^{-117(v^2+1)}$, for every circuit. For every strategy with at most a polynomial number $\mathsf t(\lambda)$ of requests to $\Eval$, any finite number of requests to $\Enc$, and access to $\sk$ and to all measurement outcomes, it gives $\varepsilon_{\mathrm{key}}+2\mathsf t(\lambda)\mathrm e^{-117(v^2+1)}$. Both are negligible, as $\mathrm e^{-117v^2}\le2^{-v^2}\le2^{-\log^2\lambda}$; the second is multi-hop correctness (\Cref{def:qfhe}).
+
+\emph{Compactness and efficiency} are \Cref{lem:g-closed-efficiency}, which holds at every $\lambda$.
+
+\emph{Security.} Let $\mathcal A$ be an adversary of polynomial size, a non-uniform quantum circuit with quantum advice. By \Cref{lem:g-cycle-game}, its advantage in the IND-CPA experiment is at most $\Adv_{\GCYC}(\mathcal A_\lambda\circ\Pi)+2\varepsilon_{\mathrm{cyc}}$. The adversary $\mathcal A\circ\Pi$ has polynomial size, and it holds the advice state of $\mathcal A_\lambda$ as its own and runs $\mathcal A_\lambda$ once on it, on a classical input; so under \Cref{asm:g-cycle} its advantage is negligible, and so is $\varepsilon_{\mathrm{cyc}}$.
+\end{proof}
+

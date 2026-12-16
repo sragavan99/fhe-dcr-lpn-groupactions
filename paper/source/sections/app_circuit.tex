@@ -1,0 +1,80 @@
+\section{The Boolean decryption circuit}\label{app:circuit}
+
+This appendix proves \Cref{lem:dec-circuit}(b). The circuit decrypts each selected operand as Paillier decryption does, but over the integers: it selects the public numbers $c_i$ by the private bits, multiplies them, reduces the product modulo $N^2$ by a weighted sum, and compares the result with two public bounds. We build it from schoolbook multiplications, carry-lookahead additions and comparisons with public constants (\Cref{lem:adder,lem:multiplier}), count the decoder (\Cref{lem:decoder}) and a majority of $33$ bits (\Cref{lem:majority}), and arrange the result in levels as \Cref{def:slot} requires (\Cref{lem:levelize}). The numbers of levels and gates of \Cref{def:params}, $\Gamma=9\mathfrak f^3+1$ and $H=1201\,t\Lambda^3\Gamma$ with $\mathfrak f=\lceil\log(64(t+1))\rceil$, are the bounds that these counts give.
+
+\paragraph{Setup.} In this appendix, apart from the circuits with levels of \Cref{def:slot}, the circuits are \emph{gadget circuits}: a gadget circuit $\mathcal C$ has input wires, two constant wires carrying $0$ and $1$, and $\NAND$ gates of fan-in two; its depth is the largest number of gates on any path, from an input or constant wire to any gate, and its \emph{gate count} $\mathrm{gc}(\mathcal C)$ is its number of gates, as for circuits with levels (\Cref{sec:p1-levelled-scheme}). With the constant wires counted as inputs, this depth is at least that of \Cref{sec:prelims}, which counts only the paths to the output, and equal to it for a gadget circuit with one output and a path from every gate to the output. A public bit is represented by the constant wire that carries it. A number $\mathfrak p\in[0,2^{\mathsf u})$ is represented by $\mathsf u$ wires carrying its bits $\mathfrak p_0,\dots,\mathfrak p_{\mathsf u-1}$, with $\mathfrak p=\sum_i\mathfrak p_i2^i$. We use the gadgets $\neg{\mathsf W}=\NAND(\mathsf W,\mathsf W)$ (one gate, depth $1$), $\mathsf W\wedge{\mathsf W}'=\neg\NAND(\mathsf W,\mathsf W')$ (two gates, depth $2$), $\mathsf W\vee{\mathsf W}'=\NAND(\neg{\mathsf W},\neg{\mathsf W}')$ (three gates, depth $2$) and $\mathsf W\oplus{\mathsf W}'=\NAND(\NAND(\mathsf W,\mathsf W''),\NAND(\mathsf W',\mathsf W''))$ with $\mathsf W''=\NAND(\mathsf W,\mathsf W')$ (four gates, depth $3$). Let $\Lambda=16t^2+1$; it will be the width of the decoder's product (\Cref{lem:decoder}).
+
+\begin{lemma}[Levelling]\label{lem:levelize}\leanref{lem:levelize}
+Let $\Gamma'\ge2$. A gadget circuit $\mathcal C_0$ with $\mathfrak n$ inputs, one output and depth at most $\Gamma'-1$ computes the same function as a circuit with $\Gamma'$ levels in the sense of \Cref{def:slot}, with $\mathfrak n$ inputs and gate count at most $(\mathrm{gc}(\mathcal C_0)+\mathfrak n+2)\Gamma'$, and such a circuit is computable from $\mathcal C_0$ and $\Gamma'$ in time polynomial in $\mathrm{gc}(\mathcal C_0)$, $\mathfrak n$ and $\Gamma'$.
+\end{lemma}
+
+\begin{proof}
+First delete every gate from which there is no path to the output, as $\Eval$ does (\Cref{cons:levelled}). This changes neither the function nor the bounds on the depth and the gate count, and afterwards every gate other than the output is read by a gate. Place the inputs at level $0$, their identities and two constant gates for $0$ and $1$ at level $1$, and each gate one level above the highest of its inputs, between $2$ and $\Gamma'$, since its level is one more than the largest number of gates on a path to it; then copy each wire by a chain of at most $\Gamma'-1$ identity gates up to the level just below each gate that reads it (to level $\Gamma'$ for the output), which gives at most $(\mathfrak n+2)+\mathrm{gc}(\mathcal C_0)+(\Gamma'-1)(\mathrm{gc}(\mathcal C_0)+\mathfrak n+2)=(\mathrm{gc}(\mathcal C_0)+\mathfrak n+2)\Gamma'$ gates. The output, at the top of its chain, is the only wire at level $\Gamma'$: the wires at levels $0$ and $1$ lie below $\Gamma'\ge2$, every other gate lies below a gate that reads it, and every other chain ends below a gate that reads its wire. The construction is explicit (the deletion is a backward search from the output, the levels are computed in topological order, and the chains are written wire by wire), so the circuit is computable in time polynomial in $\mathrm{gc}(\mathcal C_0)$, $\mathfrak n$ and $\Gamma'$.
+\end{proof}
+
+\begin{lemma}[Addition and comparison]\label{lem:adder}\leanref{lem:adder}
+Let $\mathsf u\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a gadget circuit with inputs $\mathfrak p,\mathfrak q\in[0,2^{\mathsf u})$ that outputs the $\mathsf u+1$ bits of $\mathfrak p+\mathfrak q$, with gate count at most $3\mathsf u^2+10\mathsf u$ and depth at most $2\lceil\log\mathsf u\rceil+6$, and such a circuit is computable from $\mathsf u$ in time polynomial in $\mathsf u$.
+\item For every integer $\mathsf{th}$ with $1\le\mathsf{th}\le2^{\mathsf u}$, there is a gadget circuit with input $\mathfrak p\in[0,2^{\mathsf u})$ that outputs $[\mathfrak p\ge\mathsf{th}]$, with the same bounds, and such a circuit is computable from $\mathsf u$ and $\mathsf{th}$ in time polynomial in $\mathsf u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} We use carry lookahead. Let $\mathsf g_i=\mathfrak p_i\wedge\mathfrak q_i$ and $\mathsf j_i=\mathfrak p_i\oplus\mathfrak q_i$ for $i<\mathsf u$, let $\mathsf c_0=0$ and $\mathsf c_{i+1}=\mathsf g_i\vee(\mathsf j_i\wedge\mathsf c_i)$, and let $\mathsf s_i=\mathsf j_i\oplus\mathsf c_i$. By \cite[Section~3, eq.~(1), and Section~4, Lemmas~1 and~2]{bk82}, $\mathfrak p+\mathfrak q=\sum_{i<\mathsf u}\mathsf s_i2^i+\mathsf c_{\mathsf u}2^{\mathsf u}$, and $\mathsf c_i$ is the first coordinate of $(\mathsf g_{i-1},\mathsf j_{i-1})\circ\dots\circ(\mathsf g_0,\mathsf j_0)$ for $1\le i\le\mathsf u$, where $(\mathsf G,\mathsf P)\circ(\mathsf G',\mathsf P')=(\mathsf G\vee(\mathsf P\wedge\mathsf G'),\,\mathsf P\wedge\mathsf P')$ is associative. By associativity, a balanced binary tree of $i-1$ applications of $\circ$ computes this product, with at most $\lceil\log i\rceil$ applications on every path (split the ordered list of the $i$ factors into its first $\lceil i/2\rceil$ and its last $\lfloor i/2\rfloor$ factors, and recurse). One application costs five gates and depth $2$: $\mathsf G\vee(\mathsf P\wedge\mathsf G')=\NAND(\neg\mathsf G,\NAND(\mathsf P,\mathsf G'))$, and $\mathsf P\wedge\mathsf P'$.
+
+The circuit computes $\mathsf g_i,\mathsf j_i$ ($6\mathsf u$ gates, depth $3$), each carry $\mathsf c_1,\dots,\mathsf c_{\mathsf u}$ by its own tree (at most $5\sum_{i\le\mathsf u}(i-1)\le5\mathsf u^2/2$ gates, depth at most $2\lceil\log\mathsf u\rceil$), and $\mathsf s_0=\mathsf j_0$ and $\mathsf s_1,\dots,\mathsf s_{\mathsf u-1}$ ($4(\mathsf u-1)$ gates, depth $3$). This is at most $3\mathsf u^2+10\mathsf u$ gates and depth $2\lceil\log\mathsf u\rceil+6$.
+
+\emph{(b)} Let $\mathfrak q=2^{\mathsf u}-\mathsf{th}\in[0,2^{\mathsf u})$, given by constant wires. Since $\mathfrak p+\mathfrak q<2^{\mathsf u+1}$, the top bit $\mathsf c_{\mathsf u}$ of $\mathfrak p+\mathfrak q$ is $[\mathfrak p+\mathfrak q\ge2^{\mathsf u}]=[\mathfrak p\ge\mathsf{th}]$. So the part of the circuit of (a) that computes $\mathsf c_{\mathsf u}$ suffices.
+
+Both constructions are explicit (the gates of (a) are listed by loops over $i\le\mathsf u$ and over the nodes of the trees, and the constant wires of (b) carry the bits of $2^{\mathsf u}-\mathsf{th}$), so both circuits are computable in time polynomial in $\mathsf u$.
+\end{proof}
+
+\begin{lemma}[Multiplication]\label{lem:multiplier}\leanref{lem:multiplier}
+Let $\mathsf u\ge8$. There is a gadget circuit with inputs $\mathfrak p,\mathfrak q\in[0,2^{\mathsf u})$ that outputs $\mathfrak p\mathfrak q\bmod2^{\mathsf u}$, with gate count at most $4\mathsf u^3$ and depth at most $2+\lceil\log\mathsf u\rceil(2\lceil\log\mathsf u\rceil+6)$, and such a circuit is computable from $\mathsf u$ in time polynomial in $\mathsf u$.
+\end{lemma}
+
+\begin{proof}
+For $i<\mathsf u$, the row $\mathfrak y_i=\mathfrak p_i\mathfrak q2^i\bmod2^{\mathsf u}$ has as its bit $\mathfrak k$ the constant $0$ if $\mathfrak k<i$ and the conjunction $\mathfrak p_i\wedge\mathfrak q_{\mathfrak k-i}$ if $\mathfrak k\ge i$, at most $\mathsf u(\mathsf u+1)/2$ of them, of depth $2$. Since $\mathfrak p\mathfrak q\equiv\sum_{i<\mathsf u}\mathfrak y_i\pmod{2^{\mathsf u}}$, a balanced binary tree of $\mathsf u-1$ adders of \Cref{lem:adder}(a), each keeping the low $\mathsf u$ bits, outputs $\mathfrak p\mathfrak q\bmod2^{\mathsf u}$. Every path meets at most $\lceil\log\mathsf u\rceil$ adders, and the gate count is at most $\mathsf u(\mathsf u+1)+(\mathsf u-1)(3\mathsf u^2+10\mathsf u)\le4\mathsf u^3$, as $\mathsf u\ge8$. The construction is explicit, so it is computable in time polynomial in $\mathsf u$.
+\end{proof}
+
+\begin{lemma}[The decoder]\label{lem:decoder}\leanref{lem:decoder}
+Let $t\ge64$, let $N$ be a modulus and $\mathbf c\in[0,N^2)^{4t}$. There is a gadget circuit with $4t$ inputs that computes $\mathrm{dec}_{N,\mathbf c}$ (\Cref{lem:dec-circuit}), with depth at most $8\lceil\log(64(t+1))\rceil^3$ and gate count at most $17t\Lambda^3$. It can be computed from $N$ and $\mathbf c$ in time polynomial in $t$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathfrak f=\lceil\log(64(t+1))\rceil$ and $\mathsf u_{\mathsf R}=4t+\lceil\log\Lambda\rceil$ in this proof, and let $\bx$ be the input. The circuit has four stages.
+
+\emph{Selection.} For $i<4t$ let $\mathfrak s_i=c_i$ if $x_i=1$ and $\mathfrak s_i=1$ otherwise, as a number of $\Lambda$ bits. Its bit $\mathfrak k$ is the constant $0$ for $\mathfrak k\ge4t$, since $c_i<N^2<2^{4t}$; for $1\le\mathfrak k<4t$ it is $x_i$ or the constant $0$, according to bit $\mathfrak k$ of $c_i$; and bit $0$ is the constant $1$ or $\neg x_i$, according to bit $0$ of $c_i$. This takes at most $4t$ gates and depth $1$.
+
+\emph{Product.} Multiply $\mathfrak s_0,\dots,\mathfrak s_{4t-1}$ by a balanced binary tree of $4t-1$ multipliers of width $\Lambda$ (\Cref{lem:multiplier}); every path meets at most $\lceil\log(4t)\rceil$ of them. Each node of the tree outputs the product of the $\mathfrak s_i$ below it modulo $2^\Lambda$. That product is less than $2^{4t\cdot4t}<2^\Lambda$, since there are at most $4t$ factors, each less than $2^{4t}$; so every node outputs the exact product, and the root outputs $X=\prod_ic_i^{x_i}$.
+
+\emph{Reduction.} Let $\mathsf R=\sum_{\mathfrak k<\Lambda}X_{\mathfrak k}\res{2^{\mathfrak k}}{N^2}$, where $X_{\mathfrak k}$ is bit $\mathfrak k$ of $X$. The bits of the summand of $\mathfrak k$ are $X_{\mathfrak k}$ or the constant $0$, according to the bits of $\res{2^{\mathfrak k}}{N^2}$, so the summands need no gates. Since $\mathsf R\le\Lambda(N^2-1)<2^{\mathsf u_{\mathsf R}}$, a balanced binary tree of $\Lambda-1$ adders of \Cref{lem:adder}(a) of width $\mathsf u_{\mathsf R}$, each keeping $\mathsf u_{\mathsf R}$ bits, computes $\mathsf R$ exactly. Moreover $\mathsf R\equiv\sum_{\mathfrak k}X_{\mathfrak k}2^{\mathfrak k}=X\pmod{N^2}$.
+
+\emph{Test.} For $\mathfrak z<\Lambda$ let $\mathrm{lo}_{\mathfrak z}=\mathfrak zN^2+1+N\lceil N/4\rceil$ and $\mathrm{hi}_{\mathfrak z}=\mathfrak zN^2+1+N\lfloor3N/4\rfloor$; both lie in $[1,2^{\mathsf u_{\mathsf R}})$ and $\mathrm{hi}_{\mathfrak z}+1\le\Lambda N^2\le2^{\mathsf u_{\mathsf R}}$. Compute $[\mathsf R\ge\mathrm{lo}_{\mathfrak z}]$ and $[\mathsf R\ge\mathrm{hi}_{\mathfrak z}+1]$ by \Cref{lem:adder}(b), then $\mathsf H_{\mathfrak z}=[\mathsf R\ge\mathrm{lo}_{\mathfrak z}]\wedge\neg[\mathsf R\ge\mathrm{hi}_{\mathfrak z}+1]$, and output the disjunction of $\mathsf H_0,\dots,\mathsf H_{\Lambda-1}$ by a balanced binary tree of $\Lambda-1$ disjunctions.
+
+We claim that the output is $\mathrm{dec}_{N,\mathbf c}(\bx)$. It is $1$ if and only if $\mathrm{lo}_{\mathfrak z}\le\mathsf R\le\mathrm{hi}_{\mathfrak z}$ for some $\mathfrak z<\Lambda$. Since $1+N\lfloor3N/4\rfloor<N^2$, the interval $[\mathrm{lo}_{\mathfrak z},\mathrm{hi}_{\mathfrak z}]$ lies in $[\mathfrak zN^2,(\mathfrak z+1)N^2)$; so $\mathsf R$ lies in it only for $\mathfrak z=\lfloor\mathsf R/N^2\rfloor$, which is less than $\Lambda$, and then exactly when $1+N\lceil N/4\rceil\le\res{\mathsf R}{N^2}\le1+N\lfloor3N/4\rfloor$. As $\res{\mathsf R}{N^2}=\res{X}{N^2}$, this is the definition of $\mathrm{dec}_{N,\mathbf c}(\bx)$.
+
+\emph{Depth and gate count.} Since $64(t+1)\le2^{\mathfrak f}$ and $2\mathfrak f\le t$ for $t\ge64$, we have $\Lambda\le16(t+1)^2\le2^{2\mathfrak f-8}$, $4t<2^{\mathfrak f-4}$ and $10\le\mathsf u_{\mathsf R}\le4t+2\mathfrak f\le5t<2^{\mathfrak f-3}$. So a multiplier of width $\Lambda$ has depth at most $2+(2\mathfrak f-8)(4\mathfrak f-10)\le8\mathfrak f^2$, and an adder or comparison of width $\mathsf u_{\mathsf R}$ has depth at most $2\mathfrak f$ and at most $4\mathsf u_{\mathsf R}^2\le100t^2$ gates (\Cref{lem:adder,lem:multiplier}). The four stages have depth at most $1$, $8\mathfrak f^2(\mathfrak f-4)$, $2\mathfrak f(2\mathfrak f-8)$ and $2\mathfrak f+3+2(2\mathfrak f-8)$, in total at most $8\mathfrak f^3$, and at most $4t$, $(4t-1)\cdot4\Lambda^3$, $(\Lambda-1)\cdot100t^2$ and $200t^2\Lambda+6\Lambda$ gates, in total at most $17t\Lambda^3$, as $\Lambda^2\ge256t^4$. All constants are computed from $N$ and $\mathbf c$, and the components by \Cref{lem:adder,lem:multiplier}, in time polynomial in $t$.
+\end{proof}
+
+\begin{lemma}[Majority of $33$ bits]\label{lem:majority}\leanref{lem:majority}
+There is a gadget circuit with $33$ inputs that outputs their majority, with gate count at most $5544$ and depth at most $84$.
+\end{lemma}
+
+\begin{proof}
+Read each input as a number of $6$ bits, padded with constant zeros. Add the $33$ numbers by a balanced binary tree of $32$ adders of \Cref{lem:adder}(a) of width $6$, keeping $6$ bits (every partial sum is at most $33<64$); every path meets at most $\lceil\log33\rceil=6$ of them. Then compare the sum with $17$ by \Cref{lem:adder}(b); the majority of $33$ bits is $1$ exactly when the sum is at least $17$. Each of the $33$ adders and comparisons has at most $3\cdot36+60=168$ gates and depth at most $2\lceil\log6\rceil+6=12$, so the gate count is at most $5544$ and the depth at most $7\cdot12=84$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:dec-circuit}(b)]
+Write $\mathfrak f=\lceil\log(64(t+1))\rceil$, as in \Cref{def:params}, so that $\Gamma=9\mathfrak f^3+1$, and note $\mathfrak f\ge13$ for $t\ge64$. For the NAND type, let $\mathcal C_0$ be the gadget circuit made of the $66$ decoders of \Cref{lem:decoder} for $\mathbf c^{(1)},\dots,\mathbf c^{(66)}$ on the same $4t$ inputs, the circuit of \Cref{lem:majority} on the outputs of the first $33$ decoders and another on those of the last $33$, and one $\NAND$ gate on the two majorities. It computes the function in the statement, has depth at most $8\mathfrak f^3+84+1\le9\mathfrak f^3=\Gamma-1$, and gate count
+\[
+\mathrm{gc}(\mathcal C_0)\le66\cdot17t\Lambda^3+2\cdot5544+1\le1200\,t\Lambda^3 .
+\]
+For the identity type, take $33$ decoders and one majority; the same bounds hold. By \Cref{lem:levelize} with $\Gamma'=\Gamma$ and $\mathfrak n=4t$, there is a circuit with $\Gamma$ levels and $4t$ inputs that computes the same function, with gate count at most
+\[
+(\mathrm{gc}(\mathcal C_0)+4t+2)\,\Gamma\le1201\,t\Lambda^3\,\Gamma=H .
+\]
+The construction takes time polynomial in $t$: the decoders by \Cref{lem:decoder}, the fixed circuits of \Cref{lem:majority} in constant time, and the levelling by \Cref{lem:levelize}, since $\mathrm{gc}(\mathcal C_0)$, $4t$ and $\Gamma$ are polynomial in $t$.
+\end{proof}
+

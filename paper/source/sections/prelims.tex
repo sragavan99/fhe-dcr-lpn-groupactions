@@ -1,0 +1,235 @@
+\section{Preliminaries}\label{sec:prelims}
+
+This section collects what both parts use. We fix conventions in \Cref{sec:prelims-conv}, including the quantum circuits of Part~II, and define homomorphic encryption with a classical and with a quantum evaluator in \Cref{sec:prelims-he}. \Cref{sec:prelims-assumptions} states the assumptions of both parts except two kinds: the key-cycle assumptions, which each part defines because each is a statement about that part's key distribution (\Cref{asm:cycle,asm:g-cycle}), and the extended linear hidden-shift assumption of \Cref{cor:g-qfhe}, stated in \Cref{sec:g-qfhe} (\Cref{asm:g-elhs}). \Cref{sec:prelims-concentration} states the two concentration bounds of the paper, and \Cref{sec:prelims-lanes} a lemma that turns a bound on one lane into bounds on bundles, which both parts use. A reader of Part~I can skip the paragraph on quantum circuits, \Cref{def:qlhe,def:qfhe} and the assumptions of Part~II.
+
+\subsection{Conventions}\label{sec:prelims-conv}
+
+\paragraph{Logarithms and asymptotics.} Logarithms are to base~$2$; $\ln$ is the natural logarithm and $\mathrm e$ is Euler's number. The security parameter is $\lambda$. A statement holds \emph{for all sufficiently large} $\lambda$ if there is a $\lambda_0$ such that it holds for every $\lambda\ge\lambda_0$; we use the same phrase for other parameters. $O$, $\Omega$ and $o$ refer to $\lambda\to\infty$ unless a subscript says otherwise, and a bound that uses them holds for all sufficiently large $\lambda$, never for every $\lambda$; constants are absolute unless a subscript, or the statement, names what they depend on; in Parts~I and~II they may depend on the exponents and the template that the statement fixes. A function of $\lambda$ is \emph{negligible} if it is $\lambda^{-\omega(1)}$, and $\negl(\lambda)$ stands for a negligible function. A quantity is \emph{polylogarithmic} in $\lambda$ if it is at most $\log^{O(1)}\lambda$.
+
+\paragraph{Letters.} A letter or a term that appears in this section, in the overview, in a theorem or in an assumption has one meaning in the whole paper. Every other letter belongs to one part, which lists its letters at its start (\Cref{tab:p1-notation} for Part~I, \Cref{tab:g-notation,tab:g-notation-2} for Part~II), and has one meaning inside that part. An appendix may declare letters local to it, in its first paragraph. Bound variables are local to the formula, statement or proof that binds them, and so are the random variables of \Cref{lem:hoeffding,lem:chernoff}. Single sans-serif and Fraktur letters in this section are local to the statement, or the paragraph, in which they appear, except those of \Cref{def:g-action,asm:g-ddh}: apart from their bound variables, these keep their meaning in Part~II.
+
+\paragraph{Numbers.} For a positive integer $\mathfrak m$, $\res{\cdot}{\mathfrak m}$ maps an integer to its residue modulo $\mathfrak m$ in $\{0,\dots,\mathfrak m-1\}$, and $\res{\cdot^{-1}}{\mathfrak m}$ maps an integer coprime to $\mathfrak m$ to its inverse modulo $\mathfrak m$ in the same range. $\Z_{\mathfrak m}$ is the ring of residues modulo $\mathfrak m$ and $\Z_{\mathfrak m}^*$ its group of units; $\varphi$ is Euler's function. For a real number, $\circdist{\cdot}$ is its distance to the nearest integer, and $\round{\cdot}$ is the nearest integer, with ties rounded down. A statement in square brackets stands for $1$ if it holds and $0$ otherwise; for instance $[2\mid6]=1$. For every integer $\mathfrak v$ and integer $i\ge0$, $\binom{\mathfrak v}i=\mathfrak v(\mathfrak v-1)\cdots(\mathfrak v-i+1)/i!$; it is an integer, also for negative $\mathfrak v$, since then $\binom{\mathfrak v}i=(-1)^i\binom{i-\mathfrak v-1}{i}$.
+
+\paragraph{Fields and vectors.} For a prime $r$, $\F_r$ is the field with $r$ elements, identified with $\{0,\dots,r-1\}$; a bit is read in $\F_r$ as $0$ or $1$. Vectors are columns and are written in bold, matrices in bold capitals; $\bA^\top$ is the transpose of $\bA$, and $\wt(\bff)$ is the number of non-zero coordinates of a vector $\bff$.
+
+\paragraph{Circuits and classical adversaries.} A \emph{circuit} with $\ell$ inputs is a Boolean circuit with $\ell$ input wires, gates of fan-in two from the complete basis $\{\NAND\}$, unbounded fan-out and one output. Its \emph{depth} is the largest number of gates on a path from an input to the output, and its \emph{size} $|C|$ is its number of input wires and gates. The adversaries of Part~I are classical and non-uniform: an adversary is a family $\mathcal A=(\mathcal A_\lambda)_\lambda$ of Boolean circuits (over any fixed complete basis), and it has polynomial size if the size of $\mathcal A_\lambda$ is at most a polynomial in $\lambda$. The assumptions of Part~I bound the size of one circuit at a time. The auxiliary circuits of reductions whose outputs are tuples, such as the circuits $\mathsf{Sim}_\lambda$ of \Cref{lem:mask-hybrid,lem:paillier-hybrid}, are the exception: such a circuit has a list of output wires, which share its input and its random coins, and each component of the tuple is written in binary on some of them. Composed with a circuit of one output, as in the reductions, it gives a circuit of one output, of size at most the sum of the two sizes.
+
+\paragraph{Quantum circuits and quantum adversaries.} Part~II uses quantum circuits, for its evaluator and for its adversaries; everything else in the paper is classical. We fix one finite set of gates that is universal for quantum computation: the Hadamard gate, the $\pi/8$ gate $\mathrm{diag}(1,\mathrm e^{\mathrm i\pi/4})$ and the controlled-NOT gate \cite[Section~3]{bmprv00}. A gate of another finite universal set can be approximated in operator norm, up to a global phase, to any accuracy by a number of our gates polylogarithmic in the inverse of the accuracy, by the Solovay--Kitaev theorem \cite[Definition~1 and Theorem~1]{dawson-nielsen} (our set gives the inverses that the theorem needs exactly: the inverse of the $\pi/8$ gate is its seventh power); we fix the set so that the sizes in the assumptions are exact. A \emph{quantum circuit} acts on qubits that start in the state $\lvert0\rangle$, except its input qubits and its advice qubits (below). Its operations are our gates and measurements of one qubit in the computational basis. An operation other than an output measurement may be conditioned on the outcome of one earlier measurement: it is applied if that outcome is $1$. Further classical processing of outcomes is done by gates on the measured qubits, which are then in basis states, and counts in the size; to condition an operation on a function of several outcomes, a circuit computes the function into a fresh qubit by gates and measures that qubit. Its \emph{size} is its number of qubits plus its number of operations. On a classical input $\mathfrak w$ it starts with $\lvert {\mathfrak w}\rangle$ on its input qubits, and it outputs the outcomes of the measurements that it designates as output measurements, which are not conditioned.
+
+A \emph{quantum algorithm} with classical input and output is given by a classical deterministic algorithm that, on input $\mathfrak w$, outputs the description of a quantum circuit $\mathcal Q_{\mathfrak w}$ without input qubits. On input $\mathfrak w$, the quantum algorithm runs $\mathcal Q_{\mathfrak w}$ and returns its output; its coins are the outcomes of the measurements of $\mathcal Q_{\mathfrak w}$, and its running time on $\mathfrak w$ is the running time of the classical algorithm on $\mathfrak w$ plus the size of $\mathcal Q_{\mathfrak w}$. Such an algorithm is a uniform family of quantum circuits over our gate set, with classical input and classical output.
+
+The adversaries of Part~II are non-uniform quantum circuits with quantum advice. Such an adversary is a family $\mathcal A=(\mathcal A_\lambda,\varrho_\lambda)_\lambda$, where $\mathcal A_\lambda$ is a quantum circuit with one output measurement and $\varrho_\lambda$, the \emph{advice}, is a quantum state, pure or mixed, of its advice qubits. On a classical input $\mathfrak w$, $\mathcal A_\lambda$ starts with $\lvert {\mathfrak w}\rangle$ on its input qubits and $\varrho_\lambda$ on its advice qubits, and $\Pr[\mathcal A_\lambda(\mathfrak w)=1]$ is the probability that its output is $1$. The adversary has polynomial size if the size of $\mathcal A_\lambda$, which counts its advice qubits, is at most a polynomial in $\lambda$. The assumptions of Part~II bound one circuit with its advice at a time, and they fix the circuit and its advice before the instance is drawn. Since a quantum state cannot be copied in general, a reduction that holds the advice of an adversary as its own advice need not be able to run the adversary more than once on it. Every reduction of Part~II runs it once: it holds the advice of the adversary as its own advice and runs the adversary once on it, on a classical input, without copying a quantum state and without rewinding.
+
+\paragraph{Running time.} Classical algorithms run on a word RAM with words of length logarithmic in the input length, with addition, subtraction, multiplication, integer division, comparisons and bitwise operations at unit cost, and with fair coins, which an algorithm reads from a tape of independent fair bits one word at a time, at unit cost per word (so a uniform index into a list whose length is a power of two and polynomial in the input length costs a bounded number of steps); one algorithm serves all $\lambda$ and $L$, and every algorithm receives $1^\lambda$ (\Cref{def:lhe}). We time each algorithm on its whole input, including reading the circuit and the evaluation key. The input is given in words, a circuit as the list of its gates, each with the indices of the wires it reads; so a circuit $C$, whose encoding has $O(|C|\log|C|)$ bits, is read in $O(|C|)$ steps. A list of bit strings, such as the input ciphertexts of $\Eval$, is given with the length of each string, so that an algorithm can read a prefix of a string without reading the rest. Bounds of the form $\poly(\lambda,L,|C|)$ also hold on any model that simulates the word RAM with polynomial overhead, such as a multi-tape Turing machine, on inputs whose strings have length polynomial in $\lambda$, $L$ and $|C|$ (a Turing machine must move past the rest of a long string). The exact shapes of the running times in \Cref{lem:efficiency}, linear or quadratic in $L$ and linear in $|C|$, are word-RAM bounds: such a simulation keeps them polynomial but need not keep their shape. Where an argument is about a circuit itself, we count its gates and depth instead, in the basis that its definition fixes. This applies to the circuits that $\Eval$ takes as input; to the circuits that the schemes evaluate homomorphically, above all the Boolean decryption circuit of \Cref{lem:dec-circuit}, whose levels and gates (\Cref{def:slot}) decide whether the scheme can evaluate it; and to the adversaries, which are non-uniform circuits. The evaluator of Part~II is a quantum algorithm, timed as such; the other algorithms of Part~II are classical.
+
+\subsection{Homomorphic encryption}\label{sec:prelims-he}
+
+The definitions are those of Brakerski and Vaikuntanathan \cite[Definitions 3.3--3.6]{bv11}, Gentry \cite[Definition 2.1.5]{gentry09thesis} and Brakerski, Gentry and Vaikuntanathan \cite[Definition 1]{bgv12}, for one-bit messages and with the evaluation key public.
+
+\begin{definition}[Levelled homomorphic encryption]\label{def:lhe}\leanref{def:lhe}
+A \emph{levelled homomorphic encryption scheme} consists of four probabilistic algorithms.
+\begin{itemize}
+\item $\KeyGen(1^\lambda,1^L)$, given the security parameter $\lambda$ and a depth bound $L$ in unary, outputs a public key $\pk$, an evaluation key $\evk$ and a secret key $\sk$.
+\item $\Enc(\pk,\mu)$ outputs a ciphertext of one bit $\mu\in\{0,1\}$.
+\item $\Eval(\evk,C,c_1,\dots,c_\ell)$, for a circuit $C$ with $\ell$ inputs and depth at most $L$, outputs a ciphertext.
+\item $\Dec(\sk,c')$ outputs a bit.
+\end{itemize}
+Every algorithm also receives $1^\lambda$. It must satisfy the following four conditions; in each, $(\pk,\evk,\sk)$ is an output of $\KeyGen(1^\lambda,1^L)$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Correctness.} For every polynomial $L=L(\lambda)$, every polynomial $\ell=\ell(\lambda)$, every family of circuits $C=C_\lambda$ with $\ell$ inputs and depth at most $L$, and all bits $\mu_1,\dots,\mu_\ell$,
+\[
+\Pr\big[\Dec\big(\sk,\Eval(\evk,C,\Enc(\pk,\mu_1),\dots,\Enc(\pk,\mu_\ell))\big)\ne C(\mu_1,\dots,\mu_\ell)\big]\le\negl(\lambda),
+\]
+over all the coins of the four algorithms.
+\item \emph{Compactness.} There is one polynomial $\pi_5$ such that, for every $L$, every circuit $C$ and every $\ell$, every output of $\Eval$ has at most $\pi_5(\lambda)$ bits.
+\item \emph{Efficiency.} $\KeyGen$, $\Enc$ and $\Dec$ run in time $\poly(\lambda,L)$, and $\Eval$ in time $\poly(\lambda,L,|C|)$, with one polynomial for all $L$.
+\item \emph{Security} (IND-CPA with the evaluation key public). For every polynomial $L$ and every adversary $\mathcal A$ of polynomial size,
+\[
+\Adv_{\mathcal A}(\lambda)=\big|\Pr[\mathcal A(\pk,\evk,\Enc(\pk,0))=1]-\Pr[\mathcal A(\pk,\evk,\Enc(\pk,1))=1]\big|
+\]
+is negligible.
+\end{enumerate}
+The scheme has the \emph{strict form} if, in addition, $\Dec$ is one algorithm for all $L$ and the length of $\sk$ does not depend on $L$.
+\end{definition}
+
+A fresh ciphertext need not be decryptable as it stands (one may evaluate the identity first), and an output of $\Eval$ need not be a valid input to $\Eval$: the definition asks for one hop. Security for several challenge ciphertexts follows by a hybrid argument, since $\Enc$ uses only $\pk$.
+
+\paragraph{Circular security.} In each of our schemes, built from a chain of keys, the evaluation key publishes information about each secret (a key or a mask) that another secret hides, by encryption or by masking. We say that a security proof \emph{uses no circular assumption} if it derives security from the stated assumptions alone. In this paper this happens through a hybrid argument along the graph that has an edge from one secret to another whenever the evaluation key publishes information about the first that the second hides; in both levelled schemes this graph has no cycle (\Cref{sec:p1-security,sec:g-levelled}). Closing the chain into a cycle requires an assumption about the cycle itself, as in the ``weak circular security'' of \cite[Definition~3.8]{bv11}; \Cref{asm:cycle,asm:g-cycle} state the ones we use.
+
+\begin{definition}[Fully homomorphic encryption]\label{def:fhe}\leanref{def:fhe}
+A \emph{fully homomorphic encryption scheme} has the syntax of \Cref{def:lhe} without the depth bound: $\KeyGen(1^\lambda)$ outputs $(\pk,\evk,\sk)$, and $\Eval(\evk,C,c_1,\dots,c_\ell)$ accepts every circuit $C$. It must satisfy:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Correctness.} For every family of circuits $C=C_\lambda$ of polynomial size and all inputs, the probability in \Cref{def:lhe}(i) is negligible.
+\item \emph{Compactness.} There is a polynomial $\pi_5$ such that every output of $\Eval$ has at most $\pi_5(\lambda)$ bits, for every circuit and every number of inputs.
+\item \emph{Efficiency.} $\KeyGen$, $\Enc$ and $\Dec$ run in time $\poly(\lambda)$ and $\Eval$ in time $\poly(\lambda,|C|)$.
+\item \emph{Security.} For every adversary $\mathcal A$ of polynomial size, the advantage of \Cref{def:lhe}(iv) is negligible.
+\end{enumerate}
+\end{definition}
+
+In particular, no key and no running time other than that of $\Eval$ may depend on the depth of the circuits evaluated. Fully homomorphic schemes built by bootstrapping can evaluate their own outputs again; the next definition makes this precise. The notion is that of Gentry, Halevi and Vaikuntanathan \cite[Definitions~1 and~4]{ghv10}; we use the following adaptive form.
+
+\begin{definition}[Multi-hop correctness]\label{def:multihop}\leanref{def:multihop}
+Let a scheme have the syntax of \Cref{def:fhe}, and let $(\pk,\evk,\sk)$ be an output of $\KeyGen(1^\lambda)$. A \emph{strategy} $\mathcal W$ is any function, not necessarily efficient and allowed to see $\sk$, that receives $1^\lambda$, the keys and all ciphertexts produced so far and either stops or makes one request: $\Enc(\pk,\mu)$ for a bit $\mu$, or $\Eval(\evk,C,c_1,\dots,c_\ell)$ for a circuit $C$ and ciphertexts $c_1,\dots,c_\ell$ produced earlier, with repetitions allowed. Each request is executed with fresh coins, and its output is a produced ciphertext. Produced ciphertexts are counted by occurrence: the outputs of two requests are two produced ciphertexts even if they are equal strings, and each has its own value. The \emph{value} of a produced ciphertext is $\mu$ for $\Enc(\pk,\mu)$, and $C$ applied to the values of $c_1,\dots,c_\ell$ for an output of $\Eval$. When the strategy stops, $\Dec(\sk,c)$ is run once on every produced ciphertext $c$, with fresh coins for each run. The scheme is \emph{multi-hop} if, for every strategy that stops after finitely many requests, of which at most polynomially many in $\lambda$ are $\Eval$ requests,
+\[
+\Pr\big[\Dec(\sk,c)\text{ differs from the value of }c\text{ for some produced ciphertext }c\big]\le\negl(\lambda),
+\]
+over the coins of $\KeyGen$, of all requests and of all runs of $\Dec$.
+\end{definition}
+
+Applied to strategies that, given $1^\lambda$, request $\Enc(\pk,\mu_1),\dots,\Enc(\pk,\mu_\ell)$ and then one $\Eval$ on these ciphertexts, for a circuit and inputs chosen as functions of $\lambda$, multi-hop correctness implies the correctness of \Cref{def:fhe}; it asks more, since fresh ciphertexts must also decrypt correctly and the circuit may depend on the keys.
+
+\paragraph{Quantum evaluators.} The schemes of Part~II have classical keys and ciphertexts and a quantum evaluator, and Part~II states its assumptions and its security against quantum adversaries. (Quantum circuits factor the Paillier modulus \cite{shor97}, so Part~I gives no security against them.)
+
+\begin{definition}[Levelled homomorphic encryption with a quantum evaluator]\label{def:qlhe}\leanref{def:qlhe}
+A \emph{levelled homomorphic encryption scheme with a quantum evaluator} has the syntax of \Cref{def:lhe}, with these differences: $\Eval$ is a quantum algorithm with classical input and output (\Cref{sec:prelims-conv}); $\KeyGen$, $\Enc$ and $\Dec$ are classical; and all keys and ciphertexts are classical strings. It must satisfy conditions (i)--(iv) of \Cref{def:lhe}, read as follows: in~(i) the probability is also over the measurement outcomes of $\Eval$; in~(iii) the running time of $\Eval$ is its running time as a quantum algorithm; and in~(iv) the adversaries are non-uniform quantum circuits with quantum advice, of polynomial size (\Cref{sec:prelims-conv}). The strict form is defined as in \Cref{def:lhe}.
+\end{definition}
+
+In particular the evaluation key is a classical string, which can be published, copied and used for any number of evaluations; only the evaluator needs a quantum computer. The schemes of Part~II have no public setup: their key generation samples the description of a group action itself (\Cref{def:g-action}), and the keys contain it.
+
+\begin{definition}[Fully homomorphic encryption with a quantum evaluator]\label{def:qfhe}\leanref{def:qfhe}
+A \emph{fully homomorphic encryption scheme with a quantum evaluator} has the syntax of \Cref{def:fhe} with the differences of \Cref{def:qlhe}, and must satisfy conditions (i)--(iv) of \Cref{def:fhe}, read as in \Cref{def:qlhe}. It is \emph{multi-hop} if it satisfies \Cref{def:multihop} with two changes: every request to $\Eval$ runs the quantum algorithm afresh, and the probability there is also over the measurement outcomes of all requests; and after each request to $\Eval$, the strategy also receives the outcomes of all measurements made in it.
+\end{definition}
+
+\subsection{Assumptions}\label{sec:prelims-assumptions}
+
+All assumptions of this section are sub-exponential: they bound adversaries whose size is exponential in a power of the size of the instance (for \Cref{asm:g-ddh}, of the bit length of the group order). Our schemes use them against adversaries of polynomial size. Part~I uses \Cref{asm:dcr,asm:lpn} against classical circuits, at instances of size polylogarithmic in $\lambda$, and \Cref{asm:lpn-strong} to present one proof. Part~II uses \Cref{asm:g-ddh}, for an effective group action as in \Cref{def:g-action}, against quantum circuits with quantum advice, at a group order whose bit length grows faster than every power of $\log\lambda$ but is $\lambda^{o(1)}$ (\Cref{lem:g-params}).
+
+\paragraph{Assumptions of Part~I.} The first is the decisional composite residuosity (DCR) assumption at sub-exponential hardness.
+
+\begin{assumption}[DCR with exponent $\epsD$]\label{asm:dcr}\leanref{asm:dcr}
+Let $\epsD>0$. For an integer $t\ge3$, let $p$ and $q$ be uniform and independent among the primes in $[2^{t-1},2^t)$, conditioned on $p\ne q$; let $N=pq$, and let $\rho,\rho'$ be uniform in $\Z_{N^2}^*$ given $N$, and independent of each other given $N$. For all sufficiently large $t$, every circuit $\mathcal A$ of size at most $2^{(2t-2)^{\epsD}}$ satisfies
+\[
+\big|\Pr[\mathcal A(N,\res{\rho^N}{N^2})=1]-\Pr[\mathcal A(N,\rho')=1]\big|\le2^{-(2t-2)^{\epsD}}.
+\]
+\end{assumption}
+
+Since $2^{2t-2}\le N<2^{2t}$, a circuit of size at most $2^{(2t-2)^{\epsD}}$ has size at most $2^{(\log N)^{\epsD}}$, and $2^{-(\log N)^{\epsD}}\le2^{-(2t-2)^{\epsD}}$; so the form with $\log N$ in place of $2t-2$ implies \Cref{asm:dcr}, whose bounds do not depend on the sample. With polynomial size and negligible advantage in place of these bounds, it is the decisional composite residuosity assumption of Paillier \cite[Conjecture~1]{paillier99}.
+
+\begin{assumption}[Dense low-noise LPN over small prime fields]\label{asm:lpn}\leanref{asm:lpn}
+Let $\epsL>0$ and $0<\delta<1$. For a prime $r$, a dimension $n$, a number of samples $m$ and the noise rate $\eta=n^{-\delta}$, let $\bA$ be uniform in $\F_r^{m\times n}$, $\bs$ uniform in $\F_r^n$ and $\bu$ uniform in $\F_r^m$, and let $\be\in\F_r^m$ have independent entries, each $0$ with probability $1-\eta$ and uniform in $\F_r\setminus\{0\}$ otherwise; all of them are independent. For every polynomial $m=m(n)$ and all sufficiently large $n$, for every odd prime $r\le\log^2n$, every circuit $\mathcal A$ of size at most $2^{n^{\epsL}}$ satisfies
+\[
+\big|\Pr[\mathcal A(\bA,\bA\bs+\be)=1]-\Pr[\mathcal A(\bA,\bu)=1]\big|\le\tfrac12 .
+\]
+\end{assumption}
+
+We call $\epsL$ the time exponent and $\delta$ the noise exponent. The rows of $\bA$ are dense, that is, uniform in $\F_r^n$, as opposed to the sparse rows of sparse LPN. The assumption bounds the advantage only by a constant. \Cref{app:amplification} shows that this suffices for Part~I; to present the security proof of Part~I in the main text, we also state the stronger form, which \Cref{thm:p1-levelled} does not assume.
+
+\begin{assumption}[Dense low-noise LPN, strong form]\label{asm:lpn-strong}\leanref{asm:lpn-strong}
+Let $\epsL>0$ and $0<\delta<1$, and let $\bA$, $\bs$, $\bu$ and $\be$ be distributed as in \Cref{asm:lpn}. For every polynomial $m=m(n)$ and all sufficiently large $n$, for every odd prime $r\le\log^2n$, every circuit $\mathcal A$ of size at most $2^{n^{\epsL}}$ satisfies
+\[
+\big|\Pr[\mathcal A(\bA,\bA\bs+\be)=1]-\Pr[\mathcal A(\bA,\bu)=1]\big|\le2^{-n^{\epsL}} .
+\]
+\end{assumption}
+
+Since $2^{-n^{\epsL}}\le1/2$, \Cref{asm:lpn-strong} implies \Cref{asm:lpn} with the same exponents. Our sparse secrets and the security proof use noise in the following equivalent form.
+
+\begin{definition}[Replacement noise]\label{def:replacement-noise}\leanref{def:replacement-noise}
+For a prime $r$ and $0\le\tau\le1$, $\Drep_\tau$ is the law on $\F_r$ that is $0$ with probability $1-\tau$ and uniform in $\F_r$ (zero included) otherwise; $\Drep_\tau^d$ is the law of a vector in $\F_r^d$ with independent coordinates of law $\Drep_\tau$.
+\end{definition}
+
+A coordinate of law $\Drep_\tau$ is non-zero with probability $\tau(1-1/r)$ and, given that it is non-zero, uniform in $\F_r\setminus\{0\}$. So, whenever $\eta\le1-1/r$ (for instance for all $n\ge(3/2)^{1/\delta}$), the noise of \Cref{asm:lpn} has law $\Drep_\tau^m$ with $\tau=r\eta/(r-1)\le1$.
+
+\begin{remark}[One prime per dimension]\label{rem:lpn-forms}\leanref{rem:lpn-forms}
+At every $\lambda$ at which the parameter tests pass, the parameters of \Cref{def:params} use each dimension $n$ with one prime $r$, determined by $n$. So \Cref{asm:lpn} restricted to these pairs $(n,r)$, which form one computable sequence, suffices for \Cref{thm:p1-levelled}.
+\end{remark}
+
+\paragraph{Assumptions of Part~II.} Of the assumptions of this section, Part~II uses one, decisional Diffie--Hellman for a group action, stated against quantum circuits with quantum advice that receive classical inputs. Its group actions are actions of a cyclic group of known prime order, free and transitive, on a set whose elements have unique encodings, as in the class-group actions of isogeny-based cryptography (\Cref{sec:g-assumption}). We write the group additively and its action as $\mathfrak g\star x$. The next definition lists what Part~II uses of such an action: a classical algorithm that samples its description, a classical algorithm that evaluates it, and, for the quantum evaluator, a reversible circuit for the action, drawn with a classical random tape, that is correct on all valid inputs at once and so can be applied to superpositions.
+
+\begin{definition}[Effective group action of prime order]\label{def:g-action}\leanref{def:g-action}
+An \emph{effective group action of prime order} consists of three classical algorithms $\mathsf{Setup}$, $\mathsf{Act}$ and $\mathsf{Coh}$ with the following properties, for every integer $\mathsf b\ge1$; the polynomials below are fixed by the action.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Sampler.} $\mathsf{Setup}(1^{\mathsf b})$ runs in time polynomial in $\mathsf b$ and outputs a bit string $\mathsf{pp}$, the \emph{description}, of a length that depends only on $\mathsf b$, or the symbol $\bot$. For all sufficiently large $\mathsf b$, it outputs $\bot$ with probability at most $2^{-\sqrt{\mathsf b}}$. A \emph{valid} description is an output of $\mathsf{Setup}(1^{\mathsf b})$ other than $\bot$.
+\item \emph{The group, of known prime order.} A valid description $\mathsf{pp}$ contains a prime $|\mathbb G|$ with $2^{\mathsf b-1}\le|\mathbb G|<2^{\mathsf b}$, and it fixes a cyclic group $\mathbb G$ of order $|\mathbb G|$ and a generator of $\mathbb G$, and so an isomorphism of $\mathbb G$ with $\Z_{|\mathbb G|}$, through which an element of $\mathbb G$ is an integer in $[0,|\mathbb G|)$, written with $\mathsf b$ bits. The order $|\mathbb G|$ is computed from $\mathsf{pp}$ in time polynomial in $\mathsf b$.
+\item \emph{The set and the action.} $\mathsf{pp}$ fixes a finite set $\mathcal X$, each element of which has exactly one \emph{encoding}, a bit string of a length that depends only on $\mathsf b$ and is at most polynomial in $\mathsf b$, and distinct elements have distinct encodings; a base point $\tilde x\in\mathcal X$, whose encoding is part of $\mathsf{pp}$ (the encoding of $\tilde x$ and the length of an encoding are computed from $\mathsf{pp}$ in time polynomial in $\mathsf b$); and a map $\star\colon\mathbb G\times\mathcal X\to\mathcal X$ with $0\star x=x$ and $\mathfrak g\star(\mathfrak g'\star x)=(\mathfrak g+\mathfrak g')\star x$ for all $\mathfrak g,\mathfrak g'\in\mathbb G$ and $x\in\mathcal X$, which is free and transitive: for every $x\in\mathcal X$, the map $\mathfrak g\mapsto\mathfrak g\star x$ is a bijection from $\mathbb G$ to $\mathcal X$.
+\item \emph{Classical action.} On input $\mathsf{pp}$, a string of $\mathsf b$ bits and a string of the length of an encoding, $\mathsf{Act}$ stops within a time polynomial in $\mathsf b$, for all such inputs and all coins. For all sufficiently large $\mathsf b$, every valid $\mathsf{pp}$, every $\mathfrak g\in\mathbb G$ and every $x\in\mathcal X$, given by its encoding, $\mathsf{Act}(\mathsf{pp},\mathfrak g,x)$ outputs the encoding of $\mathfrak g\star x$, except with probability at most $2^{-\mathsf b^2}$ over its coins.
+\item \emph{Coherent action.} On input $\mathsf{pp}$ and a string $\mathfrak r$ of fair coins, the \emph{tape}, of a length that depends only on $\mathsf b$, is at most polynomial in $\mathsf b$ and is computed from $\mathsf{pp}$ in time polynomial in $\mathsf b$, the deterministic algorithm $\mathsf{Coh}$ outputs within a time polynomial in $\mathsf b$ a reversible circuit $\mathsf V_{\mathfrak r}$ of NOT, CNOT and Toffoli gates on four registers of bits: a \emph{group register} of $\mathsf b$ bits, a \emph{point register} and a \emph{target register} of the length of an encoding, and work bits. For all sufficiently large $\mathsf b$ and every valid $\mathsf{pp}$, the tape is \emph{good} except with probability at most $2^{-\mathsf b^2}$, where a good tape is one for which $\mathsf V_{\mathfrak r}$ maps $(\mathfrak g,x,\mathfrak w,0)$ to $(\mathfrak g,x,\mathfrak w\oplus(\mathfrak g\star x),0)$ for every $\mathfrak g\in\mathbb G$, every $x\in\mathcal X$ and every string $\mathfrak w$ of the length of an encoding; here points stand for their encodings, $0$ for the all-zero work bits, and $\oplus$ is bitwise addition modulo~$2$.
+\end{enumerate}
+\end{definition}
+
+The algorithms $\mathsf{Act}$ and $\mathsf{Coh}$ need be correct only on \emph{valid inputs}, that is, on elements of $\mathbb G$ and encodings of elements of $\mathcal X$. The definition asks for no algorithm that decides whether a string encodes an element of $\mathcal X$, and for no Fourier transform over $\mathbb G$. Uniform sampling follows from (b), (c) and (d): a uniform element of $\mathbb G$ is drawn by rejection from $\mathsf b$ fair bits, each attempt succeeding with probability $|\mathbb G|/2^{\mathsf b}\ge1/2$, and $\mathfrak g\star\tilde x$ is uniform in $\mathcal X$ for a uniform $\mathfrak g\in\mathbb G$. We fix the failure probabilities in (a), (d) and (e) for definiteness: Part~II uses the action at a bit length $\mathsf b$ that grows faster than every power of $\log\lambda$, so all three are negligible in $\lambda$ there (\Cref{lem:g-params}). In (e), one classical tape serves all valid inputs at once, so the evaluator can apply the action to a superposition (\Cref{lem:g-implement}). \Cref{app:g-instance} gives an action with these properties.
+
+\begin{assumption}[Decisional group-action Diffie--Hellman with exponent $\epsA$]\label{asm:g-ddh}\leanref{asm:g-ddh}
+Fix an effective group action of prime order and a real number $\epsA>0$. The action satisfies the assumption with exponent $\epsA$ if the following holds for all sufficiently large $\mathsf b$. Let $\mathsf{pp}$ be the output of $\mathsf{Setup}(1^{\mathsf b})$ conditioned on $\mathsf{pp}\ne\bot$, with group $\mathbb G$ and set $\mathcal X$; given $\mathsf{pp}$, let $x$ be uniform in $\mathcal X$, and let $\mathfrak a$, $\mathfrak b$ and $\mathfrak u$ be uniform in $\mathbb G$, all independent. Then every quantum circuit $\mathcal A$ of size at most $2^{\mathsf b^{\epsA}}$, with any quantum advice (counted in its size), satisfies
+\[
+\big|\Pr[\mathcal A(\mathsf{pp},x,\mathfrak a\star x,\mathfrak b\star x,(\mathfrak a+\mathfrak b)\star x)=1]-\Pr[\mathcal A(\mathsf{pp},x,\mathfrak a\star x,\mathfrak b\star x,\mathfrak u\star x)=1]\big|\le2^{-\mathsf b^{\epsA}},
+\]
+where the probabilities are over $\mathsf{pp}$, $x$, $\mathfrak a$, $\mathfrak b$, $\mathfrak u$ and the measurements of $\mathcal A$, and every element of $\mathcal X$ is given by its encoding.
+\end{assumption}
+
+Here $\mathsf b$ is the bit length of $|\mathbb G|$, so $\mathsf b-1\le\log|\mathbb G|<\mathsf b$, and one threshold on $\mathsf b$ serves all circuits of the given size. The circuit and its advice are fixed before the description is drawn: the assumption is averaged over the sampler, conditioned on success (\Cref{rem:g-published-pp} discusses a form for each fixed description). The origin $x$ is uniform in $\mathcal X$, not the base point. Since $(\mathfrak a+\mathfrak b)\star x=\mathfrak a\star(\mathfrak b\star x)$, the assumption says that two independent uniform points of $\mathcal X$, together with their images under one secret element, cannot be told apart from four independent uniform elements of $\mathcal X$: it is the decisional Diffie--Hellman assumption for group actions, which up to a statistical distance of at most $2/|\mathbb G|$ is the case of two samples of the weak pseudorandomness of \cite[Definition~3.7]{admp20}, here with bounds $2^{\mathsf b^{\epsA}}$ against quantum circuits with quantum advice. The fastest published quantum algorithms for the hidden-shift problem, starting with Kuperberg's, recover $\mathfrak a$ from $(x,\mathfrak a\star x)$ with a coherent action in time $2^{O(\sqrt{\mathsf b})}$ \cite[Theorem~7.1]{kuperberg05} (see also \cite[Section~3]{admp20}); for $\epsA<1/2$, the hardness that the assumption asks for lies below this. \Cref{thm:g-levelled} assumes an effective group action of prime order that satisfies the assumption with some fixed exponent $\epsA>0$, and its scheme does not depend on $\epsA$ (\Cref{def:g-params}); \Cref{thm:g-fhe} replaces the assumption by a key-cycle assumption (\Cref{asm:g-cycle}). Besides the action, the evaluator of Part~II uses only gates of our set and one-qubit measurements (\Cref{sec:g-quantum}). \Cref{sec:g-assumption} discusses the instance of \Cref{app:g-instance} and the published attacks we know of.
+
+\subsection{Concentration bounds}\label{sec:prelims-concentration}
+
+Two concentration bounds recur. Hoeffding's inequality bounds the lifted reads of Part~I (\Cref{sec:p1-read}), the votes over lanes (\Cref{sec:prelims-lanes}) and empirical frequencies in both parts; the multiplicative Chernoff bound bounds the weight of the sparse masks of Part~I and of the noise of one batch (\Cref{app:amplification}).
+
+\begin{lemma}[Hoeffding's inequality {\cite[Theorem~2]{hoeffding63}}]\label{lem:hoeffding}\leanref{lem:hoeffding}
+Let $\mathsf k\ge1$ and $\mathsf L>0$, let $Z_1,\dots,Z_{\mathsf k}$ be independent random variables, each taking values in an interval of length at most $\mathsf L$, and let $\mathsf S=Z_1+\dots+Z_{\mathsf k}$. Then for every $\mathfrak d>0$,
+\[
+\Pr[\mathsf S-\mathbb E\mathsf S\ge\mathfrak d]\le\exp\Big(-\frac{2\mathfrak d^2}{\mathsf k\mathsf L^2}\Big)\qquad\text{and}\qquad\Pr\big[|\mathsf S-\mathbb E\mathsf S|\ge\mathfrak d\big]\le2\exp\Big(-\frac{2\mathfrak d^2}{\mathsf k\mathsf L^2}\Big).
+\]
+\end{lemma}
+
+The first bound is \cite[Theorem~2]{hoeffding63} (see also \cite[Theorem~2.2.6]{vershynin18}); the second follows by applying it also to $-Z_1,\dots,-Z_{\mathsf k}$.
+
+\begin{lemma}[Chernoff bounds {\cite[Theorem~4.4 and Corollary~4.6]{mu05}}]\label{lem:chernoff}\leanref{lem:chernoff}
+Let $Z_1,\dots,Z_{\mathsf k}$ be independent random variables with values in $\{0,1\}$, and let $\mathsf S=Z_1+\dots+Z_{\mathsf k}$.
+\begin{enumerate}[label=(\alph*)]
+\item For every real $\mathfrak d>0$ with $\mathfrak d\ge\mathbb E\mathsf S$, $\Pr[\mathsf S\ge\mathfrak d]\le\mathrm e^{-\mathbb E\mathsf S}(\mathrm e\,\mathbb E\mathsf S/\mathfrak d)^{\mathfrak d}$. Since the right-hand side increases with $\mathbb E\mathsf S$ on $[0,\mathfrak d]$, any upper bound on $\mathbb E\mathsf S$ that is at most $\mathfrak d$ may replace $\mathbb E\mathsf S$.
+\item For every real $\mathfrak d$ with $0<\mathfrak d<\mathbb E\mathsf S$, $\Pr\big[|\mathsf S-\mathbb E\mathsf S|\ge\mathfrak d\big]\le2\exp\big(-\mathfrak d^2/(3\,\mathbb E\mathsf S)\big)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) This is \cite[Theorem~4.4(1)]{mu05} (see also \cite[Theorem~2.3.1]{vershynin18}), with its deviation parameter equal to $\mathfrak d/\mathbb E\mathsf S-1$; we include the short argument. If $\mathbb E\mathsf S=0$, then $\mathsf S=0$ and both sides are $0$. Otherwise let $\mathfrak s=\ln(\mathfrak d/\mathbb E\mathsf S)\ge0$. By Markov's inequality for $\mathrm e^{\mathfrak s\mathsf S}$, independence, and $1+\mathfrak x\le\mathrm e^{\mathfrak x}$,
+\[
+\Pr[\mathsf S\ge\mathfrak d]\le\mathrm e^{-\mathfrak s\mathfrak d}\prod_{i=1}^{\mathsf k}\big(1+\Pr[Z_i=1](\mathrm e^{\mathfrak s}-1)\big)\le\mathrm e^{-\mathfrak s\mathfrak d+(\mathrm e^{\mathfrak s}-1)\mathbb E\mathsf S}=\Big(\frac{\mathbb E\mathsf S}{\mathfrak d}\Big)^{\mathfrak d}\mathrm e^{\mathfrak d-\mathbb E\mathsf S},
+\]
+which is the claimed bound. The logarithm of the right-hand side, $-\mathbb E\mathsf S+\mathfrak d+\mathfrak d\ln(\mathbb E\mathsf S/\mathfrak d)$, has derivative $\mathfrak d/\mathbb E\mathsf S-1\ge0$ in $\mathbb E\mathsf S$ on $(0,\mathfrak d]$. (b) is \cite[Corollary~4.6]{mu05} (see also \cite[Corollary~5]{goemans15}) with the deviation parameter $\mathfrak d/\mathbb E\mathsf S\in(0,1)$.
+\end{proof}
+
+\subsection{From lanes to bundles}\label{sec:prelims-lanes}
+
+Both parts evaluate a circuit gate by gate and hold each wire as a \emph{bundle}, a list of \emph{lanes}. A lane is computed by a procedure that fails with a small constant probability, and majorities over lanes absorb the failures, as with the boosters of Bogdanov and Lee \cite[Definition~5.3]{bl11}. The analysis of both parts keeps one invariant: fix a key of the kind the analysis allows (well-formed or closed in Part~I; well-formed, or closed and good, in Part~II, with any action secrets) and the whole history; each new lane must still succeed with its own randomness (fresh selections and reads in Part~I, with fresh derivations of the key bits in its closed scheme; in Part~II fresh selections, fresh runs of the phase procedure and fresh random roundings). The next lemma turns a bound for one lane into bounds for bundles; we state it once, and each part proves its hypothesis for its own lanes. Part~(a) says that a gate whose operands are good gives a good bundle, except with probability exponentially small in its number of lanes. Part~(b) bounds the probability that some gate on which the output depends is bad, by looking at the first such gate, and part~(c) counts these gates for a circuit of bounded depth.
+
+\paragraph{Setting.} Each part fixes, for every lane and every bit, whether the lane is \emph{correct} for that bit (in Part~I, whether it is a unit whose decoded bit is that bit). Fix a real $\mathsf a$ with $1/2<\mathsf a<1$. A bundle is \emph{good} for a bit if at least a fraction $\mathsf a$ of its lanes are correct for that bit. Fix a circuit whose gates have operands among its input wires, its constant wires and its other gates, and bits on its input wires; so every wire has a \emph{value}, the bit it carries on these inputs. A \emph{path} is a sequence of gates in which each is an operand of the next. List the gates in an order in which the operands of each gate precede it. Consider a random process that computes, for the gates in this order, a bundle of $\mathsf n_u\ge1$ lanes for each gate $u$ from the bundles of its operands, where the bundles of the input and constant wires are given at the start and are good for their values. The lane counts $\mathsf n_u$ are fixed in advance, and the process makes finitely many random choices, each from a finite set (such as fair coins and measurement outcomes), so that each history below takes finitely many values. The \emph{history} $\mathcal T_u$ of a gate $u$ is everything that the process has computed before gate $u$, including the given bundles.
+
+\begin{lemma}[From lanes to bundles]\label{lem:lane-votes-generic}\leanref{lem:lane-votes-generic}
+In this setting, let $0\le\mathsf p<1-\mathsf a$, and suppose that, for every gate $u$, conditional on any value of $\mathcal T_u$ of positive probability at which the operand bundles of $u$ are good for their values, each lane of $u$ is correct for the value of $u$ with probability at least $1-\mathsf p$, independently across the lanes of $u$. Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{A bundle stays good.} For every gate $u$, conditional on any such value of $\mathcal T_u$, the bundle of $u$ is not good for the value of $u$ with probability at most $\exp(-2\mathsf n_u(1-\mathsf a-\mathsf p)^2)$, and at most half of its lanes are correct for that value with probability at most $\exp(-2\mathsf n_u(1/2-\mathsf p)^2)$.
+\item \emph{The output cone.} Let $u_{\mathrm{out}}$ be a gate, and let its \emph{output cone} $\mathrm{cone}(u_{\mathrm{out}})$ consist of $u_{\mathrm{out}}$ and the gates from which a path leads to $u_{\mathrm{out}}$. Then the probability that the bundle of some gate of $\mathrm{cone}(u_{\mathrm{out}})$ is not good for its value is at most
+\[
+\sum_{u\in\mathrm{cone}(u_{\mathrm{out}})}\exp\big(-2\mathsf n_u(1-\mathsf a-\mathsf p)^2\big).
+\]
+\item If every gate has at most two operands and every path that ends at $u_{\mathrm{out}}$ has at most $L$ gates, then $\mathrm{cone}(u_{\mathrm{out}})$ has at most $2^L-1$ gates.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Condition on such a value of $\mathcal T_u$. The number of lanes of $u$ that are not correct for the value of $u$ is a sum of $\mathsf n_u$ independent indicators, each with mean at most $\mathsf p$, so its mean is at most $\mathsf p\mathsf n_u$. The bundle is not good if more than $(1-\mathsf a)\mathsf n_u$ lanes are not correct; then the sum exceeds its mean by at least $(1-\mathsf a-\mathsf p)\mathsf n_u>0$, which by \Cref{lem:hoeffding} (with $\mathsf k=\mathsf n_u$ and $\mathsf L=1$) has probability at most $\exp(-2\mathsf n_u(1-\mathsf a-\mathsf p)^2)$. Likewise, if at most half of the lanes are correct, the sum exceeds its mean by at least $(1/2-\mathsf p)\mathsf n_u>0$, as $\mathsf p<1-\mathsf a<1/2$.
+
+\emph{(b)} Call a gate \emph{bad} if its bundle is not good for its value, and let $\mathcal U_u$ be the event that the operand bundles of $u$ are good for their values; it is determined by $\mathcal T_u$. Suppose that some gate of the cone is bad, and let $u$ be the first bad gate of the cone in the order of the process. Every operand of $u$ is an input or constant wire, whose bundle is good, or a gate that precedes $u$ and lies in the cone, since a path leads from it through $u$ to $u_{\mathrm{out}}$; that gate is good, by the choice of $u$. So $\mathcal U_u$ holds and $u$ is bad. By (a), for each gate $u$ of the cone,
+\[
+\Pr[\mathcal U_u\text{ and }u\text{ is bad}]=\mathbb E\big[[\mathcal U_u]\Pr[u\text{ is bad}\mid\mathcal T_u]\big]\le\exp\big(-2\mathsf n_u(1-\mathsf a-\mathsf p)^2\big),
+\]
+and a union bound over the gates of the cone gives the claim.
+
+\emph{(c)} Start at $u_{\mathrm{out}}$ and repeatedly replace each gate by its operands that are gates. Since a gate has at most two operands, at most $2^i$ gates are reached in exactly $i$ steps. Every gate of the cone is reached in at most $L-1$ steps, along a path to $u_{\mathrm{out}}$, which has at most $L$ gates. So the cone has at most $\sum_{i=0}^{L-1}2^i=2^L-1$ gates.
+\end{proof}
+
+If every gate of the cone other than $u_{\mathrm{out}}$ has at least $\mathsf n$ lanes and $u_{\mathrm{out}}$ has at least $\mathsf n'$, the bound of (b) is at most $(|\mathrm{cone}(u_{\mathrm{out}})|-1)\exp(-2\mathsf n(1-\mathsf a-\mathsf p)^2)+\exp(-2\mathsf n'(1-\mathsf a-\mathsf p)^2)$. Only the gates of the cone enter it, so the bound does not depend on the size of the circuit; for depth at most $L$, (c) bounds the first term by $2^L\exp(-2\mathsf n(1-\mathsf a-\mathsf p)^2)$, and the key-cycle schemes, which have no depth bound, use the number of gates instead, as does the levelled scheme of Part~II. This is why the levelled scheme of Part~I gives its internal bundles $\Theta(L+\log^2\lambda)$ lanes, the levelled scheme of Part~II gives them a number that grows with the logarithm of the size of the circuit, $\Theta(\log^2\lambda+\log|C|)$ lanes for a circuit $C$ of polynomial depth (\Cref{def:g-params}), and both give the output bundle, the only one that an evaluated ciphertext keeps, $\Theta(\log^2\lambda)$ lanes. Since $\mathsf a>1/2$, more than half of the lanes of a good bundle are correct for its value, and both parts decrypt a bundle by a majority over its lanes. Part~I uses the lemma with $\mathsf a=7/8$ (\Cref{lem:lanes,lem:closed-correct}), and Part~II with $\mathsf a=0.70$ and $\mathsf p=0.27$ (\Cref{sec:g-levelled}).
+
+In Part~I a lane reads each operand through the majority of lanes selected from its bundle, uniformly and independently, with replacement. The next lemma bounds the probability that such a majority is wrong when the bundle is good; Part~I uses it to prove the hypothesis of \Cref{lem:lane-votes-generic} (\Cref{lem:lanes,lem:closed-correct}), and Part~II bounds its votes directly (\Cref{lem:g-node}).
+
+\begin{lemma}[Majority of selections]\label{lem:majority-selections}\leanref{lem:majority-selections}
+Let $1/2<\mathsf a\le1$ and $\mathsf k\ge1$, and let a bundle have at least a fraction $\mathsf a$ of its lanes correct for a bit $b$ (for $\mathsf a$ as in the setting, it is good for $b$). Select $\mathsf k$ of its lanes uniformly and independently, with replacement. Then at most $\lfloor\mathsf k/2\rfloor$ of the selected lanes are correct for $b$ with probability at most
+\[
+\exp\Big(-\frac{2(\mathsf a\mathsf k-\lfloor\mathsf k/2\rfloor)^2}{\mathsf k}\Big)\le\exp\big(-2\mathsf k(\mathsf a-1/2)^2\big);
+\]
+otherwise more than half of the selected lanes are correct for $b$.
+\end{lemma}
+
+\begin{proof}
+Each of the $\mathsf k$ selections is, independently, a lane that is not correct for $b$ with probability at most $1-\mathsf a$. So the number $\mathsf S$ of selected lanes that are not correct is a sum of $\mathsf k$ independent indicators, with $\mathbb E\mathsf S\le(1-\mathsf a)\mathsf k$. At most $\lfloor\mathsf k/2\rfloor$ of the selected lanes are correct exactly when $\mathsf S\ge\mathsf k-\lfloor\mathsf k/2\rfloor$; then $\mathsf S-\mathbb E\mathsf S\ge\mathsf a\mathsf k-\lfloor\mathsf k/2\rfloor$, which is positive as $\mathsf a>1/2$. By \Cref{lem:hoeffding} (with $\mathsf L=1$), this has probability at most the first bound, and the second follows from $\lfloor\mathsf k/2\rfloor\le\mathsf k/2$. Otherwise at least $\lfloor\mathsf k/2\rfloor+1>\mathsf k/2$ of the selected lanes are correct.
+\end{proof}
+

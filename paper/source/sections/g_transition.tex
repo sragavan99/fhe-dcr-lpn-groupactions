@@ -1,0 +1,144 @@
+\section{One transition}\label{sec:g-transition}
+
+A transition moves a bit from lanes that are read under one action secret $\mathfrak a'$ to a lane that is read under the next secret $\mathfrak a$. Its public data are the action pairs, which encrypt under $\mathfrak a$ every monomial of degree at most $g$ in the bits of $\mathfrak a'$. Its output is one qubit whose phase is, up to a small error, a public polynomial of the bits of $\mathfrak a'$ plus $\bar\xi\mathfrak a/|\mathbb G|$, for a public header $\bar\xi$; \Cref{sec:g-read} turns it into a lane.
+
+In \Cref{sec:g-pairs} we define the action pairs (\Cref{def:g-pairs}). \Cref{sec:g-labels} defines one trial (\Cref{cons:g-trial}) and shows that it leaves a qubit with a uniform label, which it finds (\Cref{lem:g-estimate,lem:g-label}). \Cref{sec:g-fusion} defines phase sampling and fusion (\Cref{cons:g-phase}) and proves the main lemma of this section, \Cref{lem:g-phase}. Throughout, $\mathsf{pp}$ is a valid description at the bit length $\mathsf b$, with group $\mathbb G$ and set $\mathcal X$.
+
+\subsection{Action pairs}\label{sec:g-pairs}
+
+\begin{definition}[Action pairs]\label{def:g-pairs}\leanref{def:g-pairs}
+Let $x\in\mathcal X$ and $\mathfrak a,\mathfrak a'\in\mathbb G$. The \emph{action pairs of $\mathfrak a'$ under $\mathfrak a$ at the origin $x$} are the $J$ pairs of points
+\[
+(x_I,x'_I)=\big(\mathfrak b_I\star x,\ (\mathfrak b_I+\mathfrak a'[I])\star(\mathfrak a\star x)\big),\qquad I\in\mathcal I,
+\]
+listed in the order of $\mathcal I$, where the actors $\mathfrak b_I$ are uniform in $\mathbb G$ and independent. The pair of $I$ has the hidden shift $\mathfrak a+\mathfrak a'[I]$.
+\end{definition}
+
+The monomials are those of the bits of $\mathfrak a'$ itself; there is no other key. In the levelled scheme, the pairs of level $\iota$ are those of $\mathfrak a_{\iota-1}$ under $\mathfrak a_\iota$ at the origin $x_\iota$ (\Cref{cons:g-levelled}). The definition also allows $\mathfrak a'=\mathfrak a$, which a closed key uses (\Cref{sec:g-cycle}). Anyone who knows $y=\mathfrak a\star x$ and a bit $\beta$ can form a pair with hidden shift $\mathfrak a+\beta$ and a uniform actor, as $(\mathfrak b\star x,(\mathfrak b+\beta)\star y)$ (the public-key encryption of \cite[Section~8.1]{bdklp22}); this is how the schemes encrypt and how the reductions of \Cref{sec:g-levelled} form pairs.
+
+\subsection{Labels}\label{sec:g-labels}
+
+Two-point hidden-shift sampling, the first step of Kuperberg's algorithm for the dihedral hidden subgroup problem \cite[Section~3]{kuperberg05}, of Regev's \cite[Section~2.2]{regev04} and, for isogenies, of Childs, Jao and Soukharev's \cite[Section~5 and Appendix~A]{cjs14}, turns a pair of points with hidden shift $\mathfrak c$ into one qubit whose phase is a multiple of $\mathfrak c/|\mathbb G|$: superpose the two points, act on them by a uniform superposition of actors, and measure the resulting point. The multiple, the label, is usually read by a Fourier transform over $\mathbb G$ applied to the actors. We read it instead by Hadamard tests of translations, following Kitaev's eigenvalue estimation \cite[equations~(16)--(19) and Lemmas~8--10]{kitaev95}: the tests estimate $\cos$ and $\sin$ of $2\pi\cdot2^i\xi/|\mathbb G|$ for $i=0,\dots,\mathsf b$, and the label is found from the doublings, one bit at a time.
+
+\begin{construction}[One trial]\label{cons:g-trial}\leanref{cons:g-trial}
+A \emph{trial} on a pair $(x,x')$ of points, given by their encodings, uses fresh qubits and coins and does the following.
+\begin{enumerate}
+\item \emph{Actor.} Prepare a uniform actor in a group register (\Cref{sec:g-quantum}, operation (i)). If the preparation is exhausted, the trial \emph{fails}.
+\item \emph{Point.} Prepare the \emph{trial qubit} in the state $\ket+$. Write $x$ into a fresh point register if the trial qubit is $\ket0$ and $x'$ if it is $\ket1$, by NOT gates at the positions where $x$ has a $1$ and CNOT gates controlled by the trial qubit at the positions where $x$ and $x'$ differ. Apply the coherent action to the group register, the point register and a fresh register of zeros; clear the point register by the same gates as before; measure the third register in the computational basis and discard the outcome.
+\item \emph{Tests.} For each $i=0,\dots,\mathsf b$, make $2^{18}(\mathsf b+1)^2$ tests of type $\cos$ and as many of type $\sin$ with the constant $\res{2^i}{|\mathbb G|}$ on the group register (operation (iii)), and let $\hat c_i$ and $\hat s_i$ be the means of their scores. Discard the group register.
+\item \emph{Estimate.} For $i\le\mathsf b$, let the \emph{axis} $\tilde\phi_i$ be the element of $(0,1/4,1/2,3/4)$ at which the corresponding element of $(\hat c_i,\hat s_i,-\hat c_i,-\hat s_i)$ is largest, the first one on a tie. Let $\hat\phi_{\mathsf b}=\tilde\phi_{\mathsf b}$, and, for $i=\mathsf b-1,\dots,0$, let $\hat\phi_i$ be the one of $\hat\phi_{i+1}/2$ and $\hat\phi_{i+1}/2+1/2$ that is nearer to $\tilde\phi_i$ in the distance $\circdist{\cdot}$, the first one on a tie. The \emph{estimate} is $\hat\xi=\res{\round{|\mathbb G|\hat\phi_0}}{|\mathbb G|}\in\mathbb G$.
+\end{enumerate}
+The trial outputs $\hat\xi$ and the trial qubit.
+\end{construction}
+
+Every $\hat\phi_i$ lies in $[0,1)$ and has a denominator dividing $2^{\mathsf b+2}$, so step~4 is exact rational arithmetic on $O(\mathsf b)$ bits. Step~4 is a deterministic function of the means; the next lemma says when it returns a given label.
+
+\begin{lemma}[Estimating a label]\label{lem:g-estimate}\leanref{lem:g-estimate}
+Let $\xi\in\mathbb G$, and let $\phi_i\in[0,1)$ be congruent to $2^i\xi/|\mathbb G|$ modulo~$1$, for $0\le i\le\mathsf b$. If $|\hat c_i-\cos2\pi\phi_i|<1/32$ and $|\hat s_i-\sin2\pi\phi_i|<1/32$ for every $i\le\mathsf b$, then step~4 of \Cref{cons:g-trial} returns $\hat\xi=\xi$.
+\end{lemma}
+
+\begin{proof}
+The four numbers $\cos2\pi\phi_i$, $\sin2\pi\phi_i$, $-\cos2\pi\phi_i$ and $-\sin2\pi\phi_i$ are the numbers $\cos2\pi(\phi_i-\tilde\phi)$ for the four quarter turns $\tilde\phi$, and the largest of them is at least $1/\sqrt2$, as $\cos^2+\sin^2=1$. The estimate at the axis $\tilde\phi_i$ is at least the estimate at that quarter turn, which exceeds $1/\sqrt2-1/32$; so $\cos2\pi(\phi_i-\tilde\phi_i)>1/\sqrt2-2/32>1/2$, and hence $\circdist{\phi_i-\tilde\phi_i}<1/6$.
+
+We claim that $\circdist{\hat\phi_i-\phi_i}<2^{i-\mathsf b}/6$ for every $i\le\mathsf b$, by induction downwards from $i=\mathsf b$, where it is the bound on the axis. Let $i<\mathsf b$ and $\hat\phi_{i+1}\equiv\phi_{i+1}+\Delta$ with $|\Delta|<2^{i+1-\mathsf b}/6\le1/6$. Since $2\phi_i\equiv\phi_{i+1}$, the two halves $\phi_{i+1}/2$ and $\phi_{i+1}/2+1/2$ of $\phi_{i+1}$ include $\phi_i$ modulo~$1$, so one of the two candidates for $\hat\phi_i$, call it $h$, satisfies $h\equiv\phi_i+\Delta/2$, and $\circdist{h-\phi_i}<2^{i-\mathsf b}/6\le1/12$. Then $\circdist{h-\tilde\phi_i}<1/12+1/6=1/4$, while the other candidate, half a turn away from $h$, is at distance more than $1/2-1/4=1/4$ from $\tilde\phi_i$. So $\hat\phi_i=h$, which proves the claim. At $i=0$, as $|\mathbb G|<2^{\mathsf b}$, it gives $\circdist{\hat\phi_0-\xi/|\mathbb G|}<1/(6|\mathbb G|)$: the number $|\mathbb G|\hat\phi_0$ lies within $1/6$ of an integer congruent to $\xi$ modulo $|\mathbb G|$, which is therefore its rounding, and $\hat\xi=\xi$.
+\end{proof}
+
+The next lemma describes the output of one trial. Its proof expands the actor in the eigenvectors of the translations; the circuit never computes this expansion.
+
+\begin{lemma}[The label of one trial]\label{lem:g-label}\leanref{lem:g-label}
+Let $x,x'\in\mathcal X$ have hidden shift $\mathfrak c$, and make a trial on $(x,x')$ with the exact coherent action. The trial fails with probability at most $2^{-\mathsf b^2}$. Given that it does not fail, the joint state of its estimate $\hat\xi$ and its trial qubit is
+\[
+\sum_{\xi\in\mathbb G}\frac1{|\mathbb G|}\sum_{\hat\xi\in\mathbb G}\mathsf p(\hat\xi\mid\xi)\,\ket{\hat\xi}\!\bra{\hat\xi}\otimes\ket{+_{\xi\mathfrak c/|\mathbb G|}}\!\bra{+_{\xi\mathfrak c/|\mathbb G|}}
+\]
+for distributions $\mathsf p(\cdot\mid\xi)$ on $\mathbb G$ with $\mathsf p(\xi\mid\xi)\ge1-4(\mathsf b+1)\mathrm e^{-128(\mathsf b+1)^2}$, and all other registers of the trial have been measured or discarded.
+\end{lemma}
+
+We call $\xi$ the \emph{label} of the trial. In words: the label is uniform, the trial qubit is $\ket{+_{\xi\mathfrak c/|\mathbb G|}}$ given the label, and the estimate equals the label except with probability at most $4(\mathsf b+1)\mathrm e^{-128(\mathsf b+1)^2}$. A trial uses fresh registers, so the same holds conditionally on everything that happened before it.
+
+\begin{proof}
+The preparation of the actor is exhausted with probability at most $2^{-\mathsf b^2}$ (\Cref{sec:g-quantum}); assume that it is not.
+
+\emph{After the point measurement.} Write $x^{(0)}=x$ and $x^{(1)}=x'$. After step~2 up to the measurement, the point register is back to zeros, and the group register, the trial qubit and the third register are in the state
+\[
+(2|\mathbb G|)^{-1/2}\sum_{\mathfrak g\in\mathbb G}\sum_{\beta\in\{0,1\}}\ket{\mathfrak g}\ket\beta\ket{\mathfrak g\star x^{(\beta)}} .
+\] Let $\hat y$ be the measured point. For each $\beta$ exactly one $\mathfrak g_\beta$ has $\mathfrak g_\beta\star x^{(\beta)}=\hat y$; as $\mathfrak g\star x'=(\mathfrak g+\mathfrak c)\star x$, $\mathfrak g_1=\mathfrak g_0-\mathfrak c$. So the group register and the trial qubit are left in $(\ket{\mathfrak g_0}\ket0+\ket{\mathfrak g_0-\mathfrak c}\ket1)/\sqrt2$.
+
+\emph{Eigenvectors.} For $\xi\in\mathbb G$ let $\ket{\upsilon_\xi}=|\mathbb G|^{-1/2}\sum_{\mathfrak g\in\mathbb G}\mathrm e^{2\pi\mathrm i\xi\mathfrak g/|\mathbb G|}\ket{\mathfrak g}$. These vectors are orthonormal, $\ket{\mathfrak g}=|\mathbb G|^{-1/2}\sum_\xi\mathrm e^{-2\pi\mathrm i\xi\mathfrak g/|\mathbb G|}\ket{\upsilon_\xi}$, and the translation $\ket{\mathfrak g}\mapsto\ket{\res{\mathfrak g-\mathfrak c'}{|\mathbb G|}}$ maps $\ket{\upsilon_\xi}$ to $\mathrm e^{2\pi\mathrm i\xi\mathfrak c'/|\mathbb G|}\ket{\upsilon_\xi}$. Expanding both basis states,
+\[
+\frac{\ket{\mathfrak g_0}\ket0+\ket{\mathfrak g_0-\mathfrak c}\ket1}{\sqrt2}=\frac1{\sqrt{|\mathbb G|}}\sum_{\xi\in\mathbb G}\mathrm e^{-2\pi\mathrm i\xi\mathfrak g_0/|\mathbb G|}\ket{\upsilon_\xi}\otimes\ket{+_{\xi\mathfrak c/|\mathbb G|}} .
+\]
+
+\emph{The tests.} A test with constant $\res{2^i}{|\mathbb G|}$ acts on $\ket{\upsilon_\xi}$ and its control as on an eigenvector with phase $\phi_i(\xi)\equiv2^i\xi/|\mathbb G|$ (\Cref{sec:g-quantum}): each outcome multiplies $\ket{\upsilon_\xi}$ by an amplitude whose squared modulus is the probability of that outcome on such an eigenvector, and leaves the trial qubit alone. For a sequence $\mathbf w$ of outcomes of all tests, the unnormalized state is therefore $|\mathbb G|^{-1/2}\sum_\xi\mathrm e^{-2\pi\mathrm i\xi\mathfrak g_0/|\mathbb G|}A_{\mathbf w}(\xi)\ket{\upsilon_\xi}\otimes\ket{+_{\xi\mathfrak c/|\mathbb G|}}$, where $A_{\mathbf w}(\xi)$ is the product of the amplitudes. Discarding the group register removes the cross terms, since the $\ket{\upsilon_\xi}$ are orthonormal; the outcomes and the trial qubit are left in $\sum_{\mathbf w}\sum_\xi|\mathbb G|^{-1}|A_{\mathbf w}(\xi)|^2\ket{\mathbf w}\!\bra{\mathbf w}\otimes\ket{+_{\xi\mathfrak c/|\mathbb G|}}\!\bra{+_{\xi\mathfrak c/|\mathbb G|}}$. Here $|A_{\mathbf w}(\xi)|^2$ is the probability of $\mathbf w$ when the tests are independent and each scores with mean $\cos2\pi\phi_i(\xi)$ or $\sin2\pi\phi_i(\xi)$. As $\hat\xi$ is a function of $\mathbf w$, this is the claimed form, with $\mathsf p(\cdot\mid\xi)$ the law of $\hat\xi$ under these independent tests.
+
+\emph{The estimate.} Under this law, each of the $2(\mathsf b+1)$ means is a mean of $2^{18}(\mathsf b+1)^2$ independent scores in $[-1,1]$, so by \Cref{lem:hoeffding} (with $\mathsf k=2^{18}(\mathsf b+1)^2$, $\mathsf L=2$ and $\mathfrak d=\mathsf k/32$) it differs from its mean by at least $1/32$ with probability at most $2\exp(-\mathsf k/2048)=2\mathrm e^{-128(\mathsf b+1)^2}$. Outside these $2(\mathsf b+1)$ events, $\hat\xi=\xi$ by \Cref{lem:g-estimate}.
+\end{proof}
+
+\subsection{Phase sampling and phase fusion}\label{sec:g-fusion}
+
+The CNOT gate and a measurement add or subtract two phases; this is the combination step of Kuperberg's algorithm \cite[Section~3]{kuperberg05}, used here to add the phases of the monomials of a polynomial.
+
+\begin{lemma}[Phase fusion]\label{lem:g-cnot}\leanref{lem:g-cnot}
+Let two qubits be in the state $\ket{+_{\phi'}}\otimes\ket{+_\phi}$. Apply a CNOT gate with the first as control and the second as target, and measure the second in the computational basis, with outcome $\mathsf z$. Then $\mathsf z$ is uniform in $\{0,1\}$, and the first qubit is left in the state $\ket{+_{\phi'+(-1)^{\mathsf z}\phi}}$.
+\end{lemma}
+
+\begin{proof}
+The two qubits are in the state $\frac12\sum_{\beta,\beta'\in\{0,1\}}\mathrm e^{2\pi\mathrm i(\beta\phi'+\beta'\phi)}\ket\beta\ket{\beta'}$, and the CNOT gate maps $\ket\beta\ket{\beta'}$ to $\ket\beta\ket{\beta\oplus\beta'}$. The part with target $\ket0$ is $\frac12(\ket0+\mathrm e^{2\pi\mathrm i(\phi'+\phi)}\ket1)\ket0$, and the part with target $\ket1$ is $\frac12\mathrm e^{2\pi\mathrm i\phi}(\ket0+\mathrm e^{2\pi\mathrm i(\phi'-\phi)}\ket1)\ket1$. Each has squared norm $1/2$, which proves the claim.
+\end{proof}
+
+A polynomial with rational coefficients is put into a phase one monomial at a time. For a monomial with coefficient $\psi$, the procedure fuses trials of its pair whose labels move a running sum $\varsigma$ of signed labels towards $|\mathbb G|\psi$: a trial is kept only if adding its label would put $\varsigma/|\mathbb G|$ within a small distance of $\psi$, and its fusion then adds the label with a fair random sign. The term ends when the sign is positive; otherwise the running sum has moved and the next kept trial aims at the remaining distance.
+
+\begin{construction}[Phase sampling and fusion]\label{cons:g-phase}\leanref{cons:g-phase}
+The procedure \textbf{Phase} receives a valid description, integers $J\ge1$ and $v\ge2$, a list of $\mathsf m\le J$ pairs $(x_k,x'_k)$ of points, $k=1,\dots,\mathsf m$, and rational numbers $\psi_1,\dots,\psi_{\mathsf m}\in[0,1)$. It outputs an element $\bar\xi\in\mathbb G$, the \emph{header}, and one qubit, the \emph{accumulator}, or it \emph{fails}. It uses fresh qubits and coins, and for each coherent action the circuit $\mathsf V_{\mathfrak r}$ of a fresh uniform tape $\mathfrak r$ (\Cref{lem:g-implement}).
+\begin{enumerate}
+\item Prepare the accumulator in the state $\ket+$, and set $\bar\xi=0$.
+\item For each $k=1,\dots,\mathsf m$ with $\psi_k\ne0$, in this order (the \emph{term} $k$), set the \emph{running sum} $\varsigma=0\in\mathbb G$ and repeat the following steps, at most $2^{21}J(v^2+1)$ times in all for this term; if the term has not ended by then, fail.
+\begin{enumerate}[label=(\alph*)]
+\item Make a trial on $(x_k,x'_k)$; if it fails, fail. Let $\hat\xi$ be its estimate.
+\item \emph{Filter.} If $\circdist{(\varsigma+\hat\xi)/|\mathbb G|-\psi_k}>2^{-14}/J+1/|\mathbb G|$, discard the trial qubit and make the next trial.
+\item \emph{Fusion.} Otherwise apply a CNOT gate with the accumulator as control and the trial qubit as target, and measure the trial qubit, with outcome $\mathsf z$. Add $(-1)^{\mathsf z}\hat\xi$ to $\bar\xi$ and to $\varsigma$, in $\mathbb G$. If $\mathsf z=0$, the term ends.
+\end{enumerate}
+\item Output $\bar\xi$ and the accumulator.
+\end{enumerate}
+\end{construction}
+
+The filter is decided exactly by integer arithmetic: for $\psi_k=\mathsf n/\mathsf d$ with integers $0\le\mathsf n<\mathsf d$, let $\mathfrak h=\res{\mathsf d(\varsigma+\hat\xi)-|\mathbb G|\mathsf n}{|\mathbb G|\mathsf d}$; the trial passes if and only if $2^{14}J\min(\mathfrak h,|\mathbb G|\mathsf d-\mathfrak h)\le|\mathbb G|\mathsf d+2^{14}J\mathsf d$. If every $\psi_k$ is $0$, \textbf{Phase} returns $\bar\xi=0$ and the accumulator in the state $\ket+$.
+
+\paragraph{Cost.} A run of \textbf{Phase} makes at most $\mathsf m\cdot2^{21}J(v^2+1)\le2^{21}J^2(v^2+1)$ trials. A trial makes at most $\mathsf b^2$ preparations, one coherent action and $2^{19}(\mathsf b+1)^3$ tests, each with a reversible arithmetic circuit of size polynomial in $\mathsf b$, and classical work polynomial in $\mathsf b$; a filter and an update take time polynomial in $\mathsf b$, $\log J$ and the bit length of $\psi_k$. As $\mathsf{Coh}$ runs in time polynomial in $\mathsf b$, a run of \textbf{Phase} takes time polynomial in $\mathsf b$, $J$, $v$ and the bit lengths of the $\psi_k$.
+
+The next lemma follows the phase of the accumulator through a run in which every label is found. It describes the trials through their labels, as \Cref{lem:g-label} allows.
+
+\begin{lemma}[The accumulator]\label{lem:g-accumulator}\leanref{lem:g-accumulator}
+Let $\mathfrak a\in\mathbb G$, and consider a run of \textbf{Phase} on $\mathsf m$ pairs, the $k$-th with hidden shift $\mathfrak a+\beta_k$ for a bit $\beta_k$, with the exact coherent action, in which each trial that does not fail has a label $\xi\in\mathbb G$ and its trial qubit in the state $\ket{+_{\xi(\mathfrak a+\beta_k)/|\mathbb G|}}$, in tensor product with all other registers (\Cref{lem:g-label}). Let $\varsigma_k$ be the running sum of term $k$ ($0$ before the term starts, and for $\psi_k=0$). As long as no trial has failed and every estimate equals its label, the accumulator is in the state $\ket{+_\phi}$, in tensor product with all other registers, with $\phi\equiv\bar\xi\mathfrak a/|\mathbb G|+\sum_k\beta_k\varsigma_k/|\mathbb G|\pmod1$, all products in $\Z_{|\mathbb G|}$. If moreover every term ends, then
+\[
+\phi\equiv\bar\xi\mathfrak a/|\mathbb G|+\sum_{k=1}^{\mathsf m}\psi_k\beta_k+\zeta\pmod1\qquad\text{for some }|\zeta|\le\mathsf m\big(2^{-14}/J+1/|\mathbb G|\big).
+\]
+\end{lemma}
+
+\begin{proof}
+The claim on $\phi$ holds at the start. A fusion in term $k$ of a trial with label $\xi=\hat\xi$ adds $(-1)^{\mathsf z}\xi(\mathfrak a+\beta_k)/|\mathbb G|$ to the phase by \Cref{lem:g-cnot}, and $(-1)^{\mathsf z}\xi$ to $\bar\xi$ and to $\varsigma_k$; since $(-1)^{\mathsf z}\xi(\mathfrak a+\beta_k)=(-1)^{\mathsf z}\xi\mathfrak a+\beta_k(-1)^{\mathsf z}\xi$ in $\Z_{|\mathbb G|}$, the claim persists. A term ends with a kept trial and $\mathsf z=0$, so its final running sum passed the filter: $\varsigma_k/|\mathbb G|\equiv\psi_k+\zeta_k$ with $|\zeta_k|\le2^{-14}/J+1/|\mathbb G|$. If every term ends, the final phase is as claimed with $\zeta=\sum_k\beta_k\zeta_k$, so $|\zeta|\le\mathsf m(2^{-14}/J+1/|\mathbb G|)$.
+\end{proof}
+
+\begin{lemma}[Phase sampling and fusion]\label{lem:g-phase}\leanref{lem:g-phase}
+Let $J\ge1$ and $v\ge2$ be integers with $J\le2^v$ and $\mathsf b\ge v^4+8$, and suppose that the bound of \Cref{def:g-action}(e) holds at $\mathsf b$. Let $\mathfrak a\in\mathbb G$, and run \textbf{Phase} on $\mathsf m\le J$ pairs, the $k$-th with hidden shift $\mathfrak a+\beta_k$ for a bit $\beta_k$, and on rationals $\psi_k\in[0,1)$. Then the joint state of its output is $(1-\mathsf p)\varrho_0+\mathsf p\varrho_1$, where $\mathsf p\le0.005$, $\varrho_1$ is some state (which includes failure), and $\varrho_0$ is a mixture of states $\ket{\bar\xi}\!\bra{\bar\xi}\otimes\ket{+_\phi}\!\bra{+_\phi}$ with $\bar\xi\in\mathbb G$ and
+\[
+\phi\equiv\bar\xi\mathfrak a/|\mathbb G|+\sum_{k=1}^{\mathsf m}\psi_k\beta_k+\zeta\pmod1\qquad\text{for some }|\zeta|\le2^{-14}+J/|\mathbb G|,
+\]
+where $\bar\xi\mathfrak a$ is computed in $\Z_{|\mathbb G|}$. \textbf{Phase} makes at most $2^{21}J^2(v^2+1)$ trials, and it runs in time polynomial in $\mathsf b$, $J$, $v$ and the bit lengths of the $\psi_k$.
+\end{lemma}
+
+The probabilities are over the coins and measurements of \textbf{Phase} alone, for fixed pairs and coefficients; so the lemma also holds conditionally on any history that fixes them. Nothing is assumed of the header, which may depend on all the labels.
+
+\begin{proof}
+Let $\mathsf M=2^{21}J^2(v^2+1)$; a run makes at most $\mathsf m\cdot2^{21}J(v^2+1)\le\mathsf M$ trials, each with one coherent action. In each trial the coherent action receives a state in the span of \Cref{lem:g-implement}(a), since the group register holds the uniform actor and the point register holds $x_k$ or $x'_k$. By \Cref{lem:g-implement}(b), the output state is $(1-\mathsf p_1)\varrho+\mathsf p_1\varrho'$ with $\mathsf p_1\le\mathsf M\cdot2^{-\mathsf b^2}$, where $\varrho$ is the output state with the exact coherent action. From now on the coherent action is exact.
+
+\emph{Trials through their labels.} By \Cref{lem:g-label}, a trial of term $k$, whose pair has hidden shift $\mathfrak a+\beta_k$, fails with probability at most $2^{-\mathsf b^2}$; otherwise, given everything before it, its label $\xi$ is uniform, its qubit is $\ket{+_{\xi(\mathfrak a+\beta_k)/|\mathbb G|}}$ given $\xi$, and $\hat\xi\ne\xi$ with probability at most $\varepsilon=4(\mathsf b+1)\mathrm e^{-128(\mathsf b+1)^2}$. By linearity, and because each trial acts on fresh registers in tensor product with the rest, the output of the run is the average over an ensemble in which each label is uniform and independent of everything before it: we carry the label of each trial, the index $\xi$ of the decomposition in \Cref{lem:g-label}, as a classical value in an extra register that no operation of \textbf{Phase} touches, and trace these registers out at the end. Call a trial \emph{bad} if it fails or $\hat\xi\ne\xi$, and let $\mathsf B$ be the event, in this extended process, that some trial is bad or some term reaches its cap. Then $\varrho=(1-\mathsf p_2)\varrho_0+\mathsf p_2\varrho'_1$ with $\mathsf p_2=\Pr[\mathsf B]$, where $\varrho_0$ is the output state given the complement of $\mathsf B$. We show that $\varrho_0$ has the claimed form and bound $\mathsf p_2$.
+
+\emph{The phase.} Outside $\mathsf B$ every term ends, so by \Cref{lem:g-accumulator} the accumulator is $\ket{+_\phi}$ with $\phi$ as claimed and $|\zeta|\le\mathsf m(2^{-14}/J+1/|\mathbb G|)\le2^{-14}+J/|\mathbb G|$, as $\mathsf m\le J$.
+
+\emph{The caps.} Couple the run with one in which every estimate equals its label and no trial fails; the two agree up to the first bad trial. In the coupled run, a trial of term $k$ has a uniform label given everything before it; it passes the filter for every label $\xi$ with $(\varsigma+\xi)/|\mathbb G|$ in a closed arc of length $2^{-14}/J+1/|\mathbb G|$ starting at $\psi_k$, that is, for at least $\lfloor|\mathbb G|\cdot2^{-14}/J+1\rfloor\ge|\mathbb G|\cdot2^{-14}/J$ labels, and then $\mathsf z=0$ with probability $1/2$, by \Cref{lem:g-cnot}. So each trial ends the term with probability at least $2^{-15}/J$ given everything before it, and the term reaches its cap with probability at most $(1-2^{-15}/J)^{2^{21}J(v^2+1)}\le\mathrm e^{-64(v^2+1)}$.
+
+\emph{The total.} A union bound over the at most $\mathsf M$ trials and the at most $J$ terms gives $\mathsf p_2\le\mathsf M(2^{-\mathsf b^2}+\varepsilon)+J\mathrm e^{-64(v^2+1)}$. Since $J\le2^v$, $v\ge2$ and $\mathsf b\ge v^4+8$, we have $\mathsf M\le2^{21+2v}(v^2+1)\le2^{21+4v}\le2^{2\mathsf b}$, $\varepsilon\le2^{-\mathsf b^2}$ and $\mathsf b\ge24$; so the output state is $(1-\mathsf p)\varrho_0+\mathsf p\varrho_1$ with $\mathsf p\le\mathsf p_1+\mathsf p_2\le3\cdot2^{2\mathsf b-\mathsf b^2}+2^v\mathrm e^{-64(v^2+1)}<0.005$.
+
+\emph{Cost.} The bounds on the trials and on the time were counted after \Cref{cons:g-phase}.
+\end{proof}
+

@@ -1,0 +1,260 @@
+\section{The levelled scheme}\label{sec:p1-levelled}
+
+This section assembles the levelled scheme and proves that it is correct, compact and efficient (\Cref{thm:levelled-correct}); \Cref{sec:p1-security} proves that it is secure. The slot polynomials of \Cref{sec:p1-gates} are not applied to the operands directly: to compute a gate, the evaluator runs through $\Gamma$ transition keys a Boolean circuit that decrypts the operands exactly and applies the gate, so the phase error restarts at every layer, as in Gentry's bootstrapping \cite[Theorem~4.2.1]{gentry09thesis}; majorities over lanes absorb the reads that leave their intervals, as the boosters of Bogdanov and Lee \cite[Definition~5.3]{bl11} do. Two decryption exponents appear: the transition keys mask the bits of $D^{(Q)}_N$, which the reads of \Cref{sec:p1-read} need, while the decryption circuit takes as its inputs encryptions of the bits of the ordinary exponent $D_{M_\iota}$ of a boundary modulus (\Cref{lem:dec-circuit}), which the evaluation key publishes once per layer (the closed scheme of \Cref{sec:p1-cycle} uses the bits of $D^{(Q)}_N$ for both).
+
+In \Cref{sec:p1-levelled-params} we fix the parameters and the parameter tests, and show for which exponents they exist (\Cref{lem:window}) and that the tests fail for only finitely many $\lambda$ (\Cref{lem:param-asymptotics}). \Cref{sec:p1-levelled-scheme} gives the Boolean decryption circuit (\Cref{lem:dec-circuit}) and the scheme (\Cref{cons:levelled}). \Cref{sec:p1-levelled-correct} proves correctness for one lane (\Cref{lem:one-lane}), for a whole evaluation (\Cref{lem:lanes}) and over key generation (\Cref{thm:levelled-correct}), and counts the running time (\Cref{lem:efficiency}).
+
+\subsection{Parameters and parameter tests}\label{sec:p1-levelled-params}
+
+All sizes are functions of $\lambda$, through the integer $v=\lceil\log(\lambda+2)\rceil$, and of three exponents: $\theta$ sets the length of the Paillier primes, $\alpha$ the dimension of LPN, and $\delta'$ the replacement rate of the masks. \Cref{tab:p1-requirements} says what each requirement on the template and the parameters is for.
+
+\begin{table}[htp]
+\centering
+\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.33\textwidth}p{0.45\textwidth}@{}}
+\toprule
+Requirement & Parameters & Purpose\\
+\midrule
+Dictionary size & $\alpha(1-\delta')<2$; degree bound $g_r$; test~(7) & the read of a mask of weight at most $w_r$ has degree $O(\sqrt{w_r}(\log\log\lambda)^{3/2})$, so $J\le2^v<2(\lambda+2)$: a transition key holds $J$ encryptions, and a slot computes $J$ coefficients (\Cref{lem:admissible}, \Cref{lem:param-asymptotics})\\
+Hardness margin & $\theta\epsD>1$; $\alpha\epsL>1$ & $(2t-2)^{\epsD}$ and $n_r^{\epsL}$ grow faster than $\log\lambda$, so DCR and LPN apply to the reductions, of polynomial size (\Cref{lem:param-asymptotics}(c), \Cref{lem:paillier-hybrid,lem:mask-hybrid})\\
+Security of the masks & $\alpha\ge\theta$ and test~(5); $\delta'\le\delta$, the power of two $\tau_r$ and test~(6); $\alpha(1-\delta)>1$; test~(4) & the $4t$ rows of $\bA_r$ fit into one syndrome; the masks are at least as noisy as the LPN noise and samplable from fair coins; their expected weight grows faster than $\log\lambda$, so the weight cap fails with negligible probability; each dimension is used with one prime (\Cref{lem:mask-hybrid}, \Cref{rem:lpn-forms}, \Cref{app:amplification})\\
+Read failure & half-width $W_r$; test~(10) & a lifted read leaves its interval with probability below $2/\Xi$, and the lift coins of a lane are exact except with probability below $1/4096$; so one lane fails with probability below $1/2048$ (\Cref{lem:interval-failure,lem:one-lane})\\
+Rounding error & $\theta\ge1$; $\Gamma$ and $B_0$; test~(9) & the moduli are long enough that the phase error, which the rounding in each slot starts and each NAND slot multiplies by about $4K$, stays at most $1/32$ for $\Gamma$ levels (\Cref{lem:recurrence})\\
+Amplification & $33$ selections per operand; lane counts $\nu_L$ and $\nu$ & majorities keep the bundles good, with $\Theta(L+\log^2\lambda)$ lanes inside the circuit and $\Theta(\log^2\lambda)$ at the output, so that, for a well-formed key, an evaluation fails with probability $2^{-\Omega(\log^2\lambda)}$ (\Cref{lem:lanes}, \Cref{thm:levelled-correct})\\
+\bottomrule
+\end{tabular}
+\caption{What the requirements on the template and the parameters of Part~I are for (\Cref{def:params,def:setup-tests}). The paragraph after \Cref{def:setup-tests} gives the role of each test.}
+\label{tab:p1-requirements}
+\end{table}
+
+\begin{definition}[Parameters]\label{def:params}\leanref{def:params}
+Let $0<\delta<1$ and $\epsD,\epsL>0$. A \emph{template} for $(\epsD,\delta,\epsL)$ is a triple $(\alpha,\theta,\delta')$ of rational numbers that satisfies the \emph{exponent conditions}
+\[
+\theta\ge1,\qquad\theta\epsD>1,\qquad\alpha\ge\theta,\qquad\alpha\epsL>1,\qquad0<\delta'\le\delta,\qquad\alpha(1-\delta)>1,\qquad\alpha(1-\delta')<2 .
+\]
+The parameters at a template and at $\lambda\ge0$ are the following, where $v=\lceil\log(\lambda+2)\rceil$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Moduli.} $t=\lceil v^{\theta}\rceil$. Moduli are products of two distinct primes in $[2^{t-1},2^t)$ (\Cref{sec:p1-setup}), and $N_*=2^{2t-2}$.
+\item \emph{CRT primes.} $K_*=2^{14}t^2$ and $\mathsf y=2^{\lceil\log(4096t^2)\rceil}$. The set $\Pset$ consists of the primes in $[\mathsf y,2\mathsf y)$, taken in increasing order until their product exceeds $2^{4t(4t+\lceil\log(K_*+1)\rceil)}$ (all of them if it never does); $K=|\Pset|$ and $Q=\prod_{P\in\Pset}P$.
+\item \emph{Small primes.} $T=4t(2\mathsf y-2)$ and $\mathsf y'=2^{\lceil\log(128(64+\lceil\log(T+2)\rceil)^2)\rceil}$. The set $\Rset$ consists of the odd primes $3,5,7,\dots$ below $2\mathsf y'$, taken in increasing order until their product exceeds $T$ (all of them if it never does).
+\item \emph{Dimensions and masks.} $n_*=2^{\lceil\log(2\lceil v^{\alpha}\rceil)\rceil}$. For the prime $r\in\Rset$ that is the $i$-th smallest element of $\Rset$, counting from $i=0$ ($\Rset$ always contains $3$, so that $r=3$ has $i=0$): the LPN dimension $n_r=n_*+i$, the mask width $d_r=4n_r+1$, the replacement rate $\tau_r$, the least integral power of two that is at least $\frac r{r-1}n_r^{-\delta'}$, and the weight cap $w_r=\lceil2d_r\tau_r(1-1/r)\rceil$. Masks are drawn with the replacement-noise law $\Drep_{\tau_r}$ (\Cref{def:replacement-noise}). The indicator variables of the masks and their number $V=\sum_{r\in\Rset}d_r(r-1)$ are those of \Cref{sec:p1-read}.
+\item \emph{Lane circuits.} $\mathfrak f=\lceil\log(64(t+1))\rceil$, $\Lambda=16t^2+1$, $\Gamma=9\mathfrak f^3+1$ and $H=1201\,t\Lambda^3\Gamma$; $B_0=16(K_*+4)$.
+\item \emph{Reads.} Let $\Xi=2^{14}HK_*|\Rset|$. For $r\in\Rset$, the half-width is
+\[
+W_r=\frac{r-1}2+r\bigg\lceil\sqrt{\tfrac7{20}\,w_r\lceil\log\Xi\rceil}\,\bigg\rceil ,
+\]
+and the degree bound is $g_r=\min(4W_r,w_r,d_r)$. The dictionary $\mathcal I$ is that of \Cref{def:dictionary} for these $d_r$, $w_r$ and $g_r$, and $J=|\mathcal I|$.
+\item \emph{Lanes.} For a depth bound $L$, the number of internal lanes is $\nu_L=2^{\lceil\log(4096(L+v^2+1))\rceil}$, and the number of delivered lanes is $\nu=2^{\lceil\log(4096(v^2+1))\rceil}$.
+\end{enumerate}
+\end{definition}
+
+Every parameter except $\nu_L$ is a function of $\lambda$ alone, through $v$; none depends on a circuit. The transition keys of \Cref{def:transition-key} use $d_r$, $w_r$, $g_r$ and the dictionary as above. By the choice of $W_r$, $2(W_r-(r-1)/2)^2/(w_rr^2)\ge\frac7{10}\lceil\log\Xi\rceil$, so a lifted read with fresh coins violates its interval event with probability at most $2\mathrm e^{-\frac7{10}\lceil\log\Xi\rceil}<2\Xi^{-1}$ (\Cref{lem:interval-failure}; $\mathrm e^{7/10}>2$). Some choices need a reason. (The dimensions $n_r$ differ from prime to prime so that each dimension is used with exactly one prime: by test (4) below, $n_r<2n_*$, so $n_r$ determines $i$ and hence $r$; this is the form of the LPN assumption in \Cref{rem:lpn-forms}. The factor $2$ in $n_*$ gives $4t\le2n_r+1$ even when $\alpha=\theta$. The factor $r/(r-1)$ in $\tau_r$ makes $\tau_r$ at least the replacement rate $rn_r^{-\delta}/(r-1)$ of the noise of \Cref{asm:lpn}, as $\delta'\le\delta$; and $w_r$ is twice the expected weight $(1-1/r)d_r\tau_r$ of a mask before the cap, rounded up, which a Chernoff bound turns into a negligible probability of exceeding it (\Cref{lem:mask-hybrid}). The power of two makes $\Drep_{\tau_r}$ samplable from fair coins.) When $\delta$ is rational one may take $\delta'=\delta$; a rational $\delta'<\delta$ is needed only when $\delta$ is irrational. For example, $(\alpha,\theta,\delta')=(9/2,4,3/5)$ is a template for $(\epsD,\delta,\epsL)=(3/10,3/5,3/10)$: here $\theta\epsD=6/5$, $\alpha\epsL=27/20$ and $\alpha(1-\delta)=9/5$. We call it the \emph{example template}.
+
+\begin{definition}[Parameter tests]\label{def:setup-tests}\leanref{def:setup-tests}
+The \emph{parameter tests} at $\lambda$ are the following ten inequalities between the parameters of \Cref{def:params}.
+\begin{enumerate}[label=(\arabic*)]
+\item $t\ge64$.
+\item $K_*<2^{t-1}$.
+\item The product of the primes of $\Pset$ exceeds $2^{4t(4t+\lceil\log(K_*+1)\rceil)}$, and the product of the primes of $\Rset$ exceeds $T$.
+\item $|\Rset|<n_*$.
+\item $4t\le2n_r+1$ for every $r\in\Rset$.
+\item $\tau_r<1/8$ for every $r\in\Rset$.
+\item $\sum_{r\in\Rset}g_r\big\lceil\log\big(3d_r(r-1)/g_r\big)\big\rceil\le\lceil\log(\lambda+2)\rceil$.
+\item $K_*/N_*^2<1/8$.
+\item $K_*<N_*$ and $(\Gamma+1)\lceil\log(B_0+1)\rceil+\lceil\log(J+K_*^2+2)\rceil+6\le2t-2$.
+\item $3HK_*V\,2^{-t^2}<1/4096$.
+\end{enumerate}
+\end{definition}
+
+The tests depend on $\lambda$ and the template, and not on a depth bound; the algorithms compute them before anything else, in this order, and stop at the first that fails (\Cref{lem:efficiency}). Tests (1)-(3) make the parameters admissible for \Cref{sec:p1-setup,sec:p1-read,sec:p1-gates} (\Cref{lem:admissible}); test (3) in fact follows from test (1) (\Cref{lem:prime-counts}). Tests (4)-(6) serve the security proof: (4) for the one-prime-per-dimension form above, (5) to fit the $4t$ rows of $\bA_r$ into the first $2n_r+1$ rows of a syndrome, and (6) to sample $\Drep_{\tau_r}$ and to bound the noise in the amplification. Test (7) bounds the number $J$ of monomials (\Cref{lem:admissible}); test (9) is the precision condition of the error recurrence (\Cref{lem:recurrence}); test (8), which follows from test (2), records the bound $K/N_*^2<1/8$ used in its proof; and test (10) bounds the capped samplers of one lane (\Cref{lem:one-lane}), with room for the additional reads of the closed lane (\Cref{sec:p1-cycle}). The tests fail for only finitely many $\lambda$ (\Cref{lem:param-asymptotics}), but these are not few.
+
+\begin{remark}[Galactic parameters]\label{rem:galactic}\leanref{rem:galactic}
+At the example template, test (7) fails, and the scheme therefore sends bits in the clear, at every $\lambda$ with $\lceil\log(\lambda+2)\rceil<v_1$, where $\log v_1=400.17\ldots$ (roughly, for $\log\log\lambda<400$), and all ten tests pass at $\lceil\log(\lambda+2)\rceil=v_1$; above $v_1$ they fail again on some intervals, since $n_*$ and the rates $\tau_r$ are rounded to powers of two (we determined, for every integer value of $\lceil\log(\lambda+2)\rceil$ up to $2^{420}$, whether the tests pass, by the method below, with exact integer arithmetic, and tests (3), (9) and (10) through \Cref{lem:prime-counts}, the bound on $J$ of \Cref{lem:admissible} and bit lengths). The method is interval bisection with monotone bounds: on an interval of values of $\lceil\log(\lambda+2)\rceil$ on which $n_*$ is constant, each side of each test is bounded by monotone functions of $\lceil\log(\lambda+2)\rceil$ evaluated at the two ends. An interval is decided as a whole if these bounds show that all ten tests pass throughout it, or that test (7) fails throughout it; any other interval is halved, down to single values, which are decided exactly. The value $v_1$ and the intervals above it on which a test fails, up to $2^{420}$, were computed by the script \texttt{v2\_threshold\_p1.py} in the repository \repourl.
+\end{remark}
+
+\begin{lemma}[Admissibility]\label{lem:admissible}\leanref{lem:admissible}
+For every $\lambda$, $J\le2^{\sum_{r\in\Rset}g_r\lceil\log(3d_r(r-1)/g_r)\rceil}$. If the parameter tests pass at $\lambda$, then the parameters of \Cref{def:params} are admissible (\Cref{def:transition-params}), every prime of $\Pset$ is less than $K_*$, and $J\le2^{\lceil\log(\lambda+2)\rceil}<2(\lambda+2)$.
+\end{lemma}
+
+\begin{proof}
+For the bound on $J$, fix $r\in\Rset$ and write $V_r=d_r(r-1)$ and $g=g_r$. Then $1\le g\le d_r\le {V_r}$, since $d_r\ge1$, $W_r\ge1$ and $w_r\ge1$ (as $\tau_r>0$). Choosing $j$ distinct coordinates of a vector in $\F_r^{d_r}$ and a non-zero element of $\F_r$ for each is one way of choosing $j$ of the $V_r$ indicator variables of $r$, so
+\begin{align*}
+\sum_{j=0}^{g}\binom{d_r}j(r-1)^j\le\sum_{j=0}^{g}\binom {V_r}j
+&\le\sum_{j=0}^{V_r}\binom {V_r}j\Big(\frac g{V_r}\Big)^{j-g} &&\big((g/V_r)^{j-g}\ge1\text{ for }j\le g\big)\\
+&=\Big(\frac {V_r}g\Big)^g\Big(1+\frac g{V_r}\Big)^{V_r}\le\Big(\frac{\mathrm eV_r}g\Big)^g &&(1+g/V_r\le\mathrm e^{g/V_r})\\
+&\le2^{g\lceil\log(3V_r/g)\rceil} . &&(\mathrm e<3)
+\end{align*}
+By \Cref{lem:dictionary-count}, $J$ is the product over $r\in\Rset$ of the left-hand sides, which proves the first claim.
+
+Now let the parameter tests pass; we check the conditions (a)-(d) of \Cref{def:transition-params}. Condition (a) is test (1). For (b), $\mathsf y$ is a power of two with $4096t^2\le\mathsf y<8192t^2$, so every $P\in\Pset$ is less than $2\mathsf y<2^{14}t^2=K_*$; at most $\mathsf y/2$ of the integers in $[\mathsf y,2\mathsf y)$ are odd, so $K\le\mathsf y/2<\min\Pset$; $\Pset$ is non-empty and $Q>2^{4t(4t+\lceil\log(K_*+1)\rceil)}$ by test (3), and $K_*<2^{t-1}$ is test (2). For (c), $T=4t(2\mathsf y-2)\ge4t(\max\Pset-1)$, and $\prod_{r\in\Rset}r>T$ is test (3). For (d), $d_r\ge1$, $w_r\ge1$ and $W_r\ge(r-1)/2$ by definition, and the degree bound of \Cref{def:transition-params} is the $g_r$ of \Cref{def:params}. Finally, the first claim and test (7) give $J\le2^{\lceil\log(\lambda+2)\rceil}<2^{\log(\lambda+2)+1}=2(\lambda+2)$.
+\end{proof}
+
+In particular, whenever the parameter tests pass, every polynomial supported on the dictionary has at most $J<2(\lambda+2)$ monomials, and degree at most $\sum_{r\in\Rset}g_r$. The decryption polynomials and the polynomials $\Psi$ of the slots (\Cref{def:decryption-poly,def:slot}) need not be supported on the dictionary, but at every admissible mask each of them, say $\mathfrak F$, agrees with its restriction $\sum_{I\in\mathcal I}\hat{\mathfrak F}(I)z_I$ to the dictionary (\Cref{lem:poly}(b)), and these restrictions are all that the evaluator computes. The degree bound is $O(\log\lambda/\log\log\lambda)$, with a constant that depends on the template. Indeed, $2d_r\tau_r(1-1/r)\ge2d_rn_r^{-\delta'}\ge1$, so $g_r\le w_r\le4d_r\tau_r(1-1/r)$; and $\tau_r<\frac{2r}{r-1}n_r^{-\delta'}$; so $3d_r(r-1)/g_r\ge3r/(4\tau_r)>\frac38(r-1)n_r^{\delta'}\ge\frac34n_*^{\delta'}$. Each logarithm in test (7) is therefore greater than $\delta'\log n_*-1\ge\alpha\delta'\log\log\lambda-1$ (as $n_*\ge2\lceil\log(\lambda+2)\rceil^\alpha$), and test (7) gives $\sum_rg_r\le\lceil\log(\lambda+2)\rceil/(\alpha\delta'\log\log\lambda-1)$ once the denominator is positive.
+
+The next lemma says for which exponents a template exists; it is the source of the condition $\min(\epsD,\epsL)>(1-\delta)/2$ in \Cref{thm:p1-levelled}. The equivalence concerns templates as in \Cref{def:params}, whose sizes are powers of $\log\lambda$; we make no claim about other ways of choosing the parameters.
+
+\begin{lemma}[The exponent window]\label{lem:window}\leanref{lem:window}
+Let $0<\delta<1$ and $\epsD,\epsL>0$. A template for $(\epsD,\delta,\epsL)$ exists if and only if $\min(\epsD,\epsL)>(1-\delta)/2$. Moreover, if $\min(\epsD,\epsL)>(1-\delta)/2$, then rational numbers $\theta\ge1$ with $1/\epsD<\theta<2/(1-\delta)$ exist, and for each of them there are rational numbers $\alpha$ and $\delta'$ such that $(\alpha,\theta,\delta')$ is a template.
+\end{lemma}
+
+\begin{proof}
+Suppose first that $(\alpha,\theta,\delta')$ is a template. Since $\delta'\le\delta$, we have $\alpha(1-\delta)\le\alpha(1-\delta')<2$, that is, $1/\alpha>(1-\delta)/2$. The conditions $\alpha\epsL>1$ and $\theta\epsD>1$ with $\alpha\ge\theta$ give $\epsL>1/\alpha$ and $\epsD>1/\theta\ge1/\alpha$. Hence $\min(\epsD,\epsL)>(1-\delta)/2$.
+
+Conversely, suppose that $\min(\epsD,\epsL)>(1-\delta)/2$. Then $1/\epsD<2/(1-\delta)$ and $1<2/(1-\delta)$, so the rational numbers $\theta\ge1$ with $1/\epsD<\theta<2/(1-\delta)$ form the rational points of a non-empty interval. Fix one. Each of $\theta$, $1/(1-\delta)$ and $1/\epsL$ is less than $2/(1-\delta)$ (the last because $\epsL>(1-\delta)/2$), so there is a rational $\alpha$ with $\max(\theta,1/(1-\delta),1/\epsL)<\alpha<2/(1-\delta)$. Then $\alpha\ge\theta$, $\alpha\epsL>1$ and $1<\alpha(1-\delta)<2$. The last inequality gives $1-2/\alpha<\delta$, so there is a rational $\delta'$ with $\max(0,1-2/\alpha)<\delta'\le\delta$ (take $\delta'=\delta$ if $\delta$ is rational); it satisfies $\alpha(1-\delta')<2$. With $\theta\ge1$ and $\theta\epsD>1$, all exponent conditions hold.
+\end{proof}
+
+The next lemma gives the orders of the parameters and shows that the tests fail for only finitely many $\lambda$. Part (c) lists what the security proof needs: the four numerators grow faster than $\log\lambda$, and the small primes are within the range of \Cref{asm:lpn}. We prove it in \Cref{app:params}.
+
+\begin{lemma}[Asymptotics of the parameters]\label{lem:param-asymptotics}\leanref{lem:param-asymptotics}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$. As $\lambda\to\infty$, uniformly in $r\in\Rset$ (the constants implicit in (a) depend on the template, but not on $\lambda$ or $r$):
+\begin{enumerate}[label=(\alph*)]
+\item $t=\Theta(\log^\theta\lambda)$; $r=O(\log\log\lambda)$ and $|\Rset|=O(\log\log\lambda)$; $n_r=\Theta(\log^\alpha\lambda)$; $d_r\tau_r$ and $w_r$ are $\Theta(\log^{\alpha(1-\delta')}\lambda)$; $V=O(\log^\alpha\lambda\cdot(\log\log\lambda)^2)$; $W_r$ and $g_r$ are $O(\log^{\alpha(1-\delta')/2}\lambda\cdot(\log\log\lambda)^{3/2})$; and $\Gamma\log(B_0+1)=O((\log\log\lambda)^4)$.
+\item Test (5) passes for every $\lambda$, test (3) for every $\lambda$ at which test (1) passes, and all ten parameter tests pass for all sufficiently large $\lambda$.
+\item $(2t-2)^{\epsD}/\log\lambda$, $n_r/\log\lambda$, $n_r^{\epsL}/\log\lambda$ and $d_r\tau_r/\log\lambda$ tend to infinity, and $r\le\log^2n_r$ for all sufficiently large $\lambda$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{The scheme}\label{sec:p1-levelled-scheme}
+
+\paragraph{Setup.} The Boolean circuits that the scheme evaluates homomorphically are circuits with $\Gamma$ levels in the sense of \Cref{def:slot}: every gate at level $h+1$ is a NAND or an identity of wires at level $h$, or a constant, so that it can be computed by one slot through one transition key. Such a circuit is run slot by slot along a chain of $\Gamma$ transition keys (\Cref{def:slot}). Its \emph{gate count} is its number of gates, not counting the input wires; it is the number of slots of a run.
+
+\paragraph{The decryption circuit.} The circuit that a lane runs decrypts every selected operand exactly. Decryption under $N$ selects, by the bits of the exponent, some of the public numbers $c_i=\res{c^{2^i}}{N^2}$ and tests their product. We state the circuit for arbitrary public numbers $c_i$, since \Cref{sec:p1-cycle} uses it with other ones.
+
+\begin{lemma}[The decryption circuit]\label{lem:dec-circuit}\leanref{lem:dec-circuit}
+Let $t\ge64$, and let $\Gamma$ and $H$ be as in \Cref{def:params}. Let $N$ be a modulus. For a list $\mathbf c=(c_0,\dots,c_{4t-1})$ of integers in $[0,N^2)$ and $\bx\in\{0,1\}^{4t}$, let $\mathrm{dec}_{N,\mathbf c}(\bx)=1$ if
+\[
+1+N\lceil N/4\rceil\le\Big[\prod_{i<4t}c_i^{x_i}\Big]_{N^2}\le1+N\lfloor3N/4\rfloor ,
+\]
+and $\mathrm{dec}_{N,\mathbf c}(\bx)=0$ otherwise.
+\begin{enumerate}[label=(\alph*)]
+\item If $c$ is a unit modulo $N^2$, $c_i=\res{c^{2^i}}{N^2}$ for $i<4t$, and $\bx$ is the vector of bits of $D_N$, then $\mathrm{dec}_{N,\mathbf c}(\bx)$ is the decoded bit of $c$.
+\item For all lists $\mathbf c^{(1)},\dots,\mathbf c^{(66)}$ as above, there is a circuit with $\Gamma$ levels (\Cref{def:slot}), $4t$ inputs and gate count at most $H$ that computes
+\[
+\bx\mapsto\NAND\Big(\mathrm{Maj}_{1\le\mathfrak l\le33}\,\mathrm{dec}_{N,\mathbf c^{(\mathfrak l)}}(\bx),\ \mathrm{Maj}_{34\le\mathfrak l\le66}\,\mathrm{dec}_{N,\mathbf c^{(\mathfrak l)}}(\bx)\Big),
+\]
+where $\mathrm{Maj}$ is the majority of $33$ bits, and one with the same bounds that computes $\bx\mapsto\mathrm{Maj}_{1\le\mathfrak l\le33}\,\mathrm{dec}_{N,\mathbf c^{(\mathfrak l)}}(\bx)$. Both can be computed from $N$ and the lists in time polynomial in $t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Let $\mu$ be the plaintext of $c$. Since $D_N=\sum_ix_i2^i$ and $c_i\equiv c^{2^i}$, \Cref{lem:paillier}(c) gives $\prod_ic_i^{x_i}\equiv c^{D_N}\equiv1+N\mu\pmod{N^2}$, and $0<1+N\mu<N^2$. So $\res{\prod_ic_i^{x_i}}{N^2}=1+N\mu$, which lies between $1+N\lceil N/4\rceil$ and $1+N\lfloor3N/4\rfloor$ exactly when $\lceil N/4\rceil\le\mu\le\lfloor3N/4\rfloor$, that is, when the decoded bit of $c$ is $1$. Part (b) is proved in \Cref{app:circuit}: the circuit is built from schoolbook products, carry-lookahead additions and comparisons with public constants, and \Cref{app:circuit} counts each component.
+\end{proof}
+
+\paragraph{The scheme.} A \emph{bundle} under a modulus $N$ is a list of integers in $[0,N^2)$, its \emph{lanes}; every bundle that the scheme produces has $1$, $\nu_L$ or $\nu$ lanes, all powers of two. An integer in $[0,N^2)$ is written with $4t$ bits, since $N^2<2^{4t}$.
+
+\begin{construction}[The levelled scheme]\label{cons:levelled}\leanref{cons:levelled}
+Fix a template and the parameters of \Cref{def:params}. Every algorithm receives $1^\lambda$, and first computes every parameter at $\lambda$ other than $\nu_L$, which depends on $L$, and the dictionary $\mathcal I$ (which $\KeyGen$ and $\Eval$ enumerate once the tests pass), and the parameter tests (\Cref{def:setup-tests}), as in \Cref{lem:efficiency}. Only $\Eval$ also computes $\nu_L$, and only after two tests, in this order: if a parameter test fails, it outputs as on the clear branch below; if its evaluation key is the dummy $\evk=0$ of step~1 of $\KeyGen$, it outputs as specified there. On any other evaluation key, that of a well-formed key (\Cref{sec:p1-levelled-correct}), it then reads $L$ from the key and computes $\nu_L$.
+
+\textbf{Clear branch.} If a parameter test fails, bits are sent and circuits evaluated in the clear: $\KeyGen$ outputs empty keys, $\Enc(\pk,b)=b$, $\Dec(\sk,b)=b$, and $\Eval$ on a circuit $C$ and words $b_1,\dots,b_\ell$ outputs $C$ applied to their first bits (the first bit of an empty word read as $0$). Otherwise, on the \emph{ordinary branch}, the algorithms are as follows; they draw all randomness with the samplers of \Cref{lem:samplers}, and every coin is fresh; a draw described below as uniform is uniform up to the caps of these samplers.
+
+\textbf{KeyGen.} On input $1^\lambda$ and $1^L$:
+\begin{enumerate}
+\item Sample independent moduli with the prime sampler: the \emph{boundary moduli} $M_0,\dots,M_L$ and, for each \emph{layer} $\iota<L$, the \emph{inner moduli} $N_{\iota,0},\dots,N_{\iota,\Gamma-1}$; put $N_{\iota,\Gamma}=M_{\iota+1}$. If a prime sampler is exhausted, output a \emph{dummy key}: $\pk=0$, $\evk=0$ and, as $\sk$, $2t$ zero bits. With a dummy key, $\Enc$ and $\Eval$ output $4t$ and $4t\nu$ zeros, and $\Dec$ outputs $0$.
+\item For each layer $\iota<L$, let $\bx^{(\iota)}\in\{0,1\}^{4t}$ be the bits of $D_{M_\iota}$, and compute the \emph{encrypted key bits} $\hat c_{\iota,i}=\Enc_{N_{\iota,0}}(\lfloor N_{\iota,0}/2\rfloor x^{(\iota)}_i)$ for $i<4t$.
+\item For each layer $\iota<L$ and each $h<\Gamma$, sample a transition key from $N_{\iota,h}$ to $N_{\iota,h+1}$ (\Cref{def:transition-key}) with fresh coins, so that, given the moduli, the transition keys are independent, as follows. Let $\bx$ be the vector of bits of $D^{(Q)}_{N_{\iota,h}}$. For each $r\in\Rset$, draw $\bA_r$ uniform in $\F_r^{4t\times d_r}$ and $\bff_r$ with independent coordinates of law $\Drep_{\tau_r}$, replace $\bff_r$ by $\mathbf 0$ if $\wt(\bff_r)>w_r$, and set $\by_r=\bA_r\bff_r+\bx$. Then compute $\Enc_{N_{\iota,h+1}}(z_I(\bff))$ for every $I\in\mathcal I$, in the order of \Cref{def:dictionary}.
+\item Output $\pk=M_0$; $\evk$, consisting of all moduli, the encrypted key bits and the public parts of the transition keys; and $\sk=(p,q)$, the factors of $M_L$.
+\end{enumerate}
+
+\textbf{Enc.} On input $\pk=M_0$ and a bit $b$, output the unit $\Enc_{M_0}(\lfloor M_0/2\rfloor b)$.
+
+\textbf{Eval.} On input $\evk$, other than the dummy $\evk=0$, from which it reads $L$ as the number of boundary moduli minus one, a circuit $C$ with $\ell$ inputs and depth at most $L$, and words $c_1,\dots,c_\ell$, it first replaces each $c_i$ by $\res{\tilde c_i}{M_0^2}$, where $\tilde c_i$ is the integer written by the first $4t$ bits of $c_i$ (a shorter word padded with zeros); an output of $\Enc$ is unchanged. Then:
+\begin{enumerate}
+\item \emph{Levelize.} Delete every gate from which there is no path to the output of $C$. Give every input wire of $C$ the layer $0$ and every remaining gate the largest number of gates on a path from an input wire to it, a layer between $1$ and $L$. Form the circuit $C'$ with layers $0,\dots,L$: its nodes are the input wires and the remaining gates of $C$, now called NAND nodes, and identity nodes. For every node $u$ that has a consumer more than one layer above it, add one chain of identity nodes from $u$, with one node at each layer strictly between $u$ and its highest consumer, and let each consumer read the node one layer below it on the chain that starts at $u$ (this is $u$ itself for a consumer one layer above $u$). Extend the output of $C$ by a chain of identity nodes up to layer $L$; the top of the chain is the \emph{output node} $u_{\mathrm{out}}$. In $C'$, every node at a layer $\iota+1\ge1$ is a NAND or identity node whose operands lie at layer $\iota$.
+\item \emph{Bundles.} The bundle of the input wire $i$ is the single lane $c_i$. For $\iota=0,\dots,L-1$ and every node $u$ at layer $\iota+1$, the bundle of $u$ has $\nu$ lanes if $u=u_{\mathrm{out}}$ and $\nu_L$ lanes otherwise; each lane is an independent run of the procedure \textbf{Lane} below on the type of $u$ and the bundles of its operands, all under $M_\iota$.
+\item \emph{Output} the bundle of $u_{\mathrm{out}}$, a list of $\nu$ integers in $[0,M_L^2)$. If $L=0$, output $\nu$ copies of $\res{c_i}{M_0^2}$, where $c_i$ is the input that is the output of $C$.
+\end{enumerate}
+
+\textbf{Lane} (at layer $\iota+1$; a type, NAND or identity, and one or two operand bundles under $M_\iota$):
+\begin{enumerate}
+\item From each operand bundle, select $33$ lanes uniformly and independently, with replacement.
+\item For every selected lane $c$, compute $c_i=\res{c^{2^i}}{M_\iota^2}$ for $i<4t$. Form the circuit $\mathcal L$ of \Cref{lem:dec-circuit}(b) for $N=M_\iota$, the type, and these lists.
+\item Run $\mathcal L$ slot by slot (\Cref{def:slot}) along the transition keys of layer $\iota$, from $N_{\iota,0}$ to $N_{\iota,\Gamma}=M_{\iota+1}$, with the encrypted key bits $\hat c_{\iota,0},\dots,\hat c_{\iota,4t-1}$ as its input units and fresh coins at every read. Output the unit modulo $M_{\iota+1}^2$ of its output wire.
+\end{enumerate}
+
+\textbf{Dec.} On input $\sk=(p,q)$ and a list of $\nu$ integers in $[0,N^2)$, where $N=pq$: compute the decoded bit of every entry that is a unit modulo $N^2$, from $\res{c^{D_N}}{N^2}=1+N\mu$ (\Cref{lem:paillier}(c)), count every other entry as $0$, and output the majority of these $\nu$ bits, with ties going to $0$.
+\end{construction}
+
+\paragraph{One gate, step by step.} We follow one NAND node $u$ of $C'$ at layer $\iota+1$ through \Cref{cons:levelled}, on the ordinary branch and with a key that is not a dummy key; \Cref{fig:layer} shows the same steps. The operands of $u$ are bundles under the boundary modulus $M_\iota$, and each of the $\nu_L$ lanes of $u$ ($\nu$ if $u=u_{\mathrm{out}}$) is an independent run of \textbf{Lane}. A lane selects $33$ lanes of each operand bundle and forms from their powers the circuit $\mathcal L$ of \Cref{lem:dec-circuit}(b), which decodes each selected lane at the bits of the ordinary exponent $D_{M_\iota}$, takes one majority of $33$ per operand and applies NAND. The selected lanes are constants of $\mathcal L$; its only inputs are the bits $\bx^{(\iota)}$ of $D_{M_\iota}$, given as the encrypted key bits $\hat c_{\iota,i}$ under the first inner modulus $N_{\iota,0}$. The lane runs $\mathcal L$ slot by slot, computing level $h+1$ through the transition key from $N_{\iota,h}$ to $N_{\iota,h+1}$. In a slot of this level, each operand of the slot is a wire of $\mathcal L$, a unit under $N_{\iota,h}$; its decryption polynomial, read through the masked exponents $\by_r$ of the bits of $D^{(Q)}_{N_{\iota,h}}$, gives a bounded lift of its plaintext (\Cref{lem:bounded-lift}), if its reads satisfy their interval events, and the slot outputs a unit under $N_{\iota,h+1}$ (\Cref{def:slot}). So the transition keys mask the exponents $D^{(Q)}_N$ of the inner moduli $N=N_{\iota,h}$, $h<\Gamma$, and the evaluation key encrypts the bits of the ordinary exponents $D_{M_\iota}$ of the boundary moduli, $\iota<L$. After $\Gamma$ levels the output wire is a unit modulo $M_{\iota+1}^2$, as $N_{\iota,\Gamma}=M_{\iota+1}$: this is one lane of $u$. Along the lane, the phase error is at most $1/(2N_*)$ at the inputs $\hat c_{\iota,i}$, and at most $1/32$ at every level if every read satisfies its interval event (\Cref{lem:recurrence}). Given its selections, the lane has the decoded bit $\mathcal L(\bx^{(\iota)})$ except with probability below $1/2048$ (\Cref{lem:one-lane}); if at least $7/8$ of the lanes of each operand bundle have the operand's value as their decoded bit, it has the value of $u$ as its decoded bit except with probability at most $1/100$ (\Cref{lem:lanes}(a)), and the majorities over lanes absorb these failures (\Cref{lem:lanes}(b)). An identity node is the same with one operand bundle and the majority circuit of \Cref{lem:dec-circuit}(b). All nodes at layer $\iota+1$ use the same $\Gamma$ transition keys of layer $\iota$, with fresh coins. In the two other cases no gate is evaluated homomorphically: if a parameter test fails, $\Eval$ applies $C$ to the bits in the clear, and with a dummy key, which $\KeyGen$ outputs when a prime sampler is exhausted, it outputs $4t\nu$ zeros.
+
+For a well-formed key (\Cref{sec:p1-levelled-correct}), each secret is used in one place of the evaluation key, and these uses form an acyclic chain from $M_0$ to $M_L$ (\Cref{lem:chain}), along which \Cref{sec:p1-security} runs its hybrids; and an output of $\Eval$ consists of $\nu$ integers in $[0,M_L^2)$, written in exactly $4t\nu$ bits, for every depth bound, circuit, number of inputs and input words. With a dummy key it is $4t\nu$ zeros, and on the clear branch it is one bit.
+
+\subsection{Correctness, compactness and efficiency}\label{sec:p1-levelled-correct}
+
+The correctness proof has three tiers. Inside one lane, the run of the decryption circuit returns its value except with probability below $1/2048$ (\Cref{lem:one-lane}), by the lemmas of \Cref{sec:p1-read,sec:p1-gates}. Across the lanes of a node and the nodes of a circuit, $33$-sample majorities and the lanes-to-bundles lemma (\Cref{lem:lane-votes-generic}) make the evaluation correct except with probability $2^{-\Omega(\log^2\lambda)}$ (\Cref{lem:lanes}). Both hold for every fixed well-formed key (defined below), over the coins of $\Eval$. \Cref{thm:levelled-correct} adds the failures of the prime sampler.
+
+\paragraph{Well-formed keys.} Throughout, a \emph{well-formed key} is an output of $\KeyGen(1^\lambda,1^L)$ at a $\lambda$ at which the parameter tests pass, other than a dummy key. Let the key be well formed, whatever the capped samplers returned. Then every $M_\iota$ and $N_{\iota,h}$ is a modulus, and each $\hat c_{\iota,i}$ is a unit that encrypts $x^{(\iota)}_i$ with phase error at most $1/(2N_*)$ (\Cref{lem:paillier}(e)). Each transition key satisfies \Cref{def:transition-key}: the cap gives $\wt(\bff_r)\le w_r$, an exhausted field sampler returns $0$, which can only lower the weight of $\bff_r$, and an exhausted unit sampler returns $1$, which leaves the plaintext of an encryption unchanged (\Cref{lem:samplers}).
+
+\begin{lemma}[One lane]\label{lem:one-lane}\leanref{lem:one-lane}
+Suppose the parameter tests pass at $\lambda$. Let $N_0,\dots,N_\Gamma$ be moduli and, for each $h<\Gamma$, fix a transition key from $N_h$ to $N_{h+1}$. Let $\mathcal L$ be a circuit with $\Gamma$ levels, $4t$ inputs and gate count at most $H$, let $\bx\in\{0,1\}^{4t}$, and let $\hat c_0,\dots,\hat c_{4t-1}$ be units modulo $N_0^2$ such that $\hat c_i$ encrypts $x_i$ with phase error at most $1/(2N_*)$. Run $\mathcal L$ slot by slot along the transition keys on the input units $\hat c_0,\dots,\hat c_{4t-1}$, with lift coins drawn by the capped sampler of \Cref{lem:samplers}. Then, except with probability less than $1/2048$ over these coins, the unit of its output wire has decoded bit $\mathcal L(\bx)$.
+\end{lemma}
+
+\begin{proof}
+The parameters are admissible (\Cref{lem:admissible}), so the lemmas of \Cref{sec:p1-read,sec:p1-gates} apply to every transition key of the chain. Let $\mathcal F_1$ be the event that some lifted read of the run violates its interval event, and $\mathcal F_2$ the event that some capped draw of a lift coin is exhausted. We claim that $\Pr[\mathcal F_1\cup\mathcal F_2]<2^{-11}$, and that outside $\mathcal F_1\cup\mathcal F_2$ the conclusion holds.
+
+\emph{Reads.} A NAND slot computes two decryption polynomials, an identity slot one and a constant slot none (\Cref{def:slot}), and each decryption polynomial makes $K|\Rset|$ lifted reads (\Cref{def:decryption-poly}). So the run makes at most $2HK|\Rset|\le2HK_*|\Rset|$ reads. For every $r$, $2(W_r-(r-1)/2)^2/(w_rr^2)\ge\frac7{10}\lceil\log\Xi\rceil$ (the paragraph after \Cref{def:params}). If the lift coins were exact, \Cref{lem:interval-failure} would bound the probability of $\mathcal F_1$ by
+\begin{align*}
+2HK_*|\Rset|\cdot2\mathrm e^{-\frac7{10}\lceil\log\Xi\rceil}
+&<4HK_*|\Rset|\cdot2^{-\lceil\log\Xi\rceil} &&(\mathrm e^{-7/10}<1/2)\\
+&\le4HK_*|\Rset|\cdot\Xi^{-1}=2^{-12} . &&(\Xi=2^{14}HK_*|\Rset|)
+\end{align*}
+
+\emph{Capped draws.} A read at $r$ draws $d_r(r-1)$ lift coins, so a decryption polynomial draws $K\sum_rd_r(r-1)=KV$ of them, and the run at most $2HKV\le2HK_*V$. Each is exhausted with probability less than $2^{-t^2}$ by \Cref{lem:samplers}(c), which applies at every $r\in\Rset$, since $t\ge64$ by test (1) and so $r<2^t$; so $\Pr[\mathcal F_2]<2HK_*V\cdot2^{-t^2}<2^{-12}$ by test (10). Couple every capped draw with an exact one as in \Cref{lem:samplers}; outside $\mathcal F_2$ the run is the run with exact coins, so $\Pr[\mathcal F_1\setminus\mathcal F_2]<2^{-12}$ by the previous paragraph, and $\Pr[\mathcal F_1\cup\mathcal F_2]<2^{-11}$.
+
+\emph{Outside $\mathcal F_1\cup\mathcal F_2$.} Every read satisfies its interval event. Test (9) gives $E_\Gamma\le1/32$ for the bound $E_\Gamma=(B_0+1)^{\Gamma+1}(J+K_*^2+2)/N_*$ of \Cref{lem:recurrence}, since $\log E_\Gamma\le(\Gamma+1)\lceil\log(B_0+1)\rceil+\lceil\log(J+K_*^2+2)\rceil-(2t-2)\le-6$. The input units encrypt their bits with phase error at most $1/(2N_*)$. So \Cref{lem:recurrence} shows that the unit of the output wire encrypts $\mathcal L(\bx)$ with phase error at most $1/32$, and that its decoded bit is $\mathcal L(\bx)$.
+\end{proof}
+
+For the lanes we fix the following setting. The parameter tests pass at $\lambda$; $L\ge0$; a well-formed key is fixed; $C$ is a circuit with $\ell$ inputs and depth at most $L$, and $C'$ its levelization in $\Eval$; $\boldsymbol\mu\in\{0,1\}^\ell$; and $c_1,\dots,c_\ell$ are outputs of $\Enc(\pk,\mu_1),\dots,\Enc(\pk,\mu_\ell)$. The \emph{value} $b_u$ of a node $u$ of $C'$ is the bit that $u$ computes on the input $\boldsymbol\mu$. A bundle under $N$ is \emph{good} for a bit $b$ if at least $7/8$ of its lanes are units modulo $N^2$ whose decoded bit is $b$. The input bundles are good for their values, since $c_i$ is a unit that encrypts $\mu_i$ with phase error at most $1/(2N_*)$ (\Cref{lem:paillier}(e)).
+
+\begin{lemma}[Lanes and votes]\label{lem:lanes}\leanref{lem:lanes}
+In this setting, the following hold over the coins of $\Eval$.
+\begin{enumerate}[label=(\alph*)]
+\item Let $u$ be a node of $C'$ at layer $\iota+1$, and condition on the bundles of all nodes at layers at most $\iota$, such that the bundles of the operands of $u$ are good for their values. Then the lanes of $u$ are independent, and each is a unit modulo $M_{\iota+1}^2$ whose decoded bit is $b_u$, except with probability at most $1/100$.
+\item Under the same conditioning, if $u$ has $\nu_u$ lanes, then its bundle is not good for $b_u$ with probability at most $\mathrm e^{-\nu_u/50}$, and the majority of the decoded bits of its lanes, with ties going to $0$, differs from $b_u$ with probability at most $\mathrm e^{-\nu_u/4}$.
+\item $\Dec(\sk,\Eval(\evk,C,c_1,\dots,c_\ell))\ne C(\boldsymbol\mu)$ with probability at most $2^L\mathrm e^{-\nu_L/50}+\mathrm e^{-\nu/4}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} A lane of $u$ is a function of the key, of the operand bundles, which the conditioning fixes, and of its own coins: its selections and its lift coins. These coins are fresh and disjoint from those of the other lanes, so the lanes are independent. We claim that a lane fails with probability at most $1/100$. Consider an operand whose bundle is good for $b$. By \Cref{lem:majority-selections} (with $\mathsf a=7/8$, $\mathsf k=33$, and the units with decoded bit $b$ as the correct lanes), except with probability at most $\exp(-2\cdot33(1/2-1/8)^2)<10^{-3}$, at least $17$ of its $33$ selected lanes are units with decoded bit $b$, and by \Cref{lem:dec-circuit}(a) their decoders take the value $b$ at the bits $\bx^{(\iota)}$ of $D_{M_\iota}$; so the majority in the circuit $\mathcal L$ of the lane is $b$. Hence, outside an event of probability at most $2\cdot10^{-3}$, $\mathcal L(\bx^{(\iota)})=b_u$. The lane runs $\mathcal L$, a circuit with $\Gamma$ levels and gate count at most $H$ (\Cref{lem:dec-circuit}), slot by slot along the transition keys of layer $\iota$ on the units $\hat c_{\iota,i}$, which encrypt $x^{(\iota)}_i$ with phase error at most $1/(2N_*)$. Conditional on the selections, \Cref{lem:one-lane} shows that the output is a unit with decoded bit $\mathcal L(\bx^{(\iota)})$ except with probability less than $1/2048$. So a lane fails with probability at most $2\cdot10^{-3}+1/2048<1/100$.
+
+\emph{(b)} By (a), the process of $\Eval$ that computes the bundles of the nodes of $C'$, layer by layer, satisfies the hypothesis of \Cref{lem:lane-votes-generic} with $\mathsf a=7/8$ and $\mathsf p=1/100$, a lane being correct for a bit if it is a unit whose decoded bit is that bit (the lanes of the other nodes at layer $\iota+1$ use other coins, so conditioning on them as well changes nothing); the bundles of the input wires are good. By \Cref{lem:lane-votes-generic}(a), the bundle of $u$ is not good for $b_u$ with probability at most $\exp(-2\nu_u(1-7/8-1/100)^2)\le\mathrm e^{-\nu_u/50}$, and at most half of its lanes are units with decoded bit $b_u$, which a wrong majority needs, with probability at most $\exp(-2\nu_u(1/2-1/100)^2)\le\mathrm e^{-\nu_u/4}$.
+
+\emph{(c)} If $L=0$, the output consists of $\nu$ copies of a unit that encrypts $C(\boldsymbol\mu)$ with phase error at most $1/(2N_*)$, and $\Dec$ returns $C(\boldsymbol\mu)$. Let $L\ge1$, and let $\mathcal U$ be the event that the bundles of the operands of $u_{\mathrm{out}}$ are good for their values. An operand of $u_{\mathrm{out}}$ is an input wire, whose bundle is good, or a node $u$ at layer $L-1\ge1$. Every node has at most two operands, and every path of nodes that ends at $u$ has at most $L-1$ nodes, so the output cone of $u$ has at most $2^{L-1}-1$ nodes (\Cref{lem:lane-votes-generic}(c)), each with $\nu_L$ lanes; by \Cref{lem:lane-votes-generic}(b) and the bound of (b), some node of this cone has a bundle that is not good for its value with probability at most $(2^{L-1}-1)\mathrm e^{-\nu_L/50}$. With at most two operands, $\mathcal U$ fails with probability less than $2^L\mathrm e^{-\nu_L/50}$. On $\mathcal U$, conditional on the bundles of the lower layers, more than half of the $\nu$ lanes of $u_{\mathrm{out}}$ are units with decoded bit $b_{u_{\mathrm{out}}}=C(\boldsymbol\mu)$, except with probability at most $\mathrm e^{-\nu/4}$ by (b); and then $\Dec$, which outputs the majority of the decoded bits and counts every other entry as $0$, returns $C(\boldsymbol\mu)$.
+\end{proof}
+
+No bound in this proof depends on the size of $C$ or on its number of inputs: only the nodes of the output cones of the operands of $u_{\mathrm{out}}$ enter the union bound, and there are fewer than $2^L$ of them, whatever the circuit.
+
+\begin{lemma}[Cost of one slot]\label{lem:slot-cost}\leanref{lem:slot-cost}
+If the parameter tests pass at $\lambda$, each of the following can be computed in time $\poly(\lambda)$, for a polynomial that depends only on the template, with the lift coins drawn by the capped field sampler of \Cref{lem:samplers}(c) or given: the coefficients at the sets of $\mathcal I$ of the residue polynomials of one lifted read; the coefficients at the sets of $\mathcal I$ of one decryption polynomial; and the coefficients $\psi_I$, $I\in\mathcal I$, and the output unit of one slot (\Cref{def:slot}).
+\end{lemma}
+
+\begin{lemma}[Efficiency]\label{lem:efficiency}\leanref{lem:efficiency}
+Fix a template. There is a polynomial $\pi_3$ such that, for all $\lambda$, $L$ and every circuit $C$: given $1^{\lceil\log(\lambda+2)\rceil}$, the parameter tests and every parameter except $\nu_L$ and the dictionary $\mathcal I$ itself (but not its size $J$, which is computed) can be computed in time $\pi_3(\log(\lambda+2))$, which is polylogarithmic in $\lambda$ with an exponent that depends on the template; $\KeyGen$ runs in time $(L+1)\pi_3(\lambda)$ and outputs an evaluation key of at most $(L+1)\pi_3(\lambda)$ bits; $\Enc$ and $\Dec$ run in time $\pi_3(\lambda)$; and $\Eval$ runs in time $(L+1)^2|C|\,\pi_3(\lambda)$, reading at most the first $4t$ bits of each input word (\Cref{sec:prelims}). These running times are word-RAM bounds (\Cref{sec:prelims}); on a model that simulates the word RAM with polynomial overhead, they give bounds of the form $\poly(\lambda,L,|C|)$, but not necessarily of these shapes.
+\end{lemma}
+
+We prove \Cref{lem:slot-cost,lem:efficiency} in \Cref{app:params}; they count operations on integers of bit length polynomial in $\log\lambda$.
+
+\begin{theorem}[Correctness, compactness and efficiency]\label{thm:levelled-correct}\leanref{thm:levelled-correct}
+Fix a template $(\alpha,\theta,\delta')$. The scheme of \Cref{cons:levelled} satisfies conditions (i)-(iii) of \Cref{def:lhe}, in the strict form. More precisely, for every $L$, every circuit $C$ with $\ell$ inputs and depth at most $L$, and all $\boldsymbol\mu\in\{0,1\}^\ell$:
+\begin{enumerate}[label=(\roman*)]
+\item over all coins, $\Pr\big[\Dec\big(\sk,\Eval(\evk,C,\Enc(\pk,\mu_1),\dots,\Enc(\pk,\mu_\ell))\big)\ne C(\boldsymbol\mu)\big]$ is at most $(L+1)\,\Delta_{\mathrm{cor}}(\lambda)$, and $0$ on the clear branch. Here $\Delta_{\mathrm{cor}}(\lambda)=2^{-\Omega(\log^2\lambda)}$ is a function of $\lambda$ that depends only on the template, not on $L$, $C$, $\ell$ or $\boldsymbol\mu$; the bound $(L+1)\,\Delta_{\mathrm{cor}}(\lambda)$ itself depends on $L$, through the factor $L+1$;
+\item every output of $\Eval$ has exactly $4t\nu$ bits, or one bit on the clear branch;
+\item the running times are those of \Cref{lem:efficiency}.
+\end{enumerate}
+The bound in (i) is negligible in $\lambda$ for every polynomial $L$, $4t\nu=O(\log^{\theta+2}\lambda)$, and by \Cref{lem:param-asymptotics} the clear branch occurs for only finitely many $\lambda$.
+\end{theorem}
+
+\begin{proof}
+On the clear branch the algorithms compute $C(\boldsymbol\mu)$ in the clear, so the error is $0$ and the output is one bit. Fix a $\lambda$ at which the parameter tests pass.
+
+\emph{Correctness.} $\KeyGen$ samples at most $(L+1)(\Gamma+1)$ moduli, so a prime sampler is exhausted with probability at most $2(L+1)(\Gamma+1)\mathrm e^{-8v^2}$ (\Cref{lem:samplers}). Otherwise the key is well formed, and \Cref{lem:lanes}(c) bounds the error by $2^L\mathrm e^{-\nu_L/50}+\mathrm e^{-\nu/4}$. Since $\nu_L\ge4096(L+v^2+1)$ and $\nu\ge4096(v^2+1)$, we have $2^L\mathrm e^{-\nu_L/50}\le2^L\mathrm e^{-81(L+v^2)}\le\mathrm e^{-81v^2}$ and $\mathrm e^{-\nu/4}\le\mathrm e^{-1024v^2}$. So the error is at most
+\[
+2(L+1)(\Gamma+1)\mathrm e^{-8v^2}+\mathrm e^{-81v^2}+\mathrm e^{-1024v^2}\le(L+1)(2\Gamma+4)\,\mathrm e^{-8v^2}.
+\]
+This is $(L+1)\Delta_{\mathrm{cor}}(\lambda)$ with $\Delta_{\mathrm{cor}}(\lambda)=(2\Gamma+4)\mathrm e^{-8v^2}$, which depends on $\lambda$ and the template alone. As $v\ge\log(\lambda+2)$ and $\Gamma=O((\log\log\lambda)^4)$ (\Cref{lem:param-asymptotics}(a), as $\log(B_0+1)\ge1$), $\Delta_{\mathrm{cor}}(\lambda)=2^{-\Omega(\log^2\lambda)}$, so the error is negligible for every polynomial $L$.
+
+\emph{Compactness.} On the ordinary branch, $\Eval$ outputs $\nu$ integers in $[0,M_L^2)$ with $4t$ bits each, or $4t\nu$ zeros on a dummy key. Since $t\le v^\theta+1$ and $\nu<8192(v^2+1)$, $4t\nu=O(\log^{\theta+2}\lambda)$, which is at most a polynomial $\pi_5(\lambda)$ that does not depend on $L$, $C$ or $\ell$.
+
+\emph{Efficiency} is \Cref{lem:efficiency}. \emph{Strict form.} $\Dec$ uses only $1^\lambda$, $\sk$ and $\nu$, which depends on $\lambda$ alone, so it is one algorithm for all $L$; and $\sk$, the factors $(p,q)$ of $M_L$ or the $2t$ zero bits of a dummy key, has $2t$ bits for every $L$. On the clear branch, $\sk$ is empty and $\Dec$ is the identity on bits, for every $L$.
+\end{proof}
+

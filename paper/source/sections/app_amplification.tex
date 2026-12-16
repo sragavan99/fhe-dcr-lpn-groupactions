@@ -1,0 +1,232 @@
+\providecommand{\acc}{\mathrm{acc}}
+
+\section{LPN with constant advantage suffices}\label{app:amplification}
+
+In this appendix we prove \Cref{lem:mask-hybrid} under \Cref{asm:lpn} as stated, whose advantage bound is the constant $1/2$. As in the proof under \Cref{asm:lpn-strong} in \Cref{sec:p1-sec-hybrids}, we reduce to LPN in its syndrome form; but now an adversary with an inverse-polynomial gap must be turned into one with advantage above $1/2$, from one batch of $\poly(n)$ samples. The parameters, the facts \ref{it:sec-tests}-\ref{it:sec-ratios} and the replacement noise are those of \Cref{sec:p1-sec-setup}. \Cref{app:amp-prefix} defines the prefix experiment, states the prefix lemma (\Cref{lem:prefix}) and derives \Cref{lem:mask-hybrid} from it; \Cref{app:amp-proof} proves the prefix lemma.
+
+\subsection{The prefix experiment}\label{app:amp-prefix}
+
+In this appendix we fix one prime $r$, drop the index $r$, and write $n$, $d=4n+1$, $d_0=2n+1$ and $\tau$, with $0\le\tau\le1$, and $\bar\tau=(1-1/r)\tau$. Vectors and matrices are over $\F_r$.
+
+\paragraph{The prefix experiment.} Let $\bB$ be uniform in $\F_r^{d_0\times d}$, $\bu$ uniform in $\F_r^{d_0}$ and $\bff$ of law $\Drep_\tau^d$, all independent. Let $\mathcal A$ be a circuit with random coins that maps $\F_r^{d_0\times d}\times\F_r^{d_0}$ to $\{0,1\}$. Write
+\[
+\acc_*=\Pr[\mathcal A(\bB,\bu)=1],\qquad\acc(\bff)=\Pr[\mathcal A(\bB,\bB\bff)=1]\ \ \text{for a fixed }\bff\in\F_r^d,
+\]
+where the probabilities are over $\bB$, $\bu$ and the coins of $\mathcal A$. The \emph{gap} of $\mathcal A$ is $|\mathbb E_{\bff\sim\Drep_\tau^d}\acc(\bff)-\acc_*|$, the advantage with which it tells $(\bB,\bB\bff)$ from $(\bB,\bu)$. The pair $(\bB,\bB\bff)$ is LPN in its syndrome form, with $\bff$ in the role of the noise. In their \emph{ideal unclipped law}, that is, with exact draws and without the weight cap $w_r$ of \Cref{cons:levelled}, the masked exponents of the scheme have the law of its first $4t$ rows, translated by $\bx$, since $4t\le d_0$. With the cap and exact draws they have this law except on the event that the weight of the mask exceeds $w_r$, where the cap replaces the mask by $\mathbf 0$; this event has negligible probability by \Cref{lem:weight-cap}. For $\varepsilon\in(0,1]$, a word $\bff\in\F_r^d$ is \emph{revealing} if $|\acc(\bff)-\acc_*|\ge{\varepsilon}/2$, and \emph{light} if $\wt(\bff)\le d/4$. For a matrix $\mathbf X$ with $d$ columns and $i\in\{1,\dots,d\}$, $\mathbf X^{(i)}$ denotes $\mathbf X$ with its $i$-th column replaced by an independent uniform column, and $\acc_i(\bff)=\Pr[\mathcal A(\bB^{(i)},\bB\bff)=1]$.
+
+\begin{lemma}[Prefix lemma]\label{lem:prefix}\leanref{lem:prefix}
+Let $(\alpha,\theta,\delta')$ be a template for $(\epsD,\delta,\epsL)$, and assume \Cref{asm:lpn} with time exponent $\epsL$ and noise exponent $\delta$. For each $\lambda$ at which the parameter tests pass, let $r_\lambda\in\Rset$, with the parameters $n=n_{r_\lambda}$, $d=d_{r_\lambda}$, $d_0=2n+1$ and $\tau=\tau_{r_\lambda}$, and let $\mathcal A_\lambda$ be a circuit with random coins, of size polynomial in $\lambda$, that maps $\F_{r_\lambda}^{d_0\times d}\times\F_{r_\lambda}^{d_0}$ to $\{0,1\}$. Let the gap of $\mathcal A_\lambda$ in the prefix experiment,
+\[
+\big|\Pr[\mathcal A_\lambda(\bB,\bB\bff)=1]-\Pr[\mathcal A_\lambda(\bB,\bu)=1]\big|,
+\]
+be defined as $0$ at every $\lambda$ at which a parameter test fails. Then the gap is negligible in $\lambda$.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{lem:mask-hybrid} under \Cref{asm:lpn}]
+Let the parameter tests pass at $\lambda$ (elsewhere the difference is $0$). Write $d=d_r$, $\tau=\tau_r$ and $d_0=2n_r+1$; by the parameter test $4t\le2n_r+1$, $4t\le d_0$. Let $\bff$ have law $\Drep_\tau^d$, so that the vector $\bff_r$ of the lemma equals $\bff$ unless $\wt(\bff)>w_r$. The last claim of the lemma, about this event, is \Cref{lem:weight-cap}, which uses no assumption.
+
+Let $\mathcal A'_\lambda$ be the following circuit for the prefix experiment at $r$. On input $(\bB,\mathbf o')$, it runs $\mathsf{Sim}_\lambda$ to get $(\mathsf{aux},\bx)$, lets $\bA$ and $\mathbf o''$ be the first $4t$ rows of $\bB$ and of $\mathbf o'$, and outputs $\mathcal A_\lambda(\mathsf{aux},\bA,\mathbf o''+\bx)$. If $(\bB,\mathbf o')=(\bB,\bB\bff)$, then $(\bA,\mathbf o'')=(\bA,\bA\bff)$ with $\bA$ uniform in $\F_r^{4t\times d}$, so $\mathcal A'_\lambda$ runs $\mathcal A_\lambda$ on $(\mathsf{aux},\bA,\bA\bff+\bx)$. If $(\bB,\mathbf o')=(\bB,\bu')$ with $\bu'$ uniform, then $\mathbf o''+\bx$ is uniform and independent of $(\mathsf{aux},\bA)$, so $\mathcal A'_\lambda$ runs $\mathcal A_\lambda$ on an input with the law of $(\mathsf{aux},\bA_r,\bu)$. Hence the difference in the lemma is at most the gap of $\mathcal A'_\lambda$ plus $\Pr[\wt(\bff)>w_r]$. The circuits $\mathcal A'_\lambda$ have size polynomial in $\lambda$, so their gap, $0$ where a parameter test fails, is negligible by \Cref{lem:prefix}.
+\end{proof}
+
+\subsection{Proof of the prefix lemma}\label{app:amp-proof}
+
+We prove the prefix lemma by contradiction: from a circuit with gap at least $\varepsilon=1/\pi_1(\lambda)$ in the prefix experiment, for a fixed polynomial $\pi_1$, we build a circuit $\mathcal B$ that tells one batch of $m=(2n)^8$ LPN samples from uniform with advantage above $1/2$ (\Cref{cons:amplifier,lem:amplification}). The circuit runs about $16/\varepsilon$ trials on the same batch, since $1/\varepsilon$ can be super-polynomial in $n$ while the assumption gives only $\poly(n)$ samples. Each trial turns $d$ samples into one syndrome of their noise (\Cref{lem:syndrome}), reads off the noise when it is a revealing and light word (\Cref{lem:column-test,lem:support-test}), and solves for a candidate secret, which is accepted only if it explains half of the batch, which uniform labels allow only with probability at most $r^n\mathrm e^{-m/18}$ (\Cref{lem:validation}). Two different averages enter, with different independence arguments: the support test averages over random compressions of one syndrome, whose variance \Cref{lem:compression-variance} bounds; and the trials draw their samples from one batch, which costs at most a constant factor in the probability of each noise word (\Cref{lem:batch-reuse}). We give the column test and the support test with its variance bound first, then the reuse of the batch and the validation, and finally the amplifier and the proof of \Cref{lem:prefix}.
+
+The test of one coordinate goes back to Blum, Furst, Kearns and Lipton \cite{bfkl93}; the amplification is related to the reductions of \cite{aik09,kss10,mm11}.
+
+\paragraph{How the proof uses the one batch.} \Cref{tab:amp-batch} lists, for each step of the amplifier (\Cref{cons:amplifier}), what it reads of the batch $(\bA,\mathbf o)$, what the proof of \Cref{lem:amplification} conditions on when it analyses the step, and which independence it uses. \Cref{lem:column-test,lem:compression-variance} concern the prefix experiment and uniform matrices, and read no samples. The events are those of the proof of \Cref{lem:amplification}: $\mathcal E_{\mathrm{emp}}$, that the noise $\be'$ of the batch after the top-up has weight within $\bar\tau m/(16d)$ of its mean $\bar\tau m$; $\mathcal E_{\mathrm{ref}}$, that the estimate $\widehat\acc_*$ of the reference step is within $\varepsilon/16$ of $\acc_*$; and $\mathcal G_{\mathfrak t}$, that the word of trial $\mathfrak t$, the noise of its $d$ samples times its multipliers, is revealing and light. Different trials may read the same samples. The only independence between trials that the proof uses is that of their words given $\be'$ (third row); every other bound holds for one trial at a time, and a union bound over the $\mathsf T$ trials combines them. All probabilities are with exact draws; the implemented ones change each acceptance probability of $\mathcal B$ by at most $2|\mathcal B|2^{-n}$ (\Cref{lem:amplifier-size}).
+
+\begin{table}[htp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.14\textwidth}p{0.19\textwidth}p{0.22\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\raggedright Step & \raggedright Reads of the batch & \raggedright Conditioned on & \raggedright Independence used \tabularnewline
+\midrule
+\raggedright Top-up & \raggedright every label $o_i$ & \raggedright nothing & \raggedright the added noise is fresh, so $\mathbf o'=\bA\bs+\be'$ with $\be'$ of law $\Drep_\tau^m$, independent of $\bA$ and $\bs$; a uniform $\mathbf o$ gives a uniform $\mathbf o'$, independent of $\bA$ (\Cref{sec:p1-sec-setup}) \tabularnewline\addlinespace
+\raggedright Reference & \raggedright nothing & \raggedright nothing & \raggedright its $\mathsf K$ pairs $(\bB,\bu)$ are drawn by $\mathcal B$, so $\mathcal E_{\mathrm{ref}}$ depends on its own coins only (\Cref{lem:hoeffding}) \tabularnewline\addlinespace
+\raggedright Trial $\mathfrak t$: its word & \raggedright depends on the noise $e'_i$ at the $d$ indices of its tuple & \raggedright $\be'$, on $\mathcal E_{\mathrm{emp}}$ & \raggedright given $\be'$, the words of different trials are independent, as each trial draws its own tuple and multipliers, and each word takes every value with at least $3/4$ of its probability under $\Drep_\tau^d$ (\Cref{lem:batch-reuse}); so some $\mathcal G_{\mathfrak t}$ occurs except with probability at most $\mathrm e^{-4}$ (claim (1)) \tabularnewline\addlinespace
+\raggedright Trial $\mathfrak t$: syndrome and support test & \raggedright the rows $\mathbf a_i$ and labels $o'_i$ at its tuple, as $(\widetilde\bA,\tilde{\mathbf o})$ & \raggedright $\be'$, $\bs$, the coins of the reference step, and the tuple and multipliers of trial $\mathfrak t$, on $\mathcal G_{\mathfrak t}$ and $\mathcal E_{\mathrm{ref}}$ & \raggedright its rows are distinct rows of $\bA$, which is independent of the conditioning, so $\widetilde\bA$ is uniform and $\tilde{\mathbf o}=\widetilde\bA\bs+\bff^{(\mathfrak t)}$; a fresh invertible matrix makes $\bG$ uniform of rank $3n+1$ (\Cref{lem:syndrome}); the experiments of the support test draw fresh matrices $\bM$, columns and coins, and share $\bG$, over which \Cref{lem:compression-variance} bounds the variance of their acceptance probabilities; given $\bG$ they are independent (claim (2), \Cref{lem:support-test}) \tabularnewline\addlinespace
+\raggedright Validation & \raggedright every sample $(\mathbf a_i,o'_i)$ & \raggedright samples with noise: $\mathcal E_{\mathrm{emp}}$ & \raggedright samples with noise: on $\mathcal E_{\mathrm{emp}}$, $\bs$ passes, with no further probability (claim (3)); uniform samples: $\mathbf o'$ is uniform and independent of $\bA$, and \Cref{lem:validation} takes a union bound over all $r^n$ vectors, so the candidates may depend on the whole batch \tabularnewline
+\bottomrule
+\end{tabular}
+\caption{The one batch $(\bA,\mathbf o)$ of $m=(2n)^8$ samples in the proof of \Cref{lem:amplification}: for each step of \Cref{cons:amplifier}, what it reads of the batch, what the analysis of the step conditions on, and which independence it uses. The events $\mathcal E_{\mathrm{emp}}$, $\mathcal E_{\mathrm{ref}}$ and $\mathcal G_{\mathfrak t}$ are defined in that proof; the claims are those of its part on samples with noise.}
+\label{tab:amp-batch}
+\end{table}
+
+\begin{lemma}[Column test]\label{lem:column-test}\leanref{lem:column-test}
+Let $\mathcal A$ be as in the prefix experiment and $\varepsilon\in(0,1]$.
+\begin{enumerate}[label=(\alph*)]
+\item For every $\bff\in\F_r^d$ and $i\in\{1,\dots,d\}$: $\acc_i(\bff)=\acc(\bff)$ if $f_i=0$, and $\acc_i(\bff)=\acc_*$ if $f_i\ne0$.
+\item If the gap of $\mathcal A$ is at least $\varepsilon$, then a word of law $\Drep_\tau^d$ is revealing with probability at least $\varepsilon/2$, and, if moreover $\tau\le1/8$, revealing and light with probability at least $\varepsilon/2-\mathrm e^{-d/32}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $f_i=0$, the replaced column does not enter $\bB\bff=\bB^{(i)}\bff$, so the pair $(\bB^{(i)},\bB\bff)$ has the law of $(\bB,\bB\bff)$; if $f_i\ne0$, the term $f_i\mathbf b_i$, with $\mathbf b_i$ the replaced column, makes $\bB\bff$ uniform and independent of $\bB^{(i)}$.
+
+(b) Let $\bff$ have law $\Drep_\tau^d$. Since $|\acc(\bff)-\acc_*|\le1$ always and $<\varepsilon/2$ unless $\bff$ is revealing, $\varepsilon\le\mathbb E|\acc(\bff)-\acc_*|\le\Pr[\bff\text{ is revealing}]+\varepsilon/2$; so $\Pr[\bff\text{ is revealing}]\ge{\varepsilon}/2$. The weight of $\bff$ is a sum of $d$ independent indicators with mean $\bar\tau d\le d/8$. By \Cref{lem:hoeffding} with $\mathsf k=d$ variables in intervals of length $\mathsf L=1$, it exceeds $d/4$ with probability at most $\exp(-2(d/8)^2/d)=\mathrm e^{-d/32}$, so $\bff$ is revealing and light with probability at least $\varepsilon/2-\mathrm e^{-d/32}$.
+\end{proof}
+
+A trial turns $d$ samples $(\widetilde\bA,\widetilde\bA\bs+\bff)$ into a syndrome $(\bG,\bG\bff)$ of their noise $\bff$, by \Cref{lem:syndrome}. The support test estimates the numbers $\acc_i(\bff)$ from one syndrome and compares them with an estimate of $\acc_*$. For a revealing word, by \Cref{lem:column-test}(a), the coordinates where $\acc_i(\bff)$ is far from $\acc_*$ are exactly the zero coordinates, so the test finds the support of $\bff$. Its estimates average over random compressions of the syndrome, whose variance \Cref{lem:compression-variance} below bounds.
+
+\begin{lemma}[Support test]\label{lem:support-test}\leanref{lem:support-test}
+Let $r$ be an odd prime, let $\mathcal A$ have gap at least $\varepsilon\in(0,1]$ in the prefix experiment, let $\bff\in\F_r^d$ be revealing and light, and let $\bG$ be uniform among the $(3n+1)\times d$ matrices of rank $3n+1$. Let $\mathsf K\ge1$, and let $\widehat\acc_*$ be a number with $|\widehat\acc_*-\acc_*|\le{\varepsilon}/16$. On input $(\bG,\bG\bff,\widehat\acc_*)$, the following procedure outputs $\bff$ except with probability at most $(64d\varepsilon^{-2}+1)r^{-n}+2d\,\mathrm e^{-\mathsf K\varepsilon^2/128}$, over $\bG$ and its coins.
+
+For each $i\in\{1,\dots,d\}$, run $\mathsf K$ independent experiments, each of which draws $\bM$ uniform among the $d_0\times(3n+1)$ matrices of rank $d_0$ and runs $\mathcal A$ on $\big((\bM\bG)^{(i)},\bM(\bG\bff)\big)$; let $\widehat\acc_i$ be the fraction of experiments in which $\mathcal A$ outputs $1$. Let $\widehat{\mathrm{Supp}}=\{i:|\widehat\acc_i-\widehat\acc_*|\le{\varepsilon}/4\}$. If $|\widehat{\mathrm{Supp}}|\le d/4$, the columns of $\bG$ indexed by $\widehat{\mathrm{Supp}}$ are linearly independent, and $\bG\bff$ lies in their span, output the unique $\bff'$ supported on $\widehat{\mathrm{Supp}}$ with $\bG\bff'=\bG\bff$; otherwise output $\bot$.
+\end{lemma}
+
+\begin{proof}
+For $i\in\{1,\dots,d\}$ and $\mathbf X\in\F_r^{d_0\times d}$ let $\mathsf F_i(\mathbf X)=\Pr[\mathcal A(\mathbf X^{(i)},\mathbf X\bff)=1]$, over the new column and the coins of $\mathcal A$. For uniform $\mathbf X$, $\mathbb E\mathsf F_i(\mathbf X)=\acc_i(\bff)$ by definition. Since $\bM(\bG\bff)=(\bM\bG)\bff$, an experiment for $i$ outputs $1$, given $\bG$, with probability $\bar {\mathsf F}_i(\bG)=\mathbb E_{\bM}\mathsf F_i(\bM\bG)$. We claim that, except with the stated probability,
+\begin{enumerate}[label=(\roman*)]
+\item $|\bar {\mathsf F}_i(\bG)-\acc_i(\bff)|\le{\varepsilon}/16$ for every $i$;
+\item the columns of $\bG$ indexed by the support of $\bff$ are linearly independent;
+\item $|\widehat\acc_i-\bar {\mathsf F}_i(\bG)|\le{\varepsilon}/16$ for every $i$.
+\end{enumerate}
+For (i) and (ii), let first $\bG'$ be uniform in $\F_r^{(3n+1)\times d}$. By \Cref{lem:compression-variance} with $\mathsf r=d_0$, $\mathsf r'=3n+1$ and $\mathsf F=\mathsf F_i$ (its orbit sum runs over the subspaces $\mathcal V$ with $1\le\dim\mathcal V\le\min(d_0,d)=d_0$), $\bar {\mathsf F}_i(\bG')$ has mean $\acc_i(\bff)$ and variance at most $r^{-n}\mathrm{Var}\mathsf F_i\le r^{-n}/4$, as $\mathsf F_i$ takes values in $[0,1]$. By Chebyshev's inequality it differs from its mean by more than $\varepsilon/16$ with probability at most $64r^{-n}\varepsilon^{-2}$, and by a union bound (i) fails for $\bG'$ with probability at most $64dr^{-n}\varepsilon^{-2}$. The at most $n$ columns of $\bG'$ on the support of $\bff$ (as $d/4<n+1$) are independent uniform vectors in $\F_r^{3n+1}$, dependent with probability at most $r^{-2n-1}/(r-1)\le r^{-2n}/2$ by \Cref{lem:syndrome}(d) (if the support is empty, (ii) holds trivially). By \Cref{lem:syndrome}(c), as $r\ge3$, $\bG$ is within statistical distance $r^{-n}/2$ of $\bG'$, so (i) or (ii) fails with probability at most $64dr^{-n}\varepsilon^{-2}+r^{-2n}/2+r^{-n}/2$. For (iii): given $\bG$, the $\mathsf K\ge1$ experiments for $i$ are independent and output $1$ with probability $\bar {\mathsf F}_i(\bG)$, so by \Cref{lem:hoeffding} with $\mathsf k=\mathsf K$ indicators ($\mathsf L=1$) (iii) fails for $i$ with probability at most $2\exp(-2\mathsf K(\varepsilon/16)^2)=2\mathrm e^{-\mathsf K\varepsilon^2/128}$; we take a union bound over $i$.
+
+Assume (i)--(iii). With $|\widehat\acc_*-\acc_*|\le{\varepsilon}/16$, the number $|\widehat\acc_i-\widehat\acc_*|$ is within $3\varepsilon/16$ of $|\acc_i(\bff)-\acc_*|$. By \Cref{lem:column-test}(a) the latter is $|\acc(\bff)-\acc_*|\ge{\varepsilon}/2$ if $f_i=0$, since $\bff$ is revealing, and $0$ if $f_i\ne0$. So $|\widehat\acc_i-\widehat\acc_*|\ge5\varepsilon/16>\varepsilon/4$ if $f_i=0$, and $|\widehat\acc_i-\widehat\acc_*|\le3\varepsilon/16<\varepsilon/4$ if $f_i\ne0$: the set $\widehat{\mathrm{Supp}}$ is the support of $\bff$. It has at most $d/4$ elements, as $\bff$ is light, its columns are independent by (ii), and $\bG\bff$ lies in their span. So the procedure outputs the unique word supported on $\widehat{\mathrm{Supp}}$ with syndrome $\bG\bff$, which is $\bff$.
+\end{proof}
+
+The support test holds one syndrome: a matrix $\bG$ with $3n+1$ rows and the vector $\bG\bff$, for an unknown word $\bff$. To test the coordinates of $\bff$ it needs many pairs $(\mathbf X,\mathbf X\bff)$, and it obtains them as $\mathbf X=\bM\bG$ for random matrices $\bM$ with $d_0=2n+1$ rows, since $\bM(\bG\bff)=(\bM\bG)\bff$. These pairs are not independent. The next lemma shows that averages over $\bM$ still concentrate around averages over uniform $\mathbf X$: the variance drops by the factor $r^{-n}$, one factor $r^{-1}$ for each of the $n$ rows of slack. The lemma holds for every prime $r$ and every number $d$ of columns; we state it for the $r$ and $d$ fixed above.
+
+\begin{lemma}[Compression variance]\label{lem:compression-variance}\leanref{lem:compression-variance}
+Let $\mathsf r\le\mathsf r'$ be positive integers and let $\mathsf F:\F_r^{\mathsf r\times d}\to[0,1]$. Let $\bG$ be uniform in $\F_r^{\mathsf r'\times d}$, let $\mathbf X$ be uniform in $\F_r^{\mathsf r\times d}$, and let $\bM$ be uniform among the $\mathsf r\times\mathsf r'$ matrices of rank $\mathsf r$, independent of $\bG$. Let $\bar {\mathsf F}(\bG)=\mathbb E_{\bM}\mathsf F(\bM\bG)$. Then
+\[
+\mathbb E_{\bG}\bar {\mathsf F}(\bG)=\mathbb E_{\mathbf X}\mathsf F(\mathbf X)\qquad\text{and}\qquad\mathrm{Var}_{\bG}\bar {\mathsf F}(\bG)\le r^{-(\mathsf r'-\mathsf r)}\,\mathrm{Var}_{\mathbf X}\mathsf F(\mathbf X).
+\]
+\end{lemma}
+
+\begin{proof}
+We use Fourier analysis on the additive groups $\F_r^{\mathsf A\times d}$, $\mathsf A\in\{\mathsf r,\mathsf r'\}$, which turns the average over $\bM$ into an average over frequencies. Let $\mathfrak w_r=\mathrm e^{2\pi\sqrt{-1}/r}$, and for matrices $\mathbf Z,\mathbf X$ of the same shape let $\langle\mathbf Z,\mathbf X\rangle=\mathrm{tr}(\mathbf Z^\top\mathbf X)\in\F_r$. For $\mathsf f:\F_r^{\mathsf A\times d}\to\mathbb C$ let $\hat{\mathsf f}(\mathbf Z)=\mathbb E_{\mathbf X}\mathsf f(\mathbf X)\,\mathfrak w_r^{-\langle\mathbf Z,\mathbf X\rangle}$, with $\mathbf X$ uniform. The functions $\mathfrak w_r^{\langle\mathbf Z,\cdot\rangle}$ are orthonormal for the inner product $\mathbb E_{\mathbf X}\mathsf f(\mathbf X)\overline{\mathsf f'(\mathbf X)}$ (for $\mathbf Z\ne\mathbf Z'$, average over an entry of $\mathbf X$ at which $\mathbf Z-\mathbf Z'$ is non-zero), and there are as many of them as points, so $\mathsf f=\sum_{\mathbf Z}\hat{\mathsf f}(\mathbf Z)\,\mathfrak w_r^{\langle\mathbf Z,\cdot\rangle}$, $\mathbb E\mathsf f=\hat{\mathsf f}(\mathbf 0)$, and $\mathrm{Var}\,\mathsf f=\sum_{\mathbf Z\ne\mathbf 0}|\hat{\mathsf f}(\mathbf Z)|^2$ (Parseval).
+
+Since $\langle\mathbf Z,\bM\bG\rangle=\langle\bM^\top\mathbf Z,\bG\rangle$, expanding $\mathsf F$ gives $\bar {\mathsf F}=\sum_{\mathbf Z}\hat {\mathsf F}(\mathbf Z)\,\mathbb E_{\bM}\mathfrak w_r^{\langle\bM^\top\mathbf Z,\cdot\rangle}$, so for every $\mathbf Y\in\F_r^{\mathsf r'\times d}$
+\begin{equation}\label{eq:compression-fourier}
+\hat{\bar {\mathsf F}}(\mathbf Y)=\sum_{\mathbf Z\in\F_r^{\mathsf r\times d}}\hat {\mathsf F}(\mathbf Z)\Pr_{\bM}[\bM^\top\mathbf Z=\mathbf Y].
+\end{equation}
+For a subspace $\mathcal V$ of $\F_r^{1\times d}$ and $\mathsf A\ge1$, let $\mathcal O_{\mathsf A}(\mathcal V)$ be the set of $\mathsf A\times d$ matrices with row space $\mathcal V$. If $\mathbf Z$ has row space $\mathcal V$, then $\bM^\top\mathbf Z$ is uniform on $\mathcal O_{\mathsf r'}(\mathcal V)$: it lies there because $\bM^\top$ is injective, and its law is invariant under $\mathrm{GL}_{\mathsf r'}(\F_r)$, which acts transitively on $\mathcal O_{\mathsf r'}(\mathcal V)$, the set of products $\mathbf C\mathbf E$ with the rows of $\mathbf E$ a fixed basis of $\mathcal V$ and $\mathbf C$ of full column rank.
+
+By \eqref{eq:compression-fourier}, $\hat{\bar {\mathsf F}}(\mathbf 0)=\hat {\mathsf F}(\mathbf 0)$, which is the claim about the means. Now let $\mathbf Y\ne\mathbf 0$ have row space $\mathcal V$, so $\dim\mathcal V\ge1$. A term of \eqref{eq:compression-fourier} is non-zero only if $\mathbf Z$ has row space $\mathcal V$, which needs $\dim\mathcal V\le\mathsf r$; so $\hat{\bar {\mathsf F}}(\mathbf Y)=0$ if $\dim\mathcal V>\mathsf r$. Let now $1\le\dim\mathcal V\le\min(\mathsf r,d)$. Then $\mathcal O_{\mathsf r}(\mathcal V)$ and $\mathcal O_{\mathsf r'}(\mathcal V)$ are non-empty, as $\dim\mathcal V\le\mathsf r\le\mathsf r'$, and by the uniformity above $\hat{\bar {\mathsf F}}$ is constant on $\mathcal O_{\mathsf r'}(\mathcal V)$, where it equals $|\mathcal O_{\mathsf r'}(\mathcal V)|^{-1}\sum_{\mathbf Z\in\mathcal O_{\mathsf r}(\mathcal V)}\hat {\mathsf F}(\mathbf Z)$. By Cauchy--Schwarz,
+\[
+\sum_{\mathbf Y\in\mathcal O_{\mathsf r'}(\mathcal V)}|\hat{\bar {\mathsf F}}(\mathbf Y)|^2=\frac{\big|\sum_{\mathbf Z\in\mathcal O_{\mathsf r}(\mathcal V)}\hat {\mathsf F}(\mathbf Z)\big|^2}{|\mathcal O_{\mathsf r'}(\mathcal V)|}\le\frac{|\mathcal O_{\mathsf r}(\mathcal V)|}{|\mathcal O_{\mathsf r'}(\mathcal V)|}\sum_{\mathbf Z\in\mathcal O_{\mathsf r}(\mathcal V)}|\hat {\mathsf F}(\mathbf Z)|^2 .
+\]
+Counting the matrices $\mathbf C$ of full column rank, $|\mathcal O_{\mathsf A}(\mathcal V)|=\prod_{i=0}^{\dim\mathcal V-1}(r^{\mathsf A}-r^i)$ for $\mathsf A\in\{\mathsf r,\mathsf r'\}$, which is positive as $\dim\mathcal V\le{\mathsf A}$. So the ratio is $\prod_{i<\dim\mathcal V}(r^{\mathsf r}-r^i)/(r^{\mathsf r'}-r^i)\le(r^{\mathsf r}-1)/(r^{\mathsf r'}-1)\le r^{-(\mathsf r'-\mathsf r)}$: every factor is at most $1$, and the factor $i=0$ exists as $\dim\mathcal V\ge1$. Finally, every non-zero $\mathbf Z\in\F_r^{\mathsf r\times d}$ lies in $\mathcal O_{\mathsf r}(\mathcal V)$ for exactly one $\mathcal V$, with $1\le\dim\mathcal V\le\min(\mathsf r,d)$, and every non-zero $\mathbf Y$ at which $\hat{\bar {\mathsf F}}$ does not vanish lies in $\mathcal O_{\mathsf r'}(\mathcal V)$ for such a $\mathcal V$. Summing the last display over these $\mathcal V$ only, and using Parseval for $\bar {\mathsf F}$ and for $\mathsf F$, gives $\mathrm{Var}\,\bar {\mathsf F}\le r^{-(\mathsf r'-\mathsf r)}\mathrm{Var}\mathsf F$.
+\end{proof}
+
+The trials of the reduction select their $d$ samples from one batch. The next lemma compares the word that a trial sees with a fresh word of law $\Drep_\tau^d$, for a fixed batch whose noise has about the expected weight.
+
+\begin{lemma}[Reuse of one batch]\label{lem:batch-reuse}\leanref{lem:batch-reuse}
+Let $0<\tau\le1/8$, let $d\ge1$, and let $m\ge16d^2/\bar\tau$. Let $\be\in\F_r^m$ satisfy $|\wt(\be)-\bar\tau m|\le\bar\tau m/(16d)$. Draw an ordered tuple $(i_1,\dots,i_d)$ of distinct indices in $\{1,\dots,m\}$, uniform among all such tuples, and $\varpi_1,\dots,\varpi_d$ uniform in $\F_r\setminus\{0\}$, such that the tuple, as one random variable, and the $d$ multipliers $\varpi_{\mathfrak i}$ are mutually independent; let $\bff=(\varpi_{\mathfrak i}e_{i_{\mathfrak i}})_{1\le\mathfrak i\le d}$. Then for every $\bff_0\in\F_r^d$,
+\[
+\Pr[\bff=\bff_0]\ge\tfrac34\Pr_{\Drep_\tau^d}[\bff_0].
+\]
+Moreover, if $\be$ has law $\Drep_\tau^m$, then $\be$ violates the hypothesis on $\wt(\be)$ with probability at most $2\exp(-\bar\tau m/(768d^2))$.
+\end{lemma}
+
+\begin{proof}
+Under $\Drep_\tau$ a coordinate is $0$ with probability $1-\bar\tau$ and equals each non-zero element with probability $\bar\tau/(r-1)$, so $\Pr_{\Drep_\tau^d}[\bff_0]=\prod_{\mathfrak i}\bar\tau^{[f_{0,\mathfrak i}\ne0]}(1-\bar\tau)^{1-[f_{0,\mathfrak i}\ne0]}\cdot(r-1)^{-\wt(\bff_0)}$. On the other side, $\bff=\bff_0$ if and only if the zero patterns match, $[e_{i_{\mathfrak i}}\ne0]=[f_{0,\mathfrak i}\ne0]$ for every $\mathfrak i$, and $\varpi_{\mathfrak i}e_{i_{\mathfrak i}}=f_{0,\mathfrak i}$ whenever $f_{0,\mathfrak i}\ne0$. Given a value of the tuple at which the zero patterns do not match, $\bff=\bff_0$ has probability $0$. Given a value at which they match, it has probability $(r-1)^{-\wt(\bff_0)}$: the multipliers are independent of the tuple and of each other, and each $\varpi_{\mathfrak i}e_{i_{\mathfrak i}}$ with $f_{0,\mathfrak i}\ne0$, hence $e_{i_{\mathfrak i}}\ne0$, is uniform in $\F_r\setminus\{0\}$. So it suffices to show $\Pr\big[[e_{i_{\mathfrak i}}\ne0]=[f_{0,\mathfrak i}\ne0]\text{ for all }\mathfrak i\big]\ge\frac34\prod_{\mathfrak i}\bar\tau^{[f_{0,\mathfrak i}\ne0]}(1-\bar\tau)^{1-[f_{0,\mathfrak i}\ne0]}$.
+
+We look at the indices one at a time. For a uniform ordered tuple of distinct indices, whatever the first $\mathfrak i-1$ indices, the $\mathfrak i$-th is uniform among the $m-\mathfrak i+1$ others, of which at least $\wt(\be)-d$ have $e_i\ne0$ and at least $m-\wt(\be)-d$ have $e_i=0$. From $m\ge16d^2/\bar\tau$ we get $d/m\le\bar\tau/(16d)$, so
+\begin{align*}
+\frac{\wt(\be)-d}{m}&\ge\bar\tau-\frac{\bar\tau}{16d}-\frac{\bar\tau}{16d}\ge\bar\tau\Big(1-\frac1{4d}\Big),\\
+\frac{m-\wt(\be)-d}{m}&\ge1-\bar\tau-\frac{\bar\tau}{8d}\ge(1-\bar\tau)\Big(1-\frac1{4d}\Big). &&(\bar\tau\le2(1-\bar\tau))
+\end{align*}
+Multiplying over $\mathfrak i$ gives the claim with the factor $(1-1/(4d))^d\ge3/4$ (Bernoulli's inequality).
+
+If $\be$ has law $\Drep_\tau^m$, then $\wt(\be)$ is a sum of $m$ independent indicators with mean $\bar\tau m$, and \Cref{lem:chernoff}(b) with deviation $\bar\tau m/(16d)<\bar\tau m$ gives the bound
+\[
+2\exp\big(-(\bar\tau m/(16d))^2/(3\bar\tau m)\big)=2\exp\big(-\bar\tau m/(768d^2)\big).
+\]
+\end{proof}
+
+\begin{lemma}[Validation]\label{lem:validation}\leanref{lem:validation}
+Let $r\ge3$, let $\bA$ be uniform in $\F_r^{m\times n}$ with rows $\mathbf a_1^\top,\dots,\mathbf a_m^\top$, and let $\mathbf o$ be uniform in $\F_r^m$, independent of $\bA$. The probability that some $\bs'\in\F_r^n$ satisfies $\langle\mathbf a_i,\bs'\rangle=o_i$ for at least $m/2$ indices $i$ is at most $r^n\mathrm e^{-m/18}$.
+\end{lemma}
+
+\begin{proof}
+Fix $\bs'$. The events $\langle\mathbf a_i,\bs'\rangle=o_i$ are independent and have probability $1/r\le1/3$ each, since $o_i$ is uniform and independent of everything else. By \Cref{lem:hoeffding} with $\mathsf k=m$ indicators ($\mathsf L=1$) and deviation at least $m/2-m/3>0$, at least $m/2$ of them occur with probability at most $\exp(-2m(1/2-1/3)^2)=\mathrm e^{-m/18}$. A union bound over the $r^n$ vectors $\bs'$ covers every candidate, however it is computed from $(\bA,\mathbf o)$.
+\end{proof}
+
+\begin{construction}[The amplifier]\label{cons:amplifier}\leanref{cons:amplifier}
+Let $r$ be an odd prime and $n\ge16$, with $d=4n+1$ and $d_0=2n+1$; let $\tau_\eta\le\tau<1$ be replacement rates, $\varepsilon\in(0,1]$, and $\mathcal A$ a circuit as in the prefix experiment. Let $m=(2n)^8$, $\mathsf T=\lceil16/\varepsilon\rceil$ and
+\[
+\mathsf K=\Big\lceil128\varepsilon^{-2}\ln\big(64(d+1)\mathsf T\big)\Big\rceil .
+\]
+The circuit $\mathcal B$ has hardwired $r$, $n$, the circuit $\mathcal A$, and the integers $m$, $\mathsf K$, $\mathsf T$, $\lfloor\mathsf K\varepsilon/4\rfloor$ and $\lfloor2^n(\tau-\tau_\eta)/(1-\tau_\eta)\rfloor$; the real numbers $\tau_\eta$, $\tau$ and $\varepsilon$ enter it only through these integers. It draws uniform elements and biased coins as in \Cref{app:sampling}. The input of $\mathcal B$ is a matrix $\bA\in\F_r^{m\times n}$, with rows $\mathbf a_1^\top,\dots,\mathbf a_m^\top$, and a vector $\mathbf o\in\F_r^m$.
+
+\textbf{Top-up.} Add to every entry of $\mathbf o$ independent noise of law $\Drep_{(\tau-\tau_\eta)/(1-\tau_\eta)}$, implemented as a coin with the last hardwired integer as its cutoff (its bias rounded down to a multiple of $2^{-n}$, as in \Cref{app:sampling}) and, if it comes up $1$, a uniform element of $\F_r$. Call the result $\mathbf o'$.
+
+\textbf{Reference.} Run $\mathcal A$ on $\mathsf K$ independent uniform pairs $(\bB,\bu)$, drawn by $\mathcal B$ itself, and let $\widehat\acc_*$ be the fraction of runs that output $1$.
+
+\textbf{Trials.} Run $\mathsf T$ trials, each with fresh coins. A trial draws an ordered tuple $(i_1,\dots,i_d)$ of distinct indices in $\{1,\dots,m\}$, uniform among all such tuples (its $\mathfrak i$-th entry as a uniform element of the $m-\mathfrak i+1$ indices not drawn before), and $\varpi_1,\dots,\varpi_d$ uniform in $\F_r\setminus\{0\}$, the tuple and the multipliers independent. It forms the matrix $\widetilde\bA\in\F_r^{d\times n}$ with rows $\varpi_{\mathfrak i}\mathbf a_{i_{\mathfrak i}}^\top$ and the vector $\tilde{\mathbf o}\in\F_r^d$ with entries $\varpi_{\mathfrak i}o'_{i_{\mathfrak i}}$. If $\mathrm{rank}\,\widetilde\bA<n$, the trial ends. Otherwise it computes a basis of the left kernel of $\widetilde\bA$ by Gaussian elimination and multiplies it on the left by a uniform invertible $(3n+1)\times(3n+1)$ matrix, which gives a uniformly random ordered basis $\bG\in\F_r^{(3n+1)\times d}$, and it runs the support test of \Cref{lem:support-test} on $(\bG,\bG\tilde{\mathbf o},\widehat\acc_*)$, with $\mathsf K$ experiments for each coordinate. There $\mathsf K\widehat\acc_i$ and $\mathsf K\widehat\acc_*$ are integers, so the test $|\widehat\acc_i-\widehat\acc_*|\le{\varepsilon}/4$ is the comparison $|\mathsf K\widehat\acc_i-\mathsf K\widehat\acc_*|\le\lfloor\mathsf K\varepsilon/4\rfloor$ of integers. If the support test outputs a word $\bff'$ and the system $\widetilde\bA\bs'=\tilde{\mathbf o}-\bff'$ has a solution (it has at most one), the trial records the solution $\bs'$ as a \emph{candidate}.
+
+\textbf{Validation.} Output $1$ if some candidate $\bs'$ satisfies $\langle\mathbf a_i,\bs'\rangle=o'_i$ for at least $m/2$ indices $i$, and $0$ otherwise.
+\end{construction}
+
+The next lemma bounds the size of $\mathcal B$ and the effect of its implemented draws; \Cref{lem:amplification} then analyses $\mathcal B$ with exact draws.
+
+\begin{lemma}[Size of the amplifier]\label{lem:amplifier-size}\leanref{lem:amplifier-size}
+In \Cref{cons:amplifier}, let $r\le n$ and $\mathrm e^{-d/32}\le{\varepsilon}/8$. Then $|\mathcal B|\le\pi_0(n)\varepsilon^{-4}(|\mathcal A|+1)$ for a polynomial $\pi_0$ that does not depend on $r,\tau,\tau_\eta,\varepsilon$ or $\mathcal A$; and on every input, each acceptance probability of $\mathcal B$ is within $2|\mathcal B|2^{-n}$ of its value with exact draws and coins.
+\end{lemma}
+
+\begin{proof}
+\emph{Counts.} As $\ln\mathsf x\le\mathsf x$ and $\mathsf T\le17/\varepsilon$, we have $\mathsf K\le128\varepsilon^{-2}(\ln(1088(d+1))+\varepsilon^{-1})+1\le{\varepsilon}^{-3}(128\ln(1088(d+1))+129)$, and $1+d\mathsf T\le(17d+1)/\varepsilon$. So $\mathcal B$ runs $\mathcal A$
+\[
+\mathsf K(1+d\mathsf T)\le{\varepsilon}^{-4}(17d+1)\big(128\ln(1088(d+1))+129\big)
+\]
+times, which is $\varepsilon^{-4}$ times a polynomial in $n$. From $\mathrm e^{-d/32}\le{\varepsilon}/8$ we get $\ln(1/\varepsilon)\le d/32-\ln8$, so $\mathsf K$ and $\mathsf T$, and hence all the hardwired integers and all counts of runs, have $O(n)$ bits; the cutoff has $n$ bits.
+
+\emph{Gates.} Field elements have $\lceil\log r\rceil\le\log n+1$ bits and indices $\lceil\log m\rceil=O(\log n)$ bits. Each of the following takes a number of gates polynomial in $n$: a scalar draw, a coin, and a matrix draw with its at most $4n$ proposals (\Cref{app:sampling}); the rank of $\widetilde\bA$, pivot searches and Gaussian elimination for a kernel basis, a matrix product such as $\bM\bG$, the rank and span checks of the support test and one linear system; the validation of one candidate, which takes $mn$ products; and the update of a count or its comparison with a hardwired integer. The reference step draws $d_0(d+1)$ field elements per run of $\mathcal A$; an experiment of the support test draws $\bM$ and the $d_0$ entries of the new column; a trial makes $2d$ scalar draws and one draw of an invertible matrix; the top-up makes $m$ coins and at most $m$ draws. So the number of these operations is at most a polynomial in $n$ times $\mathsf K(1+d\mathsf T)+\mathsf T+m$, and $|\mathcal B|\le\pi_0(n)\varepsilon^{-4}(|\mathcal A|+1)$, with $\pi_0$ depending on none of $r,\tau,\tau_\eta,\varepsilon,\mathcal A$.
+
+\emph{Draws.} The matrix draws of $\mathcal B$ are of $d_0\times(3n+1)$ matrices of rank $d_0$ (the matrices $\bM$) and of invertible $(3n+1)\times(3n+1)$ matrices, and its only biased coins are those of the top-up, whose cutoff is hardwired. So the paragraph on sampling in reductions (\Cref{app:sampling}) applies and gives the last claim.
+\end{proof}
+
+\begin{lemma}[Amplification with one batch]\label{lem:amplification}\leanref{lem:amplification}
+Let $r$ be an odd prime and $n\ge16$ with $r\le\log^2n$, let $\tau_\eta\le\tau\le1/8$ with $\bar\tau\ge1/n$, and let $\varepsilon\in(0,1]$ with $\mathrm e^{-d/32}\le{\varepsilon}/8$. Let $\mathcal A$ have gap at least $\varepsilon$ in the prefix experiment, and let $\mathcal B$ be the circuit of \Cref{cons:amplifier}. Let $\bA$ be uniform in $\F_r^{m\times n}$, $\bs$ uniform in $\F_r^n$, $\be$ of law $\Drep_{\tau_\eta}^m$ and $\bu$ uniform in $\F_r^m$, all independent. Then $|\mathcal B|\le\pi_0(n)\varepsilon^{-4}(|\mathcal A|+1)$ for a polynomial $\pi_0$ that does not depend on $r,\tau,\tau_\eta,\varepsilon$ or $\mathcal A$, and, with probabilities over all the variables named and the coins of $\mathcal B$,
+\begin{gather*}
+\Pr[\mathcal B(\bA,\bA\bs+\be)=1]-\Pr[\mathcal B(\bA,\bu)=1]\ge0.95-\Delta_{\mathrm{amp}},\qquad\text{where}\\
+\Delta_{\mathrm{amp}}=2\mathrm e^{-n^5/75}+1105\,d\,r^{-n}\varepsilon^{-3}+\mathrm e^{-n^8}+4|\mathcal B|2^{-n}.
+\end{gather*}
+\end{lemma}
+
+\begin{proof}
+\emph{Size.} As $r\le\log^2n\le n$ for $n\ge16$, the bound on $|\mathcal B|$ is \Cref{lem:amplifier-size}. Below we analyse $\mathcal B$ with exact draws and coins.
+
+\emph{Samples with noise.} Let the input be $(\bA,\bA\bs+\be)$. After the top-up, $\mathbf o'=\bA\bs+\be'$, where $\be'$ has law $\Drep_\tau^m$ and is independent of $\bA$ and $\bs$ (\Cref{sec:p1-sec-setup}). Consider the events
+\begin{itemize}
+\item $\mathcal E_{\mathrm{emp}}$: $|\wt(\be')-\bar\tau m|\le\bar\tau m/(16d)$;
+\item $\mathcal E_{\mathrm{ref}}$: $|\widehat\acc_*-\acc_*|\le{\varepsilon}/16$;
+\item $\mathcal G_{\mathfrak t}$, for the $\mathfrak t$-th trial: its word $\bff^{(\mathfrak t)}=(\varpi_{\mathfrak i}e'_{i_{\mathfrak i}})_{1\le\mathfrak i\le d}$ is revealing and light.
+\end{itemize}
+By \Cref{lem:batch-reuse}, $\Pr[\neg\mathcal E_{\mathrm{emp}}]\le2\exp(-\bar\tau m/(768d^2))\le2\mathrm e^{-n^5/75}$, since $\bar\tau\ge1/n$, $m=(2n)^8$ and $d\le5n$. By \Cref{lem:hoeffding} with $\mathsf k=\mathsf K$ indicators ($\mathsf L=1$), $\Pr[\neg\mathcal E_{\mathrm{ref}}]\le2\mathrm e^{-\mathsf K\varepsilon^2/128}$. We claim three things.
+
+(1) On $\mathcal E_{\mathrm{emp}}$, no $\mathcal G_{\mathfrak t}$ occurs with conditional probability at most $\mathrm e^{-4}$, given $\be'$. Indeed, given $\be'$ the words of the trials are independent, since each trial draws its own tuple of indices and its own multipliers, and each word has the law of $\bff$ in \Cref{lem:batch-reuse}. As $m\ge16d^2/\bar\tau$ (because $\bar\tau\ge1/n$ and $d\le5n$), \Cref{lem:batch-reuse} and \Cref{lem:column-test}(b) show that each is revealing and light with probability at least $\frac34(\varepsilon/2-\varepsilon/8)\ge{\varepsilon}/4$, and all fail with probability at most $(1-\varepsilon/4)^{\mathsf T}\le\mathrm e^{-4}$.
+
+(2) For each $\mathfrak t$, the probability that $\mathcal G_{\mathfrak t}$ and $\mathcal E_{\mathrm{ref}}$ occur and trial $\mathfrak t$ records no candidate equal to $\bs$ is at most $65dr^{-n}\varepsilon^{-2}+2d\mathrm e^{-\mathsf K\varepsilon^2/128}$. Indeed, condition on $\be'$, $\bs$, the coins of the reference step, and the tuple of indices and the multipliers of trial $\mathfrak t$, such that $\mathcal G_{\mathfrak t}$ and $\mathcal E_{\mathrm{ref}}$ hold. The rows $\mathbf a_{i_1},\dots,\mathbf a_{i_d}$ are distinct rows of $\bA$, which is independent of everything conditioned on; so $\widetilde\bA$ is uniform in $\F_r^{d\times n}$, and $\tilde{\mathbf o}=\widetilde\bA\bs+\bff^{(\mathfrak t)}$. By \Cref{lem:syndrome}, $\widetilde\bA$ has rank below $n$ with probability at most $r^{-3n}$; otherwise $\bG$ is uniform of rank $3n+1$ and $\bG\tilde{\mathbf o}=\bG\bff^{(\mathfrak t)}$. Then \Cref{lem:support-test} outputs $\bff^{(\mathfrak t)}$ except with probability $(64d\varepsilon^{-2}+1)r^{-n}+2d\mathrm e^{-\mathsf K\varepsilon^2/128}$, and the system $\widetilde\bA\bs'=\tilde{\mathbf o}-\bff^{(\mathfrak t)}=\widetilde\bA\bs$ has the solution $\bs$. Finally $r^{-3n}+(64d\varepsilon^{-2}+1)r^{-n}\le65dr^{-n}\varepsilon^{-2}$.
+
+(3) On $\mathcal E_{\mathrm{emp}}$, $\bs$ passes the validation: $o'_i\ne\langle\mathbf a_i,\bs\rangle$ exactly when $e'_i\ne0$, which happens for $\wt(\be')\le\frac{17}{16}\bar\tau m\le\frac{17}{128}m<m/2$ indices.
+
+So $\mathcal B$ outputs $1$ unless $\neg\mathcal E_{\mathrm{emp}}$, or $\neg\mathcal E_{\mathrm{ref}}$, or $\mathcal E_{\mathrm{emp}}$ holds and no $\mathcal G_{\mathfrak t}$ occurs, or some $\mathcal G_{\mathfrak t}\wedge\mathcal E_{\mathrm{ref}}$ holds with trial $\mathfrak t$ failing. By (1) and (2), the probability of this is at most
+\begin{align*}
+&2\mathrm e^{-n^5/75}+2\big(1+d\mathsf T\big)\mathrm e^{-\mathsf K\varepsilon^2/128}+\mathrm e^{-4}+\mathsf T\cdot65dr^{-n}\varepsilon^{-2}\\
+&\qquad\le2\mathrm e^{-n^5/75}+\tfrac1{32}+\mathrm e^{-4}+1105\,dr^{-n}\varepsilon^{-3} . &&(\text{choice of }\mathsf K;\ \mathsf T\le17/\varepsilon)
+\end{align*}
+
+\emph{Uniform samples.} If the input is $(\bA,\bu)$, then $\mathbf o'$ is uniform and independent of $\bA$, and $\mathcal B$ outputs $1$ only if some $\bs'$ agrees with at least $m/2$ labels. By \Cref{lem:validation} this has probability at most $r^n\mathrm e^{-m/18}\le\mathrm e^{-n^8}$, since $r\le n$ and $m=256n^8$.
+
+\emph{Conclusion.} With exact draws, the difference of the two probabilities is at least $1-\mathrm e^{-4}-1/32-2\mathrm e^{-n^5/75}-1105\,dr^{-n}\varepsilon^{-3}-\mathrm e^{-n^8}$, and the implemented draws and coins change each probability by at most $2|\mathcal B|2^{-n}$ (\Cref{lem:amplifier-size}). As $1-\mathrm e^{-4}-1/32\ge0.95$, the difference is at least $0.95-\Delta_{\mathrm{amp}}$.
+\end{proof}
+
+We can now prove the prefix lemma.
+
+\begin{proof}[Proof of \Cref{lem:prefix}]
+Suppose not. Then there is a polynomial $\pi_1$ such that the gap is at least $\varepsilon_\lambda=1/\pi_1(\lambda)$ for infinitely many $\lambda$; the parameter tests pass at each of them, since the gap is $0$ elsewhere. Fix an integer $\varkappa\ge1$, which depends only on the family $(\mathcal A_\lambda)_\lambda$ and on $\pi_1$, such that $|\mathcal A_\lambda|+1\le\lambda^\varkappa$ and $\pi_1(\lambda)\le\lambda^\varkappa$ for all $\lambda\ge2$. For each such $\lambda$ let $r=r_\lambda$, let $\tau_\eta=rn^{-\delta}/(r-1)$, the replacement rate of the noise of \Cref{asm:lpn} in the form $\Drep_{\tau_\eta}$, and let $\mathcal B_\lambda$ be the circuit of \Cref{cons:amplifier} for $\mathcal A_\lambda$ and $\varepsilon_\lambda$. We claim that for all sufficiently large such $\lambda$ the hypotheses of \Cref{lem:amplification} hold, $|\mathcal B_\lambda|+3\le2^{n^{\epsL}}$, and $\Delta_{\mathrm{amp}}<0.45$. Fixing the coins of $\mathcal B_\lambda$ (\Cref{app:sampling}) then gives a circuit of size at most $2^{n^{\epsL}}$ that tells $(2n)^8$ samples of \Cref{asm:lpn} in dimension $n$ over $\F_r$ from uniform with advantage above $1/2$. Since $n\ge2\log^\alpha\lambda$ grows with $\lambda$ and $r\le\log^2n$, this contradicts \Cref{asm:lpn} for the polynomial $m(n)=(2n)^8$.
+
+\emph{Hypotheses.} By \ref{it:sec-ratios}, $r\le\log^2n$, and $n/\log\lambda\to\infty$; so $n\ge16$, $r\le n$ and $\mathrm e^{-d/32}\le\mathrm e^{-n/8}\le1/(8\pi_1(\lambda))$ for all sufficiently large $\lambda$. By \ref{it:sec-tau} and $\delta'\le\delta$, $\tau\ge\frac r{r-1}n^{-\delta'}\ge\frac r{r-1}n^{-\delta}=\tau_\eta$, and $\tau\le1/8$ (so $\tau_\eta<1/8$ gives $n^{-\delta}\le1-1/r$, and the noise of \Cref{asm:lpn} has law $\Drep_{\tau_\eta}$ by the remark after \Cref{def:replacement-noise}); also $\bar\tau\ge(1-1/r)\tau_\eta=n^{-\delta}\ge1/n$.
+
+\emph{Size and advantage.} By \Cref{lem:amplification}, $|\mathcal B_\lambda|\le\pi_0(n)\pi_1(\lambda)^4(|\mathcal A_\lambda|+1)\le\pi_0(n)\lambda^{5\varkappa}$. By \ref{it:sec-sizes}, $n$ is at most a power of $\log\lambda$, so $\pi_0(n)\le\lambda$ and $|\mathcal B_\lambda|+3\le\lambda^{5\varkappa+2}$ for all sufficiently large $\lambda$; and by \ref{it:sec-ratios}, $n^{\epsL}\ge(5\varkappa+2)\log\lambda$ for all sufficiently large $\lambda$. So $|\mathcal B_\lambda|+3\le2^{n^{\epsL}}$. Each term of $\Delta_{\mathrm{amp}}$ in \Cref{lem:amplification} tends to $0$: $2\mathrm e^{-n^5/75}$ and $\mathrm e^{-n^8}$ since $n\to\infty$; and, as $d\le5n$ and $r\ge2$, $1105\,dr^{-n}\varepsilon_\lambda^{-3}\le5525\,n\lambda^{3\varkappa}2^{-n}$ and $4|\mathcal B_\lambda|2^{-n}\le4\lambda^{5\varkappa+2}2^{-n}$, which tend to $0$ since $n/\log\lambda\to\infty$ by \ref{it:sec-ratios}.
+\end{proof}
+
+The proof applies \Cref{asm:lpn} only at the pairs $(n,r)$ of \Cref{def:params}, each time to one batch of $(2n)^8$ samples; this is why the form of \Cref{asm:lpn} in \Cref{rem:lpn-forms}, restricted to one prime per dimension, suffices. The proof of \Cref{lem:mask-hybrid} under \Cref{asm:lpn-strong} in \Cref{sec:p1-sec-hybrids} uses the assumption at the same pairs, with $4n+1$ samples.
+
