@@ -1,7 +1,7 @@
 {
  "paper": "Fully Homomorphic Encryption from Circular Variants of DCR and LPN, or of Group-Action Diffie–Hellman",
  "built": "2026-12-16",
- "pdf_sha256": "9c02d290ac08e1f4b6b7e279c535b60bd79adfd9a64ce392e8b7adf69d6b7f2e",
+ "pdf_sha256": "a3db9e7eaeff450f9d4cb08fca54d7262a9f8daee92b1e5207eec22c600027db",
  "lean_commit": "d88e790c23cfa67ba600d82fefec4826c91cb5c7",
  "note": "Numbers and pages are those printed in the PDF with this SHA-256. 'lean' is the Lean name of a statement (the label with ':' and '-' replaced by '_'); 'tag' is full, partial or def when the PDF shows a Lean tag for it, linking to lean_commit, and null otherwise.",
  "labels": {
@@ -1607,7 +1607,7 @@
   "lem:g-cycle-game": {
    "kind": "Lemma",
    "number": "16.9",
-   "page": "123",
+   "page": "124",
    "title": "The key-cycle game and the IND-CPA experiment",
    "section": "16.3",
    "section_title": "The key-cycle assumption",
@@ -1617,7 +1617,7 @@
   "prop:g-acyclic-part": {
    "kind": "Proposition",
    "number": "16.10",
-   "page": "124",
+   "page": "125",
    "title": "The acyclic part",
    "section": "16.3",
    "section_title": "The key-cycle assumption",
@@ -1645,7 +1645,7 @@
   "sec:g-assumption-inst": {
    "kind": "Section",
    "number": "17.2",
-   "page": "126",
+   "page": "127",
    "title": "The instance and its standing"
   },
   "sec:g-assumption-attacks": {
@@ -1725,7 +1725,7 @@
   "lem:adder": {
    "kind": "Lemma",
    "number": "B.2",
-   "page": "147",
+   "page": "148",
    "title": "Addition and comparison",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1781,7 +1781,7 @@
   "lem:param-cost": {
    "kind": "Lemma",
    "number": "C.2",
-   "page": "151",
+   "page": "152",
    "title": "Computing the parameters",
    "section": "C",
    "section_title": "Parameters and running time",
@@ -1807,7 +1807,7 @@
   "app:amp-prefix": {
    "kind": "Section",
    "number": "D.1",
-   "page": "153",
+   "page": "154",
    "title": "The prefix experiment"
   },
   "lem:prefix": {
@@ -1839,7 +1839,7 @@
   "lem:support-test": {
    "kind": "Lemma",
    "number": "D.3",
-   "page": "155",
+   "page": "157",
    "title": "Support test",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1849,7 +1849,7 @@
   "lem:compression-variance": {
    "kind": "Lemma",
    "number": "D.4",
-   "page": "157",
+   "page": "158",
    "title": "Compression variance",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -2046,7 +2046,7 @@
   "sec:gi-encoding": {
    "kind": "Section",
    "number": "F.4",
-   "page": "170",
+   "page": "171",
    "title": "Canonical encodings"
   },
   "lem:gi-encoding": {
@@ -2062,7 +2062,7 @@
   "def:gi-instance": {
    "kind": "Definition",
    "number": "F.10",
-   "page": "171",
+   "page": "172",
    "title": "The instance",
    "section": "F.4",
    "section_title": "Canonical encodings",
@@ -2114,7 +2114,7 @@
   "lem:gi-coords": {
    "kind": "Lemma",
    "number": "F.14",
-   "page": "174",
+   "page": "175",
    "title": "Coordinates",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2228,7 +2228,7 @@
   "app:g-qfhe-dtf": {
    "kind": "Section",
    "number": "G.2",
-   "page": "184",
+   "page": "185",
    "title": "Dual-mode trapdoor functions from ELHS"
   },
   "lem:g-qfhe-orders": {
@@ -2297,7 +2297,7 @@
   "rem:g-qfhe-gv-calls": {
    "kind": "Remark",
    "number": "G.6",
-   "page": "188",
+   "page": "189",
    "title": "The calls in the scheme of Gupte and Vaikuntanathan",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",

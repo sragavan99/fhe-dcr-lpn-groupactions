@@ -18,7 +18,7 @@ This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-
 `paper/labels.json` lists every labelled result, definition and section of the PDF with the number, title and page the PDF prints. For each result and definition it also gives the Lean name and the tag the PDF shows, if any. It records the PDF's SHA-256 and the commit of this repository that the tags link to (`lean_commit`).
 
 - **From the paper to Lean.** Each formalised result and definition in the PDF has a green tag after its heading, such as `Lean: thm_p1_levelled ↗ · proof ↗`. The first link opens the Lean statement, the second its proof. `Lean, partial` marks a result of which the Lean states a part or a weaker form, and `Lean, variant` a definition that the Lean states differently in a way a reader should know. The paragraph "Formalisation in Lean" at the end of Section 1.5 of the paper says what these differences are, and `lean/CORRESPONDENCE.md` gives the details. The links go to a fixed commit of this repository, so they keep working as the repository changes.
-- **From Lean to the paper.** The Lean name of a label is the label with `:` and `-` replaced by `_`. For example, `lem:g-phase` (Lemma 13.8) is stated as `LevelledHE.Statements.lem_g_phase` in `lean/LevelledHE/Statements/lem_g_phase.lean` and proved as `LevelledHE.lem_g_phase` in `lean/LevelledHE/Proofs/lem_g_phase.lean`. The table below gives each proved result by its number and page in the PDF.
+- **From Lean to the paper.** For the proved results in the table below, the Lean name is the paper label with `:` and `-` replaced by `_`; the tags of definitions, assumptions and constructions give their Lean names directly. For example, `lem:g-phase` (Lemma 13.8) is stated as `LevelledHE.Statements.lem_g_phase` in `lean/LevelledHE/Statements/lem_g_phase.lean` and proved as `LevelledHE.lem_g_phase` in `lean/LevelledHE/Proofs/lem_g_phase.lean`. The table below gives each proved result by its number and page in the PDF.
 
 ## What is proved
 
@@ -98,24 +98,24 @@ This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-
 | Lemma 16.5 | One closed lane | 120 | `lem_g_closed_lane` |
 | Lemma 16.6 | Correctness of one evaluation | 121 | `lem_g_closed_correct` |
 | Lemma 16.7 | Multi-hop correctness | 122 | `lem_g_multihop` |
-| Lemma 16.9 | The key-cycle game and the IND-CPA experiment | 123 | `lem_g_cycle_game` |
-| Proposition 16.10 | The acyclic part | 124 | `prop_g_acyclic_part` |
+| Lemma 16.9 | The key-cycle game and the IND-CPA experiment | 124 | `lem_g_cycle_game` |
+| Proposition 16.10 | The acyclic part | 125 | `prop_g_acyclic_part` |
 | Lemma A.1 | Products of small primes | 144 | `lem_primorial` |
 | Lemma A.2 | Primes in dyadic intervals | 144 | `lem_dyadic_primes` |
 | Lemma A.3 | The prime searches | 144 | `lem_prime_counts` |
 | Lemma A.4 | Samplers | 145 | `lem_samplers` |
 | Lemma B.1 | Levelling | 147 | `lem_levelize` |
-| Lemma B.2 | Addition and comparison | 147 | `lem_adder` |
+| Lemma B.2 | Addition and comparison | 148 | `lem_adder` |
 | Lemma B.3 | Multiplication | 148 | `lem_multiplier` |
 | Lemma B.4 | The decoder | 148 | `lem_decoder` |
 | Lemma B.5 | Majority of 33 bits | 149 | `lem_majority` |
 | Lemma C.1 | Bit lengths in a slot | 151 | `lem_slot_bits` |
-| Lemma C.2 | Computing the parameters | 151 | `lem_param_cost` |
+| Lemma C.2 | Computing the parameters | 152 | `lem_param_cost` |
 | Lemma C.3 | Cost of one lane (partial) | 152 | `lem_lane_cost` |
 | Lemma D.1 | Prefix lemma | 154 | `lem_prefix` |
 | Lemma D.2 | Column test | 155 | `lem_column_test` |
-| Lemma D.3 | Support test | 155 | `lem_support_test` |
-| Lemma D.4 | Compression variance | 157 | `lem_compression_variance` |
+| Lemma D.3 | Support test | 157 | `lem_support_test` |
+| Lemma D.4 | Compression variance | 158 | `lem_compression_variance` |
 | Lemma D.5 | Reuse of one batch | 158 | `lem_batch_reuse` |
 | Lemma D.6 | Validation | 159 | `lem_validation` |
 | Lemma D.8 | Size of the amplifier (partial) | 160 | `lem_amplifier_size` |
@@ -123,6 +123,11 @@ This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-
 | Proposition E.1 | Exponent-bit circular security (partial) | 162 | `rem_implies_kdm` |
 
 Each proof uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and the formalisation contains no `sorry`; `lean/README.md` says how to check both. The PDF also tags 31 definitions, assumptions and constructions (8 of them as variants), which `paper/labels.json` lists. What is not formalised is listed in the paragraph "Formalisation in Lean" of the paper and in `lean/README.md`.
+
+## Versions
+
+- **Version 2** (16 December 2026). Corrections after a clean-room audit of the efficiency claims. Construction 16.2: Eval now reduces the weights of each operand with the tag 1 modulo Q before using it, so that the results on lanes apply to it; the proof of Lemma 16.3 notes this step. Section 15.1 and the proof of Lemma 15.2: the dictionary is listed in time J·poly(b), which is polynomial in λ, rather than computed in time polynomial in b. No theorem or lemma statement and no running time changes. The Lean formalisation is unchanged; its closed evaluator already reduced the weights.
+- **Version 1** (16 December 2026). First release.
 
 ## License
 
