@@ -1,7 +1,9 @@
 name: CI
 
 # Builds the formalisation in lean/ and checks it:
-#   1. build   lake build, from the Mathlib cache
+#   0. sorry   no Lean source of the library contains the text "sorry"
+#   1. build   lake build --wfail (any warning, including "declaration uses 'sorry'", fails it),
+#              from the Mathlib cache
 #   2. audit   every label is proved, using only the standard axioms (propext, Classical.choice,
 #              Quot.sound); writes STATUS.md (lean/scripts/audit.py)
 #   3. replay  the kernel re-checks every module (leanchecker, one module per process, ci/replay.sh)
@@ -47,8 +49,15 @@ jobs:
           lake exe cache get
           df -h /
 
-      - name: Build
-        run: lake build
+      - name: No sorry in the sources
+        run: |
+          if grep -rn --include='*.lean' 'sorry' LevelledHE LevelledHE.lean; then
+            echo "::error::the Lean sources contain 'sorry'"
+            exit 1
+          fi
+
+      - name: Build (warnings fail it)
+        run: lake build --wfail
 
       - name: Audit labels and axioms
         run: |

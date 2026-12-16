@@ -2,13 +2,15 @@
 
 Aparna Gupte (MIT), Seyoon Ragavan (MIT), Vinod Vaikuntanathan (MIT & RESI)
 
+Posted on Hexagon as [2612.02770](https://hexagonmath.org/2612.02770).
+
 This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-groupactions.pdf`](paper/fhe-dcr-lpn-groupactions.pdf). It holds:
 
 | Folder | Contents |
 |---|---|
 | `lean/` | The Lean 4 formalisation of Part I and of Part II's schemes over an abstract group action: 95 labelled statements, among them the four main theorems, all proved with only the standard axioms. The library has been replayed by Lean's kernel checker. See `lean/README.md` for how to build it, what is formalised and how each Lean statement relates to the paper (`lean/CORRESPONDENCE.md`). |
 | `scripts/` | The three Python scripts that compute the thresholds and cost counts quoted in the paper, with their outputs. See `scripts/README.md`. |
-| `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions runs the checks on the formalisation (build, audit of labels and axioms, kernel replay) on every push, from `.github/workflows/ci.yml`. |
+| `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions runs the checks on the formalisation on every push, from `.github/workflows/ci.yml`: no `sorry` in the sources, a build in which any warning fails, the audit of labels and axioms, and the kernel replay. |
 | `paper/` | The paper as PDF, its LaTeX source (`paper/source/`), and `paper/labels.json`, which maps the paper's labels to the numbers and pages the PDF prints and to their Lean names. |
 
 ## The paper and this repository
