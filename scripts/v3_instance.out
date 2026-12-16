@@ -1,0 +1,63 @@
+A. Exact identities in Q(sqrt(-7))
+  c1 is a root of x^3-35x-98: True ; 7 is a root: True
+  translated constant term vanishes: True
+  vartheta^2 - vartheta + 2 = 0: True
+  a4 = -7/2+-21/2*sqrt(-7) ; a2 = -21/2+3/2*sqrt(-7)
+  shift by 2 c1 kills the X'^2 term: True
+  linear coefficient == 140-15 c1^2 == -35 vartheta^4: True True
+  constant coefficient == 280 c1 - 22 c1^3 == -98 vartheta^6: True True
+  j(E0) = -3375 ; discriminant -16(4A^3+27C^2) = -1404928
+
+B. Numeric checks over F_{p^2}, p = 10079 (p = 3 mod 4, inert in Q(sqrt(-7)))
+  theta maps E0 to E0: True ; additive: True
+  theta^2 - theta + 2 = 0 on points: True ; pi theta = (1-theta) pi: True ; pi^2 = [-p]: True
+  (p+1)-torsion is rational (random points killed by p+1): True
+  halving formula gives a half of 2Q in all trials: True
+  2+sqrt(-7) is a non-square in F_{p^2}: True (norm 11; 11 mod p square: False )
+  both canonical models have j = -3375: True ; Frobenius [-p] (p+1 kills points) on model w=1, w=2+sqrt(-7): [True, False]
+
+C. Quaternion matrices of the splitting
+  X^T X = u1 I, Y Y^T = u2 I, X^T Y = Y X^T (16x16): True
+  odd entries per row of X (of Y^T) = u1 (u2) mod 4: True
+
+D. Inequalities of the appendix, for b in [24, 4000] (all sides are monotone in b beyond)
+  M<=2^(32F): True
+  M^2>2max(2,32T)32!132^32: True
+  M^(1/16)>132^2+1: True
+  d1d2(action)<2^(32F-3)<2^(T-1): True
+  2^(32F)>8*2^24*2^(8F): True
+  setup primes < 32T: True
+  setup steps <= T: True
+  8f^2<2^(64F): True
+  8f^2<p: True
+  first b with j-1 >= 12 U0 at both stages (F-1 >= 12(b+6), T-1 >= 12(65F+11)): 28
+  prime bound check at b=24: T = 331776 ; 32T = 10616832
+
+E. Cost counts (log2 of the constant factor, exponent of (T+2)); field operations times bit cost
+  setup: translation systems         <= 2^   67745.5 (T+2)^ 325.0
+  action: translation systems        <= 2^   66972.5 (T+2)^ 130.5
+  setup: monomial bases              <= 2^   66525.2 (T+2)^ 198.0
+  action: monomial bases             <= 2^   66260.2 (T+2)^ 130.5
+  setup: points along the chain      <= 2^   98968.8 (T+2)^ 230.0
+  action: points along the chain     <= 2^   98840.8 (T+2)^ 195.0
+  setup: normalisation               <= 2^    1091.7 (T+2)^ 101.0
+  recovery: factor test              <= 2^  133710.8 (T+2)^ 262.0
+  recovery: final squaring           <= 2^   66222.2 (T+2)^ 130.0
+  Setup (dominant terms, plus a polynomial of degree < 40 for primes, searches, four squares): <= 2^133713.4 (T+2)^325.0
+  One action: <= 2^133713.1 (T+2)^262.0
+  Stated bound: 2^(1.4e5) (T+2)^330 covers both, with a factor 2 for the lower-order work: True
+  in b: (T+2)^330 = (b^4+2)^330, about b^1320; 2^1.4e5 = 10^42144
+
+  66^32 = 1.6804e+58 ; 132^32 = 7.2172e+67 ; 32! = 2.6313e+35
+  Cap (2^4096 (T+2))^(10^7 (66^32+1)): degree 10^7(66^32+1) = 1.6804e+65 ; constant 2^(4096*10^7*(66^32+1)) = 2^ 6.8828e+68
+  Crude count with all monomials: <= 2^1.1090e+60 (T+2)^2.0164e+59; below the cap: True
+
+F. Encoding length and scale
+  encoding: j (2T bits) + two points (1 bit + 4T bits each) = 10T + 2 bits
+  lambda = 2^64-2: v = 64, e = 6, w = 4, b = 2^24+8, log2 b = 24.00, T = b^4 (the bit length of the characteristic) = 2^96.0000
+  lambda = 2^64: v = 65, e = 7, w = 4, b = 2^28+8, log2 b = 28.00, T = b^4 (the bit length of the characteristic) = 2^112.0000
+  lambda = 2^128-2: v = 128, e = 7, w = 4, b = 2^28+8, log2 b = 28.00, T = b^4 (the bit length of the characteristic) = 2^112.0000
+  lambda = 2^128: v = 129, e = 8, w = 4, b = 2^32+8, log2 b = 32.00, T = b^4 (the bit length of the characteristic) = 2^128.0000
+  lambda = 2^1024-2: v = 1024, e = 10, w = 4, b = 2^40+8, log2 b = 40.00, T = b^4 (the bit length of the characteristic) = 2^160.0000
+  lambda = 2^1024: v = 1025, e = 11, w = 4, b = 2^44+8, log2 b = 44.00, T = b^4 (the bit length of the characteristic) = 2^176.0000
+  fop_k = 1000 T^2 <= 2^10 (T+2)^2 (the cost of an operation in F_{p^2} stated in lem:gi-cost): True

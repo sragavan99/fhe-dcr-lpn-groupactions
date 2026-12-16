@@ -1,0 +1,50 @@
+Part II, third version: parameters of def:g-params and the threshold of lem:g-params(c).
+
+Small blocks (exact primes): e, k = log2(b-8), j, r, varpi_r, U, W, E, log2(j g), log2 v range
+  e=0     k=0       j=4       r=7      varpi_r=17      U=16384   W=3.94e+04  E=3.944e+04 log2(jg)=2.3375e+07  v in (2^0, 2^0]  exact=True
+  e=1     k=4       j=5       r=7      varpi_r=17      U=16384   W=3.94e+04  E=3.944e+04 log2(jg)=2.4428e+07  v in (2^0, 2^1]  exact=True
+  e=2     k=8       j=9       r=8      varpi_r=19      U=16384   W=4.502e+04 E=4.507e+04 log2(jg)=2.7735e+07  v in (2^1, 2^2]  exact=True
+  e=3     k=12      j=13      r=9      varpi_r=23      U=16384   W=5.065e+04 E=5.069e+04 log2(jg)=3.0384e+07  v in (2^2, 2^3]  exact=True
+  e=4     k=16      j=17      r=10     varpi_r=29      U=16384   W=5.628e+04 E=5.632e+04 log2(jg)=3.2757e+07  v in (2^3, 2^4]  exact=True
+  e=5     k=20      j=21      r=11     varpi_r=31      U=16384   W=6.191e+04 E=6.195e+04 log2(jg)=3.4077e+07  v in (2^4, 2^5]  exact=True
+  e=6     k=24      j=25      r=12     varpi_r=37      U=16384   W=6.754e+04 E=6.758e+04 log2(jg)=3.5745e+07  v in (2^5, 2^6]  exact=True
+  e=8     k=32      j=33      r=13     varpi_r=41      U=16384   W=7.316e+04 E=7.321e+04 log2(jg)=3.755e+07   v in (2^7, 2^8]  exact=True
+  e=10    k=40      j=41      r=15     varpi_r=47      U=16384   W=8.442e+04 E=8.446e+04 log2(jg)=3.923e+07   v in (2^9, 2^10]  exact=True
+  e=16    k=64      j=65      r=19     varpi_r=67      U=32768   W=1.146e+05 E=1.146e+05 log2(jg)=8.6207e+07  v in (2^15, 2^16]  exact=True
+  e=32    k=192     j=193     r=38     varpi_r=163     U=32768   W=2.291e+05 E=2.292e+05 log2(jg)=1.0499e+08  v in (2^31, 2^32]  exact=True
+  e=64    k=512     j=513     r=77     varpi_r=389     U=65536   W=4.953e+05 E=4.953e+05 log2(jg)=2.451e+08   v in (2^63, 2^64]  exact=True
+  e=100   k=1000    j=1001    r=131    varpi_r=739     U=65536   W=8.426e+05 E=8.426e+05 log2(jg)=2.7e+08     v in (2^99, 2^100]  exact=True
+  e=1000  k=32000   j=32001   r=2502   varpi_r=22349   U=262144  W=1.81e+07  E=1.81e+07  log2(jg)=1.6025e+09  v in (2^999, 2^1000]  exact=True
+
+(C3) needs b >= 24: at e = 1 (v = 2), b = 24; table bound 2^-(b^2) sum varpi = 2.35e-172
+(C2) b - 1 >= 14 + j g (sufficient for 2^(b-1) >= 2^14 J), changes on blocks e in [1e6, 1e31]:
+       from e = 2.99454e+09: (C2) holds; log2(j g) = 1.6387e+14, log2 b = 1.6387e+14, exact primes: False
+       from e = 3.42307e+09: (C2) fails; log2(j g) = 3.29739e+14, log2 b = 2.00277e+14, exact primes: False
+       from e = 4.82216e+09: (C2) holds; log2(j g) = 3.3486e+14, log2 b = 3.3486e+14, exact primes: False
+     (C2) fails on every block below the first change (checked at e = 1e6: True), so it holds for good from e ~ 4.822e+09
+(C1) log2 J <= v holds for every v of block e (sufficient: log2(j g) <= e - 1) from e = 2.85784e+29
+     there: k = log2(b-8) = 1.52777e+44, j = 1.52777e+44, r ~ 1.05505e+42, varpi_r ~ 1.05897e+44, U = 2^82, W ~ 3.47788e+46, log2(j g) = 2.857841393e+29, exact primes: False
+     scan of blocks 1 <= e < e1: (C1) fails for every v of the block at e = 1: True; changes found: [('2.857841394e+29', False)] (only at the threshold itself, to the bisection's relative precision 1e-9)
+     (C1) fails for every v of block e (log2(g log2(b/g)) > e) for e up to 2.857841394e+29: there log2 of the lower bound on log2 J = 2.857841393e+29
+     so the threshold block is e ~ 2.858e+29, i.e. v ~ 2^2.858e+29, lambda ~ 2^(2^2.858e+29); to two digits: 2^(2^(2.9e29))
+     with r scaled by 0.9: U = 2^82 (unchanged: True), log2(j g) = 2.85784e+29
+     with r scaled by 1.1: U = 2^82 (unchanged: True), log2(j g) = 2.85784e+29
+     changes of (C1) on blocks e in [e1/10, e1*1e12] (fine scan, then bisection):
+       from e = 2.85784e+29 (1.0000 e1): (C1) holds; U = 2^82, log2(j g)/e = 1.0000
+       from e = 3.44719e+29 (1.2062 e1): (C1) fails; U = 2^83, log2(j g)/e = 1.6626
+       from e = 5.77487e+29 (2.0207 e1): (C1) holds; U = 2^83, log2(j g)/e = 1.0000
+       from e = 8.76674e+29 (3.0676 e1): (C1) fails; U = 2^84, log2(j g)/e = 1.3255
+       from e = 1.16681e+30 (4.0828 e1): (C1) holds; U = 2^84, log2(j g)/e = 1.0000
+       from e = 2.22924e+30 (7.8004 e1): (C1) fails; U = 2^85, log2(j g)/e = 1.0566
+       from e = 2.35728e+30 (8.2485 e1): (C1) holds; U = 2^85, log2(j g)/e = 1.0000
+     (C1) holds on every block from e ~ 2.357e+30 on (beyond the scan, log2(j g)/e keeps decreasing: at e1*1e12 it is 1.51e-03)
+     so: the conditions begin at lambda ~ 2^(2^(2.9e29)) and hold for good from lambda ~ 2^(2^(2.4e30))
+
+Order of the conditions: (C3) from v = 2, (C2) from the block above, (C1) last.
+
+Tail: with lem:g-sizes(a), (b) alone, f(e) <= e - 1 first holds at e = 6.30431e+35; it is proved for every e >= 6.304313087e+35 = eT(1+1e-9) on 1028 intervals up to 1e200 (f increasing), and beyond by the majorant, M(1e200)/1e200 = 8.56e-41
+
+Action cost quoted in the paper (lem:gi-cost): at most 2^(1.4e5) (b^4+2)^330 bit operations, b large.
+A cruder count: degree 10^7(66^32+1) = 1.680374e+65 in b^4+2 (b^4 the characteristic's bit length);
+     constant factor 2^(4096 * degree) = 2^(6.882812e+68)
+     i.e. degree about 1.7e65 and constant about 2^(6.9e68)

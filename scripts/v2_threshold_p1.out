@@ -1,0 +1,75 @@
+==============================================================================
+Part B. Inequalities in the proof of lem:prime-counts (Appendix A), t >= 64.
+  t=64: y = 2^24, ceil(log(K_*+1)) = 27 <= t/2 = 32: True
+  t=64: log2(2y) = 25 <= t/2: True
+  (8192/3) - 64 - 1/128 = 2666.6589 > 18
+  T at t=64: T = 2^33 - 512, log2 T = 33.000000 > 32: True
+  z=2048: (sqrt z + 1) log z = 508.803 <= z/4 = 512.0: True
+  65(16 + 3 log t) at t=64: 2210.0 < 2^64
+  64 log T + 2 < 128 (64 + log T)^2 at log T = 33: True
+==============================================================================
+Part A. Template (alpha, theta, delta') = (9/2, 4, 3/5); every integer v <= 2^420
+  every v < v_1 fails some setup test; all ten tests pass at v_1
+  log2(v_1) = 400.173885
+  reasons for failure below v_1: ['test (1)', 'test (7)', 'tests [7, 9]', 'tests [7]']
+  at v_1: log2 t = 1600.6955, log2 n_* = 1802.0000, |R| = 480, largest r = 3433, log2(test (7) left side) = 400.173885 against log2 v_1 = 400.173885
+  at v_1 - 1: failing tests [7]; left side of test (7) minus v = 1
+  pieces from v_1 to 2^420 (log2 of their ends), alternately pass and fail:
+    [400.173885, 400.222222]  pass  (all ten)
+    [400.222222, 401.186237]  fail  (test (7))
+    [401.186237, 401.333333]  pass  (all ten)
+    [401.333333, 401.694709]  fail  (test (7); tests [7])
+    [401.694709, 401.777778]  pass  (all ten)
+    [401.777778, 402.197599]  fail  (test (7))
+    [402.197599, 402.444444]  pass  (all ten)
+    [402.444444, 402.707004]  fail  (test (7))
+    [402.707004, 402.888889]  pass  (all ten)
+    [402.888889, 403.209886]  fail  (test (7); tests [7])
+    [403.209886, 403.555556]  pass  (all ten)
+    [403.555556, 403.718309]  fail  (test (7); tests [7])
+    [403.718309, 404.000000]  pass  (all ten)
+    [404.000000, 404.221188]  fail  (test (7))
+    [404.221188, 404.666667]  pass  (all ten)
+    [404.666667, 404.730529]  fail  (test (7); tests [7])
+    [404.730529, 405.111111]  pass  (all ten)
+    [405.111111, 405.233400]  fail  (test (7))
+    [405.233400, 406.222222]  pass  (all ten)
+    [406.222222, 406.245621]  fail  (test (7))
+    [406.245621, 420.000000]  pass  (all ten)
+  last failing v up to 2^420: log2 = 406.245621
+==============================================================================
+Part A. Template (alpha, theta, delta') = (4, 4, 3/5); every integer v <= 2^200
+  every v < v_1 fails some setup test; all ten tests pass at v_1
+  log2(v_1) = 180.168267
+  reasons for failure below v_1: ['test (1)', 'test (7)', 'tests [7, 9]', 'tests [7]']
+  at v_1: log2 t = 720.6731, log2 n_* = 722.0000, |R| = 245, largest r = 1559, log2(test (7) left side) = 180.168267 against log2 v_1 = 180.168267
+  at v_1 - 1: failing tests [7]; left side of test (7) minus v = 1
+  pieces from v_1 to 2^200 (log2 of their ends), alternately pass and fail:
+    [180.168267, 180.250000]  pass  (all ten)
+    [180.250000, 180.686639]  fail  (test (7); tests [7])
+    [180.686639, 180.750000]  pass  (all ten)
+    [180.750000, 181.191108]  fail  (test (7))
+    [181.191108, 181.500000]  pass  (all ten)
+    [181.500000, 181.710914]  fail  (test (7); tests [7])
+    [181.710914, 182.000000]  pass  (all ten)
+    [182.000000, 182.215367]  fail  (test (7); tests [7])
+    [182.215367, 183.250000]  pass  (all ten)
+    [183.250000, 183.254707]  fail  (test (7))
+    [183.254707, 200.000000]  pass  (all ten)
+  last failing v up to 2^200: log2 = 183.254707
+==============================================================================
+Part A. Template (alpha, theta, delta') = (17/5, 17/5, 3/5); every integer v <= 2^120
+  every v < v_1 fails some setup test; all ten tests pass at v_1
+  log2(v_1) = 101.673887
+  reasons for failure below v_1: ['test (1)', 'test (7)', 'tests [7, 9]']
+  at v_1: log2 t = 345.6912, log2 n_* = 347.0000, |R| = 134, largest r = 761, log2(test (7) left side) = 101.673887 against log2 v_1 = 101.673887
+  at v_1 - 1: failing tests [7]; left side of test (7) minus v = 1
+  pieces from v_1 to 2^120 (log2 of their ends), alternately pass and fail:
+    [101.673887, 101.764706]  pass  (all ten)
+    [101.764706, 102.211311]  fail  (test (7))
+    [102.211311, 102.352941]  pass  (all ten)
+    [102.352941, 102.720124]  fail  (test (7))
+    [102.720124, 103.235294]  pass  (all ten)
+    [103.235294, 103.257239]  fail  (test (7))
+    [103.257239, 120.000000]  pass  (all ten)
+  last failing v up to 2^120: log2 = 103.257239

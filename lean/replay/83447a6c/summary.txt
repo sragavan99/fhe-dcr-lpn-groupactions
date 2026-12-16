@@ -1,0 +1,14 @@
+Kernel replay of the LevelledHE library (lean-v2)
+date:            2026-12-15 15:50 UTC
+commit:          83447a6ccb90b11c156d80e72175d7c974ae6b76
+LevelledHE tree: 6a0211fc87994d46ff3ebc1486f9c98f3a848f8b
+toolchain:       leanprover/lean4:v4.37.0-rc2
+leanchecker:     /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.37.0-rc2/bin/leanchecker
+box:             64 cores, 495 GB memory; 6 at a time
+modules:         1041
+pass 1:          1041 replayed, 0 failed
+pass 2:          0 of 0 replayed
+peak memory:     5496 MB (LevelledHE.Lib.GClosed.DecWhole)
+slowest module:  31 s (LevelledHE.Sanity.P2.Transition)
+wall time:       0 h 10 min
+REPLAY OK: all 1041 modules replayed by the kernel

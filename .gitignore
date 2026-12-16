@@ -1,0 +1,11 @@
+lean/.lake/
+paper/source/*.aux
+paper/source/*.bbl
+paper/source/*.blg
+paper/source/*.fdb_latexmk
+paper/source/*.fls
+paper/source/*.log
+paper/source/*.out
+paper/source/*.toc
+paper/source/main.pdf
+__pycache__/
