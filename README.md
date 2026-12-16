@@ -8,7 +8,7 @@ This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-
 |---|---|
 | `lean/` | The Lean 4 formalisation of Part I and of Part II's schemes over an abstract group action: 95 labelled statements, among them the four main theorems, all proved with only the standard axioms. The library has been replayed by Lean's kernel checker. See `lean/README.md` for how to build it, what is formalised and how each Lean statement relates to the paper (`lean/CORRESPONDENCE.md`). |
 | `scripts/` | The three Python scripts that compute the thresholds and cost counts quoted in the paper, with their outputs. See `scripts/README.md`. |
-| `ci/` | The checks to run on the formalisation (build, audit of labels and axioms, kernel replay), and the kernel replay script. |
+| `ci/` | The kernel replay script (`ci/replay.sh`). GitHub Actions runs the checks on the formalisation (build, audit of labels and axioms, kernel replay) on every push, from `.github/workflows/ci.yml`. |
 | `paper/` | The paper as PDF, its LaTeX source (`paper/source/`), and `paper/labels.json`, which maps the paper's labels to the numbers and pages the PDF prints and to their Lean names. |
 
 ## The paper and this repository
@@ -124,4 +124,4 @@ Each proof uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quo
 
 ## License
 
-The code in `lean/`, `scripts/` and `ci/` is under the MIT License (`LICENSE`). The paper in `paper/` is under the Creative Commons Attribution 4.0 International License (`paper/LICENSE`).
+The code in `lean/`, `scripts/`, `ci/` and `.github/` is under the MIT License (`LICENSE`). The paper in `paper/` is under the Creative Commons Attribution 4.0 International License (`paper/LICENSE`).
