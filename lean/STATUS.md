@@ -2,7 +2,7 @@
 
 Written by `scripts/audit.py`; do not edit by hand.
 
-95 of 95 labels proved.
+144 of 144 labels proved.
 
 | Paper label | Lean name | Statements file | Status | Open labels its proof uses |
 |---|---|---|---|---|
@@ -84,6 +84,42 @@ Written by `scripts/audit.py`; do not edit by hand.
 | `lem:residue-poly` | `lem_residue_poly` | lem_residue_poly | proved | — |
 | `lem:samplers` | `lem_samplers` | lem_samplers | proved | — |
 | `lem:samples-to-mask` | `lem_samples_to_mask` | lem_samples_to_mask | proved | — |
+| `lem:se-admissible` | `lem_se_admissible` | lem_se_admissible | proved | — |
+| `lem:se-bounded-lift` | `lem_se_bounded_lift` | lem_se_bounded_lift | proved | — |
+| `lem:se-chain` | `lem_se_chain` | lem_se_chain | proved | — |
+| `lem:se-checksum` | `lem_se_checksum` | lem_se_checksum | proved | — |
+| `lem:se-closed-correct` | `lem_se_closed_correct` | lem_se_closed_correct | proved | — |
+| `lem:se-closed-efficiency` | `lem_se_closed_efficiency` | lem_se_closed_efficiency | proved | — |
+| `lem:se-closed-lane` | `lem_se_closed_lane` | lem_se_closed_lane | proved | — |
+| `lem:se-cycle-forms` | `lem_se_cycle_forms` | lem_se_cycle_forms | proved | — |
+| `lem:se-cycle-game` | `lem_se_cycle_game` | lem_se_cycle_game | proved | — |
+| `lem:se-dec-circuit` | `lem_se_dec_circuit` | lem_se_dec_circuit | proved | — |
+| `lem:se-derived-bits` | `lem_se_derived_bits` | lem_se_derived_bits | proved | — |
+| `lem:se-efficiency` | `lem_se_efficiency` | lem_se_efficiency | proved | — |
+| `lem:se-hybrid-step` | `lem_se_hybrid_step` | lem_se_hybrid_step | proved | — |
+| `lem:se-ideal` | `lem_se_ideal` | lem_se_ideal | proved | — |
+| `lem:se-instance` | `lem_se_instance` | lem_se_instance | proved | — |
+| `lem:se-interval` | `lem_se_interval` | lem_se_interval | proved | — |
+| `lem:se-lane-cost` | `lem_se_lane_cost` | lem_se_lane_cost | proved | — |
+| `lem:se-lanes` | `lem_se_lanes` | lem_se_lanes | proved | — |
+| `lem:se-message-shift` | `lem_se_message_shift` | lem_se_message_shift | proved | — |
+| `lem:se-multihop` | `lem_se_multihop` | lem_se_multihop | proved | — |
+| `lem:se-one-lane` | `lem_se_one_lane` | lem_se_one_lane | proved | — |
+| `lem:se-one-slot` | `lem_se_one_slot` | lem_se_one_slot | proved | — |
+| `lem:se-pair` | `lem_se_pair` | lem_se_pair | proved | — |
+| `lem:se-param-cost` | `lem_se_param_cost` | lem_se_param_cost | proved | — |
+| `lem:se-poly` | `lem_se_poly` | lem_se_poly | proved | — |
+| `lem:se-prime-density` | `lem_se_prime_density` | lem_se_prime_density | proved | — |
+| `lem:se-recurrence` | `lem_se_recurrence` | lem_se_recurrence | proved | — |
+| `lem:se-rep` | `lem_se_rep` | lem_se_rep | proved | — |
+| `lem:se-residue-poly` | `lem_se_residue_poly` | lem_se_residue_poly | proved | — |
+| `lem:se-safe-sampler` | `lem_se_safe_sampler` | lem_se_safe_sampler | proved | — |
+| `lem:se-samplers` | `lem_se_samplers` | lem_se_samplers | proved | — |
+| `lem:se-sim-size` | `lem_se_sim_size` | lem_se_sim_size | proved | — |
+| `lem:se-slot-bits` | `lem_se_slot_bits` | lem_se_slot_bits | proved | — |
+| `lem:se-slot-cost` | `lem_se_slot_cost` | lem_se_slot_cost | proved | — |
+| `lem:se-tests` | `lem_se_tests` | lem_se_tests | proved | — |
+| `lem:se-uniform-sampler` | `lem_se_uniform_sampler` | lem_se_uniform_sampler | proved | — |
 | `lem:slot-bits` | `lem_slot_bits` | lem_slot_bits | proved | — |
 | `lem:slot-cost` | `lem_slot_cost` | lem_slot_cost | proved | — |
 | `lem:support-test` | `lem_support_test` | lem_support_test | proved | — |
@@ -92,12 +128,25 @@ Written by `scripts/audit.py`; do not edit by hand.
 | `lem:weight-cap` | `lem_weight_cap` | lem_weight_cap | proved | — |
 | `lem:window` | `lem_window` | lem_window | proved | — |
 | `prop:g-acyclic-part` | `prop_g_acyclic_part` | prop_g_acyclic_part | proved | — |
+| `prop:se-acyclic-part` | `prop_se_acyclic_part` | prop_se_acyclic_part | proved | — |
 | `rem:acyclic-part` | `rem_acyclic_part` | rem_acyclic_part | proved | — |
 | `rem:g-published-pp` | `rem_g_published_pp` | rem_g_published_pp | proved | — |
 | `rem:implies-kdm` | `rem_implies_kdm` | rem_implies_kdm | proved | — |
+| `rem:se-closure-simplifies` | `rem_se_closure_simplifies` | rem_se_closure_simplifies | proved | — |
+| `rem:se-cycle-loop` | `rem_se_cycle_loop` | rem_se_cycle_loop | proved | — |
+| `rem:se-cycle-range` | `rem_se_cycle_range` | rem_se_cycle_range | proved | — |
+| `rem:se-cycle-strength` | `rem_se_cycle_strength` | rem_se_cycle_strength | proved | — |
+| `rem:se-sampler-scope` | `rem_se_sampler_scope` | rem_se_sampler_scope | proved | — |
+| `rem:se-uniformity` | `rem_se_uniformity` | rem_se_uniformity | proved | — |
+| `rem:se-window` | `rem_se_window` | rem_se_window | proved | — |
 | `thm:g-fhe` | `thm_g_fhe` | thm_g_fhe | proved | — |
 | `thm:g-levelled` | `thm_g_levelled` | thm_g_levelled | proved | — |
 | `thm:levelled-correct` | `thm_levelled_correct` | thm_levelled_correct | proved | — |
 | `thm:levelled-secure` | `thm_levelled_secure` | thm_levelled_secure | proved | — |
 | `thm:p1-fhe` | `thm_p1_fhe` | thm_p1_fhe | proved | — |
 | `thm:p1-levelled` | `thm_p1_levelled` | thm_p1_levelled | proved | — |
+| `thm:se-fhe` | `thm_se_fhe` | thm_se_fhe | proved | — |
+| `thm:se-levelled` | `thm_se_levelled` | thm_se_levelled | proved | — |
+| `thm:se-levelled-correct` | `thm_se_levelled_correct` | thm_se_levelled_correct | proved | — |
+| `thm:se-levelled-secure` | `thm_se_levelled_secure` | thm_se_levelled_secure | proved | — |
+| `thm:se-security-quant` | `thm_se_security_quant` | thm_se_security_quant | proved | — |
