@@ -126,7 +126,7 @@ This repository accompanies the paper, which is included as [`paper/fhe-dcr-lpn-
 
 The Lean also proves the 47 further statements of the short-exponent part behind Theorem 5 and Theorem 6, named by labels `se-…` that the paper does not yet number (their Lean names contain `_se_`); their written proofs are in preparation for a later revision of the paper.
 
-Each proof uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and the formalisation contains no `sorry`; `lean/README.md` says how to check both. The PDF also tags 33 definitions, assumptions and constructions (8 of them as variants), which `paper/labels.json` lists. What is not formalised is listed in the paragraph "Formalisation in Lean" of the paper and in `lean/README.md`.
+Each proof uses only Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and the formalisation contains no `sorry`; `lean/README.md` says how to check both. The PDF also tags 33 definitions, assumptions and constructions (9 of them as variants), which `paper/labels.json` lists. What is not formalised is listed in the paragraph "Formalisation in Lean" of the paper and in `lean/README.md`.
 
 ## Versions
 
