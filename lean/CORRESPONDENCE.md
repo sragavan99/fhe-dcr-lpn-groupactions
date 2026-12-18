@@ -389,7 +389,7 @@ the later gate. `lem:g-implement` includes the paper's explicit coherent-action 
 
 ## Short-exponent part (se, write-up at a7d4e8d8)
 
-The frozen sections and macro file match the checkout. Section 12 (the reduction to standard assumptions) is not formalised. The tables account for 71 frozen labels, with 49 proposition files, each with its proof, 21 definition, construction and assumption labels in `LevelledHE.SE`, and one exposition.
+The frozen sections and macro file match the checkout. The reduction of Assumption 1.1 to DCR, DDH in the quadratic residues and short-exponent discrete logarithms (which the paper only expects, Section 11.2) is not formalised. The tables account for 71 frozen labels, with 49 proposition files, each with its proof, 21 definition, construction and assumption labels in `LevelledHE.SE`, and one exposition.
 
 ### Foundations
 
