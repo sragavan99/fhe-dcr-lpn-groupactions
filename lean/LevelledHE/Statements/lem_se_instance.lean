@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE
 
-/-- `lem:se-instance`, short-exponent write-up s2_assumption.tex at a7d4e8d8.
+/-- `lem:se-instance`.
 The construction's exponent and modulus lengths instantiate the assumption at `v ≥ 2`,
 and the real hardness scale and the assumption cutoff transfer to `v`. -/
 def lem_se_instance : Prop :=

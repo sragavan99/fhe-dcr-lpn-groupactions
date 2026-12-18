@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Probability
 
-/-- `lem:se-closed-correct`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-closed-correct`.
 The exact constructed Eval on good singleton or evaluated input bundles is good, except with
 probability at most `(σ-1) exp(-ν_(L_σ)/38) + exp(-ν/38) ≤ 2^(-v²)`. -/
 def lem_se_closed_correct : Prop :=

@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Encoding Turing.MultiTapeTM
 open LevelledHE.SE
 
-/-- `lem:se-slot-bits`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `lem:se-slot-bits`.
 The reduced denominator of every slot value at a dictionary point and of every coefficient
 divides `2N⁴`. Their signed numerator lengths are bounded by one polynomial in `v`, and
 every rounded table exponent is below `N`. -/

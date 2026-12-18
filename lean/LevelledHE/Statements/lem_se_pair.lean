@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-pair`, short-exponent write-up s5_pairs.tex at a7d4e8d8.
+/-- `lem:se-pair`.
 For each key modulus, the message base has order `N`, validity determines the plaintext,
 encryption is valid, and products and signed powers add and scale plaintexts. The middle
 interval decides the bit of a valid pair, including the exact phase of the half turn. -/

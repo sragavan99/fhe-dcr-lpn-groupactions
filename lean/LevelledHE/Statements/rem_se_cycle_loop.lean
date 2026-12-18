@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Crypto
 
-/-- `rem:se-cycle-loop`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `rem:se-cycle-loop`.
 The degree comparison uses direct-v1's decoder constants on any extension of the
 capped small-prime prefix. Test (4) makes the two lists agree on the game domain.
 At passing parameters in the sampler's set, deleting the extra rows preserves the exact

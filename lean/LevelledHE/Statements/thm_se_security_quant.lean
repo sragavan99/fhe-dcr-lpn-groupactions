@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Probability
 
-/-- `thm:se-security-quant`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `thm:se-security-quant`.
 The paper's `S_D` is the circuit size budget. The cutoff uses the advised interpreter's
 starting length `ell₀`, which supplies membership of `t` in the sampler's domain. The hybrid
 argument charges both paths and keeps the sampler's failure and collision terms explicit.
@@ -20,8 +20,8 @@ tape-fixed circuit. The separate `R^128` step and advice budget uses the margin
 for the interpreter.
 
 Amended under L76: the equivalence is parenthesised under the hypotheses on `ε`, since the
-text frozen at F11 parsed as `(0 < ε → ε < 1 → …) ↔ 2 / 3 < ε`, which is false at `ε = 0`
-(run sefill1, `not_frozen_security_quant`). -/
+first frozen text parsed as `(0 < ε → ε < 1 → …) ↔ 2 / 3 < ε`, which is false at `ε = 0`
+(its negation was proved while proving this label). -/
 def thm_se_security_quant : Prop :=
   (∀ ε : ℝ, 0 < ε → ε < 1 →
     ((∀ cD : ℕ, 1 ≤ cD → ∀ᶠ lam : ℕ in Filter.atTop,

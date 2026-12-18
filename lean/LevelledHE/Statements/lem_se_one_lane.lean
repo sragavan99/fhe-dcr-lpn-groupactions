@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Probability
 open LevelledHE.SE
 
-/-- `lem:se-one-lane`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `lem:se-one-lane`.
 Derive the input pairs using table zero, then use tables one through `Γ` for the circuit.
 The output is always valid under the last exponent, with bit error strictly below `1/2048`
 under capped lift coins. The table links use positions, so equal exponents are allowed. -/

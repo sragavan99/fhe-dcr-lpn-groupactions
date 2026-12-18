@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Circuits Cslib.Probability Turing.MultiTapeTM
 
-/-- `lem:se-cycle-forms`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-cycle-forms`.
 The exact shift sends the real challenge to a bit-one challenge and preserves the random law.
 The additive `2^14 (16t)^2` budget counts Boolean gates. The two circuits have the same input
 arity, so the same bound holds for total gates and input wires. Under D1 the shift also has a

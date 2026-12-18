@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Probability
 open LevelledHE.SE
 
-/-- `thm:se-levelled`, short-exponent write-up s0_overview.tex at a7d4e8d8.
+/-- `thm:se-levelled`, Theorem 5 of the paper (Section 1.3).
 The construction and the short-exponent DDH assumption use the same sampler. The pointwise
 bounds are on its set of bit lengths, with a separate zero-error clear branch. The concrete
 D6 wrapper gives the strict levelled scheme when both sampler bounds are negligible, and at

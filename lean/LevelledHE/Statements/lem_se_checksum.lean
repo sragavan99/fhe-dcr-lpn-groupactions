@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-checksum`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-checksum`.
 The affine checksum is in range, exponentiates to the selected product modulo `P`,
 and selects its CRT table entry. -/
 def lem_se_checksum : Prop :=

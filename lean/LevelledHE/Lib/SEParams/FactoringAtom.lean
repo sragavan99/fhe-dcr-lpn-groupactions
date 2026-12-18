@@ -16,7 +16,7 @@ open SE Cslib Cslib.Circuits Cslib.Crypto Cslib.Probability
 open scoped ENNReal NNReal
 
 /-- Conditioning on a distinct successful draw gives a modulus containing `z`
-with probability at least the single-run mass of `z` (write-up §4). -/
+with probability at least the single-run mass of `z` (`rem:se-sampler-scope`). -/
 theorem atom_le_modulus_dvd (P : PrimeSampler) (t z : ℕ) (ht : t ∈ P.lengths) :
     (ProbComp.eval (P.run t) (some z)).toReal ≤
       ((P.modulusLaw t).toOuterMeasure

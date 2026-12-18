@@ -8,7 +8,7 @@ namespace LevelledHE.SE
 
 open Cslib Cslib.Probability
 
-/-- `def:se-samplers`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `def:se-samplers`.
 The prime sampler runs as a separate procedure. The other requests retain Part I's
 implementations, with range sampling available for every positive upper bound. -/
 inductive SamplerRequest where

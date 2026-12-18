@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Encoding Turing.MultiTapeTM
 
-/-- `lem:se-param-cost`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `lem:se-param-cost`.
 One polynomial bounds the listed parameters, the bit length of `Q`, and the machine clocks
 for the depth-independent parameter and discrete-log tables at unary `v`. The dictionary
 count is included in the parameter table, and the internal lane count has the explicit bound. -/

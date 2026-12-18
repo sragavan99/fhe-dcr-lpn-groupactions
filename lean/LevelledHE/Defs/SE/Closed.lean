@@ -11,7 +11,7 @@ namespace LevelledHE.SE
 
 open Cslib Cslib.Circuits Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 
-/-- `def:se-closed-key`, short-exponent write-up s11_closed.tex at a7d4e8d8. The secret is one
+/-- `def:se-closed-key`. The secret is one
 short exponent. The public data includes the table from the exponent to itself. -/
 structure ClosedKey (π : TransitionParams) where
   publicData : PublicData
@@ -146,7 +146,7 @@ noncomputable def closedEvalAt (lam : ℕ) (p : SchemeParams) (evk : List Bool)
       (fun i => closedInputBundle p.t p.nu transition.N (cs.getD i []))
     pure (B.flatMap (pairWord p.t))
 
-/-- Eval of `cons:se-closed`, on the write-up's circuit basis. -/
+/-- Eval of `cons:se-closed`, on the written statement's circuit basis. -/
 noncomputable def closedEval (lam : ℕ) (evk : List Bool)
     (C : Σ m, SchemeCircuit m) (cs : List (List Bool)) : DrawComp (List Bool) :=
   if paramsTestsPass lam then closedEvalAt lam (params lam) evk C cs
@@ -181,7 +181,7 @@ noncomputable def closedMultiHopRun (P : PrimeSampler) (lam : ℕ)
     (fun keys b => (freshEnc lam keys.pk b).run)
     (fun keys C cs => (closedEval lam keys.evk C cs).run) lam strategy
 
-/-- `cons:se-closed`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `cons:se-closed`.
 KeyGen alone uses the prime sampler. The `Homomorphic.Scheme` public word carries both
 public keys, and the D6 wrapper compiles the caller's Boolean circuit. -/
 noncomputable def closedScheme (P : PrimeSampler) : Homomorphic.Scheme where

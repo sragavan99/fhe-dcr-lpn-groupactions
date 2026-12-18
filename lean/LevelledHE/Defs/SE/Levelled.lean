@@ -4,7 +4,7 @@ public import LevelledHE.Defs.SE.LevelledKeys
 public import LevelledHE.Defs.SE.LevelledLanes
 public import LevelledHE.Defs.SE.SchemeCircuit
 
-/-! Eval and Dec of `cons:se-levelled`, short-exponent write-up s9_levelled.tex at a7d4e8d8. -/
+/-! Eval and Dec of `cons:se-levelled`. -/
 
 @[expose] public section
 
@@ -104,7 +104,7 @@ def nodeType (w : Wire m C.size) (k : ℕ) : NodeType :=
 def wireList : List (Wire m C.size) :=
   (List.finRange m).map Wire.input ++ (List.finRange C.size).map Wire.gate
 
-/-- `def:se-good`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `def:se-good`.
 The value of an original wire, shared by every node on its identity chain. -/
 def wireValue (μ : Fin m → Bool) (w : Wire m C.size) : Bool :=
   C.program.trace schemeInterpretation μ w

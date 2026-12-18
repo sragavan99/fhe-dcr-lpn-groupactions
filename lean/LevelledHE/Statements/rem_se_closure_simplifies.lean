@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Probability
 
-/-- `rem:se-closure-simplifies`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `rem:se-closure-simplifies`.
 The singleton inputs are exact powers under the closing exponent. For fixed operands their
 shared values leave the lane law a product. A fixed-selection run uses the levelled read budget. -/
 def rem_se_closure_simplifies : Prop :=

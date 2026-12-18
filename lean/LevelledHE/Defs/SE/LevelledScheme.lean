@@ -32,8 +32,8 @@ noncomputable def levelledKeyGenWord (P : PrimeSampler) (lam L : ℕ) :
 noncomputable def levelledEncWord (lam : ℕ) (pk : List Bool) (b : Bool) : ProbComp (List Bool) :=
   LevelledHE.Lib.Main.padWord (levelledCiphertextWidth lam) <$> levelledRawEncWord lam pk b
 
-/-- The concrete D6 wrapper for `thm:se-levelled`, short-exponent write-up s0_overview.tex at
-a7d4e8d8. Constants are supplied by the raw evaluator and consume zero physical depth. -/
+/-- The concrete D6 wrapper for `thm:se-levelled`, Theorem 5 of the paper
+(Section 1.3). Constants are supplied by the raw evaluator and consume zero physical depth. -/
 noncomputable def levelledScheme (P : PrimeSampler) : LevelledHE.LevelledScheme where
   keyGen := levelledKeyGenWord P
   encrypt := levelledEncWord

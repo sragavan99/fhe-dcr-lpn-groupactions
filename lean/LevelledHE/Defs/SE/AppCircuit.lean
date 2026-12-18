@@ -11,7 +11,7 @@ public import LevelledHE.Lib.DecCircuit.Gadget
 public import LevelledHE.Lib.Decoder.Construction
 public import LevelledHE.Lib.Decoder.Levelize
 
-/-! `def:se-dec`, short-exponent write-up s8_circuit.tex at a7d4e8d8. The lane generators
+/-! `def:se-dec`. The lane generators
 use Part I's NAND gadgets with zero-gate selector wiring before levelization. -/
 
 @[expose] public section

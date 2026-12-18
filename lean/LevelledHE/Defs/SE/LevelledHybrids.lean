@@ -106,12 +106,12 @@ noncomputable def levelledHybridAt (p : SchemeParams) (L : ℕ) (b : Bool)
     (uniformRange (2 ^ p.ell)) uniformRange).map (encLevelledView (levelledViewWidth p L))
 
 open Classical in
-/-- `def:se-hybrids`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `def:se-hybrids`.
 When the tests pass and `t` belongs to the sampler's domain, draw the two primes from
 its law conditional on success and distinctness, and draw the unit seed uniformly.
 Keep the prefix of length `cut` and replace the suffix with draws from the random law of
 `asm:se-ddh` that are independent given the common modulus and base. The one-bit point
-mass totalizes the law outside the write-up's regime. -/
+mass totalizes the law outside the written statement's regime. -/
 noncomputable def levelledHybridLaw (P : PrimeSampler) (lam L : ℕ) (b : Bool) (cut : ℕ) :
     PMF (List Bool) :=
   let p := params lam
@@ -119,7 +119,7 @@ noncomputable def levelledHybridLaw (P : PrimeSampler) (lam L : ℕ) (b : Bool) 
     (exactSetupLaw P p.t).bind fun (N, gamma) => levelledHybridAt p L b cut N gamma
   else PMF.pure [b]
 
-/-- `def:se-hybrids`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `def:se-hybrids`.
 The ideal view keeps every pair and uses the exact setup and interval draws. -/
 noncomputable def idealLevelledView (P : PrimeSampler) (lam L : ℕ) (b : Bool) : PMF (List Bool) :=
   levelledHybridLaw P lam L b ((params lam).U L)

@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Probability
 
-/-- `lem:se-closed-lane`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-closed-lane`.
 For fixed selections the closed lane always outputs a unit pair valid under the closing exponent.
 Its decoded bit differs from the decoder circuit's bit with probability less than `1/2048`. -/
 def lem_se_closed_lane : Prop :=

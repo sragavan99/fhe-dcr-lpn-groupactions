@@ -73,12 +73,12 @@ noncomputable def keyCycleGameWith (P : PrimeSampler) (lam : ℕ) (π : Transiti
     else PMF.pure []
   else PMF.pure []
 
-/-- `asm:se-cycle`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `asm:se-cycle`, Assumption 1.2 of the paper (Section 1.3).
 The real-or-random game draws the modulus from the sampler's distinct-success law. -/
 noncomputable def keyCycleGame (P : PrimeSampler) (lam : ℕ) (z : Bool) : PMF (List Bool) :=
   keyCycleGameWith P lam (params lam).toTransitionParams (keyCycleChallenge z)
 
-/-- `def:se-cycle-cpa`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `def:se-cycle-cpa`.
 This uses the same game domain and replaces the exact challenge by a bit encryption. -/
 noncomputable def keyCycleCpaGame (P : PrimeSampler) (lam : ℕ) (b : Bool) : PMF (List Bool) :=
   keyCycleGameWith P lam (params lam).toTransitionParams (keyCycleCpaChallenge b)
@@ -95,7 +95,7 @@ noncomputable def keyCycleCpaAdvantage (P : PrimeSampler) (lam : ℕ)
     (A : List Bool → ProbComp Bool) : ℝ≥0 :=
   wordAdvantage (keyCycleCpaGame P lam false) (keyCycleCpaGame P lam true) A
 
-/-- `asm:se-cycle`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `asm:se-cycle`, Assumption 1.2 of the paper (Section 1.3).
 The real-or-random advantage is negligible for strict-PPT classical tests with polynomially
 bounded advice, with zero advantage off the game domain. Its plausibility depends on the
 prime sampler `P`. -/

@@ -26,7 +26,7 @@ def PrimeSamplerRunsInTime (run : ℕ → ProbComp (Option ℕ)) (clock : Polyno
   TimedOn encUnary (encOption encNat) run (fun _ : Unit => {t | 3 ≤ t})
     (fun _ t => clock.eval t)
 
-/-- `def:se-prime-sampler`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `def:se-prime-sampler`.
 One fair-coin procedure serves every bit length. The set of lengths at which
 the probability bounds apply is independent data. Every invocation uses fresh
 coins, so its atom bounds also apply conditional on the history at invocation.

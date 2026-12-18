@@ -95,7 +95,7 @@ noncomputable def errorBound (π : TransitionParams) (h : ℕ) : ℝ :=
 noncomputable def setupError (P : PrimeSampler) (t : ℕ) : ℝ :=
   P.dummyBound t + Real.exp (-2 * (t : ℝ) ^ 2)
 
-/-- `def:se-params`, short-exponent write-up s3_params.tex at a7d4e8d8.
+/-- `def:se-params`.
 The prime lists are canonical bounded searches. The algorithms use items (1)–(6).
 The precision bounds and the real-valued hardness and setup-error quantities of
 items (7)–(8) serve only the analysis. -/
@@ -191,7 +191,7 @@ def params (lam : ℕ) : SchemeParams := paramsAtV (logLam lam)
 /-- The number of internal lanes for security parameter `lam` and depth bound `L`. -/
 abbrev nuL := LevelledHE.nuL
 
-/-- `def:se-tests`, short-exponent write-up s3_params.tex at a7d4e8d8. Tests using rational
+/-- `def:se-tests`. Tests using rational
 inequalities are expressed by multiplication with positive denominators. Item (7)
 is implied by item (2) and kept as in Part I. -/
 structure SetupTestsOn (p : SchemeParams) : Prop where

@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Probability
 
-/-- `lem:se-safe-sampler`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `lem:se-safe-sampler`.
 The procedure and its unconditional support and clock clauses apply to every
 nonzero `G`. Hypothesis SP(G) is the eventual density premise inside
 this lemma. The standard heuristics predict a lower bound of a positive

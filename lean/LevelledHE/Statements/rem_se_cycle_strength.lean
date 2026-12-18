@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Crypto Filter
 
-/-- `rem:se-cycle-strength`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `rem:se-cycle-strength`.
 The table-free comparison concerns size in `λ`, translated to `2^O(ell^(2/3))`.
 Every marked exponent above `2/3` eventually covers the table-free scale. The full table
 contains encryptions of every key monomial up to degree `d`, providing the stated form of

@@ -21,7 +21,7 @@ namespace LevelledHE.SE
 open MvPolynomial
 open scoped BigOperators
 
-/-- `def:se-multilinear`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `def:se-multilinear`.
 The true point of an exponent is its vector of bits, least significant first. The
 multilinear polynomial and its coefficients use `LevelledHE.multilinearOf` and
 `LevelledHE.mobiusCoeff` with the variables `Fin ell`. A degree bound
@@ -38,7 +38,7 @@ def dictionaryValue {π : TransitionParams} {A : Type*} [CommRing A]
     (F : (Var π → Bool) → A) (z : Var π → Bool) : A :=
   ∑ I ∈ dictionary π, LevelledHE.mobiusCoeff F I * (∏ i ∈ I, if z i then 1 else 0)
 
-/-- `def:se-table`, short-exponent write-up s5_pairs.tex at a7d4e8d8.
+/-- `def:se-table`.
 The public part of a transition table has the common modulus and a pair for each dictionary
 monomial. Only entries indexed by the dictionary are read. -/
 structure TransitionPublic (π : TransitionParams) where
@@ -108,7 +108,7 @@ def representativeProduct (π : TransitionParams) (N : ℕ) (c : Pair) (z : Var 
   let R (j : Fin (π.ell + 1)) := LevelledHE.representative π.P N (readBase π N c j)
   R 0 * ∏ i : Var π, if z i then R i.succ else 1
 
-/-- `def:se-checksum`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `def:se-checksum`.
 The checksum coefficients are discrete logarithms of the public representatives modulo `P`. -/
 def checksumWeights (π : TransitionParams) (N : ℕ) (c : Pair) (P : ℕ)
     (j : Fin (π.ell + 1)) : ℕ :=
@@ -127,7 +127,7 @@ def tab (π : TransitionParams) (N P s : ℕ) : ℕ :=
 keeps the type inhabited for arbitrary parameters. -/
 abbrev ReadCoins (π : TransitionParams) (r : ℕ) : Type := Var π → Fin (max r 1)
 
-/-- `def:se-lifted-read`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `def:se-lifted-read`.
 The affine read includes the centred residue of the checksum constant and one lift of the
 corresponding coefficient for each exponent bit. -/
 noncomputable def liftedRead {π : TransitionParams} (r : ℕ) (weights : Fin (π.ell + 1) → ℕ)
@@ -150,7 +150,7 @@ def drawReadCoins (π : TransitionParams) (r : ℕ) : DrawComp (ReadCoins π r) 
   let vals ← (List.range π.ell).mapM fun _ => drawRange π.t r
   pure fun i => ⟨(vals.getD i.val 0) % max r 1, Nat.mod_lt _ (lt_max_of_lt_right Nat.one_pos)⟩
 
-/-- `def:se-residue-poly`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `def:se-residue-poly`.
 The multilinearisation of the Part I Newton interpolation formula composed with a lifted read. -/
 noncomputable def residuePoly (π : TransitionParams) (r j : ℕ)
     (Y : MvPolynomial (Var π) ℤ) : MvPolynomial (Var π) ℤ :=
@@ -184,7 +184,7 @@ noncomputable def decRead {π : TransitionParams} (pub : TransitionPublic π) (c
     (P : π.P) (r : π.R) (coins : DecCoins π) : MvPolynomial (Var π) ℤ :=
   liftedRead r (checksumWeights π pub.N c P) (coins P r)
 
-/-- `def:se-decpoly`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `def:se-decpoly`.
 The value of the decryption polynomial at one Boolean point, using the same draw for each
 `(P,r)` regardless of the candidate checksum. -/
 noncomputable def decPolyValue {π : TransitionParams} (pub : TransitionPublic π) (c : Pair)

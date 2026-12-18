@@ -11,7 +11,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Probability
 open scoped ENNReal
 
-/-- `lem:se-samplers`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `lem:se-samplers`.
 The conditional uniformity clauses describe each successful atom by the total success mass
 times its uniform mass. The generic coupling applies on every supported request history.
 The modulus uses two independent runs and discards collisions. Only (a) and (e)

@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 open scoped BigOperators
 open Cslib Cslib.Probability
 
-/-- `lem:se-interval`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-interval`.
 The single-read estimates are pointwise in the query after conditioning on the past.
 The last clause allows up to `m` adaptive reads. The exponent of each potential read is fixed before the
 strategy runs. -/

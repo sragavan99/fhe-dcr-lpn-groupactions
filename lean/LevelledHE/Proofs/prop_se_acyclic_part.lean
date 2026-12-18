@@ -11,7 +11,7 @@ namespace LevelledHE
 
 open Cslib Cslib.Circuits Cslib.Crypto Cslib.Probability Turing.MultiTapeTM Lib.SECycle
 
-/-- The asymptotic table-free statement in `prop:se-acyclic-part`, s11_closed.tex.
+/-- The asymptotic table-free statement in `prop:se-acyclic-part`.
 It applies the marked DDH assumption to a fixed advised tester after reindexing from the
 security parameter to the short-exponent length, and transfers the resulting fixed-bit
 bound through the capped sampler comparison to chosen-pair IND-CPA. -/

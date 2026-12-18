@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Probability
 
-/-- `lem:se-multihop`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-multihop`.
 At passing tests and a certified prime length, the probability of a dummy key or any bad
 produced bundle is at most `2δ(t)+ε(t)+q 2^(-v²)`. The probability of any wrong returned
 value has the same bound. The uniform sampler gives `(q+1) 2^(-v²)`.

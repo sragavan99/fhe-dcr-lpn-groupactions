@@ -31,7 +31,7 @@ private theorem uniform_cycle_modulus (P : SE.PrimeSampler) (hP : P.IsUniform) (
 
 set_option maxHeartbeats 600000 in
 /-- The wider game projects by retaining the size-ordered prefix of rows. The two
-other encodings in `rem:se-cycle-loop`, s11_closed.tex, are related by fixed wiring. -/
+other encodings in `rem:se-cycle-loop` are related by fixed wiring. -/
 theorem rem_se_cycle_loop : Statements.rem_se_cycle_loop := by
   refine ⟨?_, ?_, ?_, uniform_cycle_modulus, ?_, keyCycle_endian_wiring, keyCycle_dictionary_wiring⟩
   · intro lam p primes hpre

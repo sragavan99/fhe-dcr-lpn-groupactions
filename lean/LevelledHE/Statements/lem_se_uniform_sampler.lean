@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Probability
 
-/-- `lem:se-uniform-sampler`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `lem:se-uniform-sampler`.
 Two independent runs, conditioned jointly on success and distinctness, give the
 uniform ordered distinct-pair law if successful single runs are uniform. The
 uniform instance uses Part I's routine without the excluded prime. The clean

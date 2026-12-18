@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-residue-poly`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-residue-poly`.
 Lift coefficients are centred with exact coins. Every coin choice gives the checksum
 congruence on the whole cube, and interpolation gives the residue indicator at every point
 in the interval. The coefficients are integers by the polynomial type. -/

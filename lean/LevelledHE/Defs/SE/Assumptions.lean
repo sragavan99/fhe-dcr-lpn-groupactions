@@ -94,7 +94,7 @@ def SEDDHBoundFrom (P : PrimeSampler) (tOf : ℕ → ℕ) (ε : ℝ)
         (D.advantage ell advice (seddhReal P tOf ell) (seddhRandom P tOf ell) : ℝ) ≤
           (2 : ℝ) ^ (-seddhExponent ε ell))
 
-/-- `asm:se-ddh`, short-exponent write-up s2_assumption.tex at a7d4e8d8.
+/-- `asm:se-ddh`, Assumption 1.1 of the paper (Section 1.3).
 The parameter domain is `0 < ε < 1` and `tOf ell ≥ 3` for positive `ell`.
 Under D1 a fixed advised machine precedes its cutoff, and both the advice length and
 the running time on the support of the encoded games count towards the size bound.

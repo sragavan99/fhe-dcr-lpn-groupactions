@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE
 
-/-- `lem:se-message-shift`, short-exponent write-up s2_assumption.tex at a7d4e8d8.
+/-- `lem:se-message-shift`.
 At a supported length the real-side identity holds pointwise. On the random side
 the law of the message residue `a` conditional on `(N,g,h,A₀,s,ζ)` must be uniform
 on `[0,N)`. The joint atom equation expresses this conditioning. -/

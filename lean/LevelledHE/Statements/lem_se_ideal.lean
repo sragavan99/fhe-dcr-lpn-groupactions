@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib.Probability
 
-/-- `lem:se-ideal`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `lem:se-ideal`.
 At passing tests with `t ∈ P.lengths`, the exact interpretation of the scheme agrees with the
 ideal law for the same prime sampler.
 After padding the dummy view, the capped view has statistical distance at most

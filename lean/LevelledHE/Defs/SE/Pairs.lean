@@ -15,7 +15,7 @@ public key cancels the randomizer in the second component.
 
 namespace LevelledHE.SE
 
-/-- `def:se-pair`, short-exponent write-up s5_pairs.tex at a7d4e8d8.
+/-- `def:se-pair`.
 The two components of a pair are read as residues modulo `N²`. `PairInRange` states
 canonicity. -/
 abbrev Pair : Type := ℕ × ℕ

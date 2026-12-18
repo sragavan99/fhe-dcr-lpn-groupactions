@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Probability
 open LevelledHE.SE
 
-/-- `thm:se-levelled-correct`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `thm:se-levelled-correct`.
 The all-coins bound uses the sampler's failure and collision terms on its set of bit
 lengths. The clear branch has no error, and the uniform instance has its bound at every
 parameter. The compactness, secret formats and algorithm clocks for Definition 4.1(ii) and

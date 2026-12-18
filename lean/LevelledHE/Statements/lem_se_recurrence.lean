@@ -6,7 +6,7 @@ public import LevelledHE.Defs.SE.Gates
 
 namespace LevelledHE.Statements
 
-/-- `lem:se-recurrence`, short-exponent write-up s7_gates.tex at a7d4e8d8.
+/-- `lem:se-recurrence`.
 The run uses one modulus, and the endpoints of the table at `h` are `x h` and `x (h+1)`.
 At every level through `Γ'` the phase bound is `E_h ≤ 1/32`, and the run contains one pair per
 circuit wire. Each pair encrypts the wire's value under that level's exponent with error at most

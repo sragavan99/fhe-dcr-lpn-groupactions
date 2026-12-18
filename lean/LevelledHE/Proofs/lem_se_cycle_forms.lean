@@ -10,7 +10,7 @@ namespace LevelledHE
 
 open Cslib Cslib.Circuits Cslib.Probability Lib.SECycle
 
-/-- The `lem:se-cycle-forms` gate bound in s11_closed.tex uses two fixed-width
+/-- The `lem:se-cycle-forms` gate bound in its written proof uses two fixed-width
 modular multiplications, one addition, and input and output wiring. -/
 theorem se_keyCycle_shiftCircuit {P : SE.PrimeSampler} {lam : ℕ} (h : SE.KeyCycleDefined P lam)
     (A : Circuit Boolean.signature (SE.keyCycleViewWidth (SE.params lam).t (SE.params lam).J) 1) :

@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Circuits Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 
-/-- `thm:se-fhe`, short-exponent write-up s0_overview.tex at a7d4e8d8.
+/-- `thm:se-fhe`, Theorem 6 of the paper (Section 1.3).
 For the explicit closed scheme with fourth-power coverage, the quantitative multi-hop
 bound is `2δ(t)+ε(t)+q 2^(-v²)` on the sampler's set and the clear branch is exact.
 The uniform sampler gives the clean `(q+1) 2^(-v²)` bound. With negligible sampler bounds,

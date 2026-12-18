@@ -9,11 +9,11 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Encoding Turing.MultiTapeTM
 open LevelledHE.SE
 
-/-- `lem:se-slot-cost`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `lem:se-slot-cost`.
 One polynomial in `λ` bounds machine computations of an affine lifted read, the decryption
 polynomial's values at the dictionary points, and the slot's coefficients and output pair.
 Each of the three computations has both a given-coin and a capped-range-draw implementation.
-Stronger than the write-up. At a key modulus the slot clocks cover any width-correct table
+Stronger than the written statement. At a key modulus the slot clocks cover any width-correct table
 whose rows have both components below `N²`, as used by the proof of `lem:se-lane-cost`. -/
 def lem_se_slot_cost : Prop :=
   ∃ p : Polynomial ℕ,

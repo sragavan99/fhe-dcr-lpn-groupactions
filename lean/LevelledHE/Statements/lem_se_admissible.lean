@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE LevelledHE.SE
 
-/-- `lem:se-admissible`, short-exponent write-up s3_params.tex at a7d4e8d8.
+/-- `lem:se-admissible`.
 The checksum bound is given pointwise on the CRT primes. The transition admissibility record
 also exposes their primality, the odd primality of the small primes, and the read width. -/
 def lem_se_admissible : Prop :=

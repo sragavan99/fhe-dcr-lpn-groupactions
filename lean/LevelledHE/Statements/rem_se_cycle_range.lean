@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Circuits Cslib.Crypto Asymptotics Filter
 
 open Classical in
-/-- `rem:se-cycle-range`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `rem:se-cycle-range`.
 At a defined parameter, the factoring circuit reads `N` alone. Its success probability `π`
 gives cycle advantage at least `π(1 - 1/N_*)`. The size charges the input wires of the
 whole cycle and the additional gates for the quotient, factor check and test. The bare

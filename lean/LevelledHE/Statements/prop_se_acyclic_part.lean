@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Circuits Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 
-/-- `prop:se-acyclic-part`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `prop:se-acyclic-part`.
 At parameters in the cycle domain, deleting the table gives the encoded short-exponent DDH law
 for the same sampler. The bare cycle implies table-free indistinguishability on that domain.
 A marked DDH assumption gives the quantitative advantage bound for table-free PKE, and

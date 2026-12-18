@@ -94,7 +94,7 @@ theorem paramNu_unary :
     (unary_mul' (const 4096) (unary_add' (unary_pow 2) (const 1)))
 
 /-- The dictionary count is computed by binomial sums at unary degree bounds,
-following the parameter computation in s9_levelled.tex. -/
+following the parameter computation of `def:se-params`. -/
 theorem paramJ_binary :
     ComputableInPolyTime (fun v => (SE.paramsAtV v).J) encUnary encNat := by
   have hcount := unary_add' (unary_min' paramEll_unary paramD_unary) (const 1)

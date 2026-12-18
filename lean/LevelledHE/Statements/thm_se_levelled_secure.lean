@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Crypto Turing.MultiTapeTM
 
-/-- `thm:se-levelled-secure`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `thm:se-levelled-secure`.
 The fixed-bit advantage is at most `4δ(t) + 2ε(t)` plus a negligible residual on the sampler's
 domain. When both sampler bounds are negligible, including for the uniform instance, the
 chosen-bit game is IND-CPA secure. It uses the same key and encryption programs, with both

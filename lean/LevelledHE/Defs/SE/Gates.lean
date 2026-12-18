@@ -4,7 +4,7 @@ public import LevelledHE.Defs.SE.Transition
 public import LevelledHE.Defs.Circuits
 public import LevelledHE.Defs.Gates
 
-/-! `def:se-slot`, short-exponent write-up s7_gates.tex at a7d4e8d8. -/
+/-! `def:se-slot`. -/
 
 @[expose] public section
 

@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Filter Asymptotics
 
-/-- `rem:se-window`, short-exponent write-up s2_assumption.tex at a7d4e8d8.
+/-- `rem:se-window`.
 The mathematical claims here are the scale `ell ≍ v^(3/2)` and the strict lower boundary
 for `ell^ε/v` to tend to infinity. The cited factoring exponent and direct-v1's exponent
 are recorded arithmetically. The attack costs and their interpretation are exposition. -/

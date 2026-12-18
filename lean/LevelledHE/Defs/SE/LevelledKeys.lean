@@ -3,7 +3,7 @@ module
 public import LevelledHE.Defs.SE.KeyWords
 public import Cslib.Computability.Encoding.Basic
 
-/-! The keys and KeyGen of `cons:se-levelled`, short-exponent write-up s9_levelled.tex at a7d4e8d8. -/
+/-! The keys and KeyGen of `cons:se-levelled`. -/
 
 @[expose] public section
 

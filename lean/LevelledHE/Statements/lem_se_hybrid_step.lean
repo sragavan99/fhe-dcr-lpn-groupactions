@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Probability
 
-/-- `lem:se-hybrid-step`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `lem:se-hybrid-step`.
 At passing tests with `t ∈ P.lengths`, one tape-driven circuit realizes the specified simulator
 on the supports of the two DDH laws. The DDH inputs and the hybrids use the same prime sampler.
 Its output laws approximate the two adjacent hybrids. The composition with `D` and each

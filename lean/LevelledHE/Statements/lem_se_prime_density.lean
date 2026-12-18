@@ -6,7 +6,7 @@ public import LevelledHE.Defs.SE.Params
 
 namespace LevelledHE.Statements
 
-/-- `lem:se-prime-density`, short-exponent write-up s3_params.tex at a7d4e8d8.
+/-- `lem:se-prime-density`.
 The dyadic interval has the given strict prime count and strict prime product bounds.
 `b/2` is integral at every power of two in the stated range. -/
 def lem_se_prime_density : Prop :=

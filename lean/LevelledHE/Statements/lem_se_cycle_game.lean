@@ -9,7 +9,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 
-/-- `lem:se-cycle-game`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-cycle-game`.
 At passing tests and a certified prime length the capped and reformatted exact laws differ
 by at most `Δ_smp`, including prime collisions. The fixed-bit advantage loses at most twice
 that distance. The two format maps are wiring, with polynomial tape-machine certificates

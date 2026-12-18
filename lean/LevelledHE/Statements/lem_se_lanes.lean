@@ -10,7 +10,7 @@ namespace LevelledHE.Statements
 open Cslib Cslib.Circuits Cslib.Probability
 open LevelledHE.SE
 
-/-- `lem:se-lanes`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `lem:se-lanes`.
 At a supported history with good operands, the next bundle has the product law of the
 single-lane program, which always produces a valid lane and has error at most `1/100`.
 Its two vote bounds and the final failure probability use the counts of the actual evaluator.

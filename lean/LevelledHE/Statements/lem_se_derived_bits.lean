@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-derived-bits`, short-exponent write-up s5_pairs.tex at a7d4e8d8.
+/-- `lem:se-derived-bits`.
 Raising a singleton table entry to `⌊N/2⌋` deterministically encrypts the corresponding
 source bit under the target exponent with error at most `1/(2N_*)`. -/
 def lem_se_derived_bits : Prop :=

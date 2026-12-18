@@ -11,7 +11,7 @@ open LevelledHE LevelledHE.SE Cslib Cslib.Crypto Cslib.Probability
 open scoped ENNReal
 
 open Classical in
-/-- `rem:se-uniformity`, short-exponent write-up s2_assumption.tex at a7d4e8d8.
+/-- `rem:se-uniformity`.
 The map `γ ↦ γ^(2N)` has equal fibers and gives the uniform law on its image.
 The order and subgroup clauses concern each possible base. The positive-part mass difference
 is its exact total variation distance for the literal long-exponent draw. At fixed

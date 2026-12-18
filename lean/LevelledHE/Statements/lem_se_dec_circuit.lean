@@ -6,7 +6,7 @@ public import LevelledHE.Defs.SE.AppCircuit
 
 namespace LevelledHE.Statements
 
-/-- `lem:se-dec-circuit`, short-exponent write-up s8_circuit.tex at a7d4e8d8.
+/-- `lem:se-dec-circuit`.
 The padded decoding function on the bits of an exponent agrees with `bitX` on unit pairs
 and yields the decoded bit on valid pairs. The two concrete generators of the NAND and
 identity lane circuits have `Γ` levels, `ell` inputs and at most `H` gates. They compute

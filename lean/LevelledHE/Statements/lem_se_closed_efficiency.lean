@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open Cslib Cslib.Crypto Cslib.Probability Turing.MultiTapeTM
 
-/-- `lem:se-closed-efficiency`, short-exponent write-up s11_closed.tex at a7d4e8d8.
+/-- `lem:se-closed-efficiency`.
 Reading unary λ to obtain `v` has its own linear clock. The parameter table takes unary `v`
 and excludes the dictionary enumeration and the circuit-dependent lane count. The overall
 polynomial is chosen for each sampler clock before the sampler itself.

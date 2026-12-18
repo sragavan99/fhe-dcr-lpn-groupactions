@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE
 
-/-- `lem:se-sim-size`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `lem:se-sim-size`.
 Use Appendix B's NAND circuit type on `w = 16t` bits. Addition includes its carry and
 subtraction returns the signed `w+1`-bit two's-complement difference. For modular products
 and powers, `0 < N < 2^(4t)` ensures `N⁴ < 2^w`. The interval sampler

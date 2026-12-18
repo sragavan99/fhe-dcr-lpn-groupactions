@@ -14,7 +14,7 @@ open Cslib Cslib.Crypto Cslib.Probability Filter Lib.SECycle
 
 set_option maxHeartbeats 700000 in
 /-- The capped and exact laws differ by the setup and range-sampling errors of
-`lem:se-cycle-game`, s11_closed.tex. The framing maps preserve the public view. -/
+`lem:se-cycle-game`. The framing maps preserve the public view. -/
 theorem lem_se_cycle_game : Statements.lem_se_cycle_game := by
   refine ⟨?_, keyCycleReformat_polyTime, keyCycleUnformat_polyTime, ?_⟩
   · intro P lam hp

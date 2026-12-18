@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-rep`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-rep`.
 The least representative offsets exist also for zero or nonunit components. The selected
 product includes the constant factor, obeys the size and CRT-prime bounds, and for a valid
 pair at its true point reduces modulo `N²` to `1 + N[Qμ]_N`. -/

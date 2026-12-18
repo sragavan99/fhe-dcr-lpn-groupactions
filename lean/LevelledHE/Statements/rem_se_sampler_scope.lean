@@ -11,7 +11,7 @@ open LevelledHE LevelledHE.SE Cslib Cslib.Circuits Cslib.Crypto Cslib.Probabilit
 open scoped NNReal
 
 open Classical in
-/-- `rem:se-sampler-scope`, short-exponent write-up s4_samplers.tex at a7d4e8d8.
+/-- `rem:se-sampler-scope`.
 Missing arbitrarily large canonical DDH lengths rules out `asm:se-ddh`. In either game,
 where it is defined, a circuit that factors from `N` alone with probability `π` yields
 advantage at least `π(1 − 2^(2 − 2t))`. The reduction uses a quotient, a factor check

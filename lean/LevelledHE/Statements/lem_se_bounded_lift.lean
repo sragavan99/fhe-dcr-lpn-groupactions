@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-bounded-lift`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-bounded-lift`.
 The interpolation formula gives an integer polynomial of total degree at most `d/2`.
 When every interval event holds for a valid pair at the true point, the integer value is
 `Nμ + k + lN²` with the stated carry and winding bounds. -/

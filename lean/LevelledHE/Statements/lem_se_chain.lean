@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open LevelledHE.SE Cslib Cslib.Probability
 
-/-- `lem:se-chain`, short-exponent write-up s10_security.tex at a7d4e8d8.
+/-- `lem:se-chain`.
 For the honest view after successful setup, the chain-order sampler `sampleChain` shares
 `(N, g)` across the view. It draws a fresh exponent at each key index, uses its public
 power in the keys and the pairs at that index, and takes table plaintexts from monomials

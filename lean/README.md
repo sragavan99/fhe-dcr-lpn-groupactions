@@ -8,8 +8,8 @@ This folder holds the Lean 4 formalisation of the paper
 
 It is a snapshot of the development repository, taken on 17 December 2026.
 
-- **Its Lean files are those of the latest freeze.** The `LevelledHE/` tree, `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt` and the three scripts in `scripts/` are byte-identical to the development repository at the freeze. `FROZEN.sha256` is the development inventory of frozen files without the lines of three maintenance scripts that are not shipped (section 8).
-- **Only documentation changed after the freeze.** `CORRESPONDENCE.md` was updated afterwards, in documentation only: its short-exponent section now records the proofs that discharged the obligations it listed.
+- **Its Lean files are those of the latest freeze, apart from comments.** `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt` and the three scripts in `scripts/` are byte-identical to the development repository at the freeze. So is the `LevelledHE/` tree, except that the comments of 70 short-exponent files were edited for publication: they name the paper's Assumptions 1.1 and 1.2 and Theorems 5 and 6, or an item's label, where the development copy cites an unpublished text. Every edit stays within its line, and no code changed. `FROZEN.sha256` lists the hashes of the frozen files as shipped here (section 8).
+- **Only documentation changed after the freeze.** Besides those comments, `CORRESPONDENCE.md` was updated, in documentation only: its short-exponent section records the proofs that discharged the obligations it listed, and names its items as the comments do.
 - **The files of Part I and Part II are unchanged since the release of 16 December 2026.** That release is this repository's previous version of this folder. The update only adds files: the short-exponent part, its replay record, and updated status files.
 
 The folder holds three things:
@@ -51,7 +51,7 @@ The development project also held the second version's Part II (26 statements, n
 - **There is no `sorry` in the project.** A text search of every Lean file of the library (`LevelledHE/` and `LevelledHE.lean`) finds neither `sorry` nor `sorryAx`. Elsewhere the word occurs only in `scripts/`, in the header of `proved.txt` and in this README. This repository's continuous integration checks this, builds with every warning treated as an error, runs the audit and replays the kernel check (`.github/workflows/ci.yml`).
 - **Kernel replay.** Lean's `leanchecker` (toolchain `leanprover/lean4:v4.37.0-rc2`) replayed all 1382 modules of `LevelledHE`.
   - It ran one module per process, 6 at a time, in the development repository. The folder `replay/7c3bb733/` is named after the development commit at which it ran.
-  - That commit's `LevelledHE/` tree (`2237559bf7e9a90f2dc1c4429aa42b05b70ab6c3`) is identical to this folder's. Check it with `git rev-parse HEAD:lean/LevelledHE` in a clone of this repository.
+  - That commit's `LevelledHE/` tree (`2237559bf7e9a90f2dc1c4429aa42b05b70ab6c3`) differs from this folder's only in the comments of section 1. This repository's continuous integration replays this folder's exact tree on every change.
   - All 1382 modules replayed in the first pass, and none had to be retried. The summary ends "REPLAY OK: all 1382 modules replayed by the kernel".
   - Wall time was 14 minutes. The peak memory of a single module was 5.5 GB (5451 MB, `LevelledHE.Lib.GReadAlt.ClosedReplayPayload`).
   - Mathlib and cslib-frontier were not replayed: their compiled files are taken as built. `leanchecker` without `--fresh` replays a module's own declarations on top of its imports.
@@ -66,9 +66,9 @@ The development project also held the second version's Part II (26 statements, n
 - **The statements were audited before their freezes.**
   - **Part I.** The 54 original statements had an internal pre-pass and an external audit. The 12 statements added at the paper's re-freeze had an internal pre-pass and, at the release of 16 December, an external audit. No round found a blocking or major issue. One minor finding concerns the strength of a sanity check, not a statement, and was recorded without change.
   - **Part II.** Reviewers who had not drafted the statement layer audited it against the frozen text of version 3. An earlier round raised one blocking finding, which was fixed. The final round found no blocking issue and asked for no change.
-  - **The short-exponent part.** An internal pre-pass by six reviewers, then an external audit by four, compared all short-exponent definitions, assumptions, statements and sanity checks with their source text. Neither round found a blocking or major issue. The external round's single minor finding concerned the source text's index, not the Lean. The internal round's minor findings were fixed before the freeze.
+  - **The short-exponent part.** An internal pre-pass by six reviewers, then an external audit by four, compared all short-exponent definitions, assumptions, statements and sanity checks with their natural-language statements. Neither round found a blocking or major issue. The external round's single minor finding concerned the index of those statements, not the Lean. The internal round's minor findings were fixed before the freeze.
   - **One short-exponent statement was found false while proving, and amended.** The first conjunct of `thm_se_security_quant` was written without parentheses around an `↔`. Since `↔` binds more loosely than `→` in Lean, it read `(0 < ε → ε < 1 → …) ↔ 2/3 < ε`, which is false at ε = 0. The proof run proved its negation instead. The amendment adds the parentheses, `0 < ε → ε < 1 → ((…) ↔ 2/3 < ε)`, and changes nothing else; its docstring records this. An independent reviewer checked the amended clause before it was proved. A parenthesised print of all 49 short-exponent statements found no other place where precedence decides the meaning.
-  - All files under `LevelledHE/Defs/`, `LevelledHE/Sanity/` and `LevelledHE/Statements/` are byte-identical to the files their audits covered, apart from that amendment.
+  - All files under `LevelledHE/Defs/`, `LevelledHE/Sanity/` and `LevelledHE/Statements/` are byte-identical to the files their audits covered, apart from that amendment and the comment edits of section 1.
 
 ### How statements and proofs appear in Lean
 
@@ -148,7 +148,7 @@ Notes.
   - The Lean docstrings cite the frozen source text of each part.
     - For Part II they cite `paper-v3 <file>.tex at 42f397fa`.
     - For Part I they cite `paper-v2 … at f8b6d4a6` or `at f625dadd`. These are the second version's source files, from which version 3 typesets Part I, so Part I's labels are the same in both versions.
-    - The short-exponent docstrings cite the development text from which the part was drafted (`short-exponent write-up <file>.tex`). That text is not part of this repository. In the paper (Section 1.3), `asm:se-ddh` is Assumption 1.1, `asm:se-cycle` is Assumption 1.2, `thm:se-levelled` is Theorem 5 and `thm:se-fhe` is Theorem 6.
+    - The short-exponent docstrings name each item by its label, and cite the paper where it numbers the item: in Section 1.3, `asm:se-ddh` is Assumption 1.1, `asm:se-cycle` is Assumption 1.2, `thm:se-levelled` is Theorem 5 and `thm:se-fhe` is Theorem 6. The natural-language statements and proofs of the other items are in preparation; a docstring that mentions "the written statement" or "the written proof" refers to them.
   - The theorem, assumption and definition numbers in this README come from the paper's version 3 source with its Section 1.3 update.
   - Theorems 2 and 4 read word for word as in the cited text. Theorems 1 and 3 differ from it only in the sentence that names their assumptions.
 - **All labels.** `STATUS.md` lists every label with its Lean name and status. A label's statement file always has the label's name (section 2).
@@ -320,7 +320,7 @@ LevelledHE/
 - the 3 files of `scripts/`;
 - `lakefile.toml`, `lean-toolchain` and `lake-manifest.json`.
 
-The development repository's inventory has three more lines, for maintenance scripts that are not shipped here: `scripts/manifest.py`, which regenerates the inventory, and `scripts/protect.py` and `scripts/scan.py`, which check it and the sources there. Every other line is identical to the development inventory.
+The development repository's inventory has three more lines, for maintenance scripts that are not shipped here: `scripts/manifest.py`, which regenerates the inventory, and `scripts/protect.py` and `scripts/scan.py`, which check it and the sources there. The hashes of 64 short-exponent files (15 in `Defs/SE/`, 49 statement files) differ from the development inventory because of the comment edits of section 1; every other line is identical to it.
 
 ```bash
 cd lean
@@ -353,4 +353,4 @@ sha256sum -c FROZEN.sha256
 - **Declared readings and stronger forms in version 3's Part II.** These rows are marked "reading N (L60)", "Declared" or "**Stronger.**" in the tables of the v3 section, for example the time bounds on supported keys and the defaults for malformed inputs. The short-exponent tables use the same markers.
 - **Partial or exposition-only items in Part I.** These are `lem_efficiency`, `lem_chain` and `lem_lane_cost`, marked "Partial", and the rows of "Exposition outside the formal statements".
 - **Decision codes.** Codes such as L25, L51, L60 or L73 refer to entries of the development decision log, which is not included. `CORRESPONDENCE.md` states the effect of each code where it is used.
-- **Dead links.** Links in `CORRESPONDENCE.md` to `runs/`, `../notes/`, `../lean/`, `../paper-v2/` or the short-exponent development text point to development files outside this snapshot.
+- **Dead links.** Links in `CORRESPONDENCE.md` to `runs/`, `../notes/`, `../lean/` or `../paper-v2/` point to development files outside this snapshot.

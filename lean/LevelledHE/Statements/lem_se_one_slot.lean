@@ -6,7 +6,7 @@ public import LevelledHE.Defs.SE.Gates
 
 namespace LevelledHE.Statements
 
-/-- `lem:se-one-slot`, short-exponent write-up s7_gates.tex at a7d4e8d8.
+/-- `lem:se-one-slot`.
 For every valid transition table, the slot output is valid under the target exponent and its
 phase rounds `Ψ` to within `J/(2N_*)`. Part (a) permits every operand pair and uses the
 operands only through their residues modulo `N²`. Good reads propagate the input errors through

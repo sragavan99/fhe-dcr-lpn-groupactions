@@ -8,7 +8,7 @@ namespace LevelledHE.Statements
 
 open scoped BigOperators
 
-/-- `lem:se-poly`, short-exponent write-up s6_read.tex at a7d4e8d8.
+/-- `lem:se-poly`.
 Multilinearisation does not increase total degree, and integer-valued polynomials have
 integer Möbius coefficients. A polynomial of degree at most `d` agrees with its dictionary
 expansion. The coefficient at a dictionary set uses just values at subsets, which are also

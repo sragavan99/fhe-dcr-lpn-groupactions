@@ -16,7 +16,7 @@ def ValidLane (N x : ℕ) (c : Pair) : Prop := ∃ μ, IsPairPlaintext N x c μ
 def CorrectLane (N x : ℕ) (c : Pair) (b : Bool) : Prop :=
   ValidLane N x c ∧ bitX N x c = b
 
-/-- `def:se-good`, short-exponent write-up s9_levelled.tex at a7d4e8d8.
+/-- `def:se-good`.
 At least seven eighths of the lanes are correct for the bit. -/
 def GoodBundle (N x : ℕ) (B : List Pair) (b : Bool) : Prop :=
   LaneVotes.IsGood (7 / 8) (CorrectLane N x) b B
