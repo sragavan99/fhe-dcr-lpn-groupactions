@@ -1,4 +1,6 @@
 \begin{abstract}
+{\itshape\textbf{Update 2026/12/17:} With a short secret exponent, one assumption can replace both DCR and LPN in the first construction below: a variant with ElGamal-type encryption gives levelled homomorphic encryption from short-exponent decisional Diffie--Hellman over $\Z_{N^2}^*$ alone, at sub-exponential hardness, and fully homomorphic encryption from a key cycle of this scheme. \Cref{thm:se-levelled,thm:se-fhe} in \Cref{sec:intro-se} state the two results. Both results are already proved in Lean; the written proofs are in preparation for a later revision.\par}
+
 We give two constructions of fully homomorphic encryption (FHE) for Boolean circuits that rely on neither lattice assumptions nor obfuscation. Our results make heavy use of complexity leveraging and have concretely galactic parameters.
 \begin{itemize}
 \item First, from the decisional composite residuosity (DCR) assumption and learning parity with noise (LPN) over small prime fields, we construct one-hop levelled homomorphic encryption for every polynomial depth, and, from a circular variant of the two, FHE. For the levelled schemes we need DCR with hardness $2^{(\log N)^{\epsilon}}$, and LPN at noise rate $n^{-\delta}$ with hardness $2^{n^{\epsilon}}$, for some $\epsilon>(1-\delta)/2$ (the best known attacks on LPN at that noise rate run in time $2^{O(n^{1-\delta})}$).

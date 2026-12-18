@@ -1,8 +1,8 @@
 {
  "paper": "Fully Homomorphic Encryption from Circular Variants of DCR and LPN, or of Group-Action Diffie–Hellman",
- "built": "2026-12-16",
- "pdf_sha256": "a3db9e7eaeff450f9d4cb08fca54d7262a9f8daee92b1e5207eec22c600027db",
- "lean_commit": "d88e790c23cfa67ba600d82fefec4826c91cb5c7",
+ "built": "2026-12-18",
+ "pdf_sha256": "deb7f6d5f191db557ce9ab956ce28eabccd1aa76c37f352778b1bc5c9908cd73",
+ "lean_commit": "9dffb5f78180e92c05823b665bf60f8eba02a972",
  "note": "Numbers and pages are those printed in the PDF with this SHA-256. 'lean' is the Lean name of a statement (the label with ':' and '-' replaced by '_'); 'tag' is full, partial or def when the PDF shows a Lean tag for it, linking to lean_commit, and null otherwise.",
  "labels": {
   "sec:intro": {
@@ -81,119 +81,165 @@
    "page": "6",
    "title": "Levelled Quantum Homomorphic Encryption"
   },
-  "sec:intro-approach": {
+  "sec:intro-se": {
    "kind": "Section",
    "number": "1.3",
    "page": "6",
+   "title": "Update: Homomorphic Encryption from Short-Exponent DDH"
+  },
+  "asm:se-ddh": {
+   "kind": "Assumption",
+   "number": "1.1",
+   "page": "7",
+   "title": "Short-exponent DDH over ℤ _N^2^*",
+   "section": "1.3",
+   "section_title": "Update: Homomorphic Encryption from Short-Exponent DDH",
+   "lean": "asm_se_ddh",
+   "tag": "defvariant"
+  },
+  "thm:se-levelled": {
+   "kind": "Theorem",
+   "number": "5",
+   "page": "7",
+   "title": "Levelled homomorphic encryption from short-exponent DDH, announced; proof in preparation for a later revision",
+   "section": "1.3",
+   "section_title": "Update: Homomorphic Encryption from Short-Exponent DDH",
+   "lean": "thm_se_levelled",
+   "tag": "full"
+  },
+  "asm:se-cycle": {
+   "kind": "Assumption",
+   "number": "1.2",
+   "page": "7",
+   "title": "Key cycle of short-exponent DDH",
+   "section": "1.3",
+   "section_title": "Update: Homomorphic Encryption from Short-Exponent DDH",
+   "lean": "asm_se_cycle",
+   "tag": "def"
+  },
+  "thm:se-fhe": {
+   "kind": "Theorem",
+   "number": "6",
+   "page": "8",
+   "title": "Fully homomorphic encryption from a key cycle of short-exponent DDH, announced; proof in preparation for a later revision",
+   "section": "1.3",
+   "section_title": "Update: Homomorphic Encryption from Short-Exponent DDH",
+   "lean": "thm_se_fhe",
+   "tag": "full"
+  },
+  "sec:intro-approach": {
+   "kind": "Section",
+   "number": "1.4",
+   "page": "9",
    "title": "Our approach"
   },
   "sec:intro-related": {
    "kind": "Section",
-   "number": "1.4",
-   "page": "7",
+   "number": "1.5",
+   "page": "10",
    "title": "Related work"
   },
   "sec:intro-organization": {
    "kind": "Section",
-   "number": "1.5",
-   "page": "15",
+   "number": "1.6",
+   "page": "17",
    "title": "Organization"
   },
   "sec:intro-ack": {
    "kind": "Section",
-   "number": "1.6",
-   "page": "17",
+   "number": "1.7",
+   "page": "20",
    "title": "Acknowledgements"
   },
   "sec:overview": {
    "kind": "Section",
    "number": "2",
-   "page": "17",
+   "page": "20",
    "title": "Technical overview"
   },
   "sec:ov-principle": {
    "kind": "Section",
    "number": "2.1",
-   "page": "18",
+   "page": "20",
    "title": "The principle, and why it is hard to use"
   },
   "sec:ov-p1": {
    "kind": "Section",
    "number": "2.2",
-   "page": "18",
+   "page": "21",
    "title": "Part I: Paillier decryption at low degree"
   },
   "eq:ov-read": {
    "kind": "Equation",
    "number": "1",
-   "page": "20",
+   "page": "22",
    "section": "2.2",
    "section_title": "Part I: Paillier decryption at low degree"
   },
   "sec:ov-p2": {
    "kind": "Section",
    "number": "2.3",
-   "page": "21",
+   "page": "24",
    "title": "Part II: a group action, read by a quantum evaluator"
   },
   "sec:ov-security": {
    "kind": "Section",
    "number": "2.4",
-   "page": "26",
+   "page": "29",
    "title": "Security along an acyclic chain"
   },
   "sec:ov-cycle": {
    "kind": "Section",
    "number": "2.5",
-   "page": "27",
+   "page": "30",
    "title": "Closing the cycle"
   },
   "sec:open": {
    "kind": "Section",
    "number": "3",
-   "page": "28",
+   "page": "30",
    "title": "Open questions"
   },
   "sec:open-both": {
    "kind": "Section",
    "number": "3.1",
-   "page": "28",
+   "page": "30",
    "title": "Both constructions"
   },
   "sec:open-part1": {
    "kind": "Section",
    "number": "3.2",
-   "page": "29",
+   "page": "31",
    "title": "Part I"
   },
   "sec:open-part2": {
    "kind": "Section",
    "number": "3.3",
-   "page": "29",
+   "page": "32",
    "title": "Part II"
   },
   "sec:prelims": {
    "kind": "Section",
    "number": "4",
-   "page": "30",
+   "page": "32",
    "title": "Preliminaries"
   },
   "sec:prelims-conv": {
    "kind": "Section",
    "number": "4.1",
-   "page": "30",
+   "page": "33",
    "title": "Conventions"
   },
   "sec:prelims-he": {
    "kind": "Section",
    "number": "4.2",
-   "page": "32",
+   "page": "35",
    "title": "Homomorphic encryption"
   },
   "def:lhe": {
    "kind": "Definition",
    "number": "4.1",
-   "page": "32",
+   "page": "35",
    "title": "Levelled homomorphic encryption",
    "section": "4.2",
    "section_title": "Homomorphic encryption",
@@ -203,7 +249,7 @@
   "def:fhe": {
    "kind": "Definition",
    "number": "4.2",
-   "page": "33",
+   "page": "36",
    "title": "Fully homomorphic encryption",
    "section": "4.2",
    "section_title": "Homomorphic encryption",
@@ -213,7 +259,7 @@
   "def:multihop": {
    "kind": "Definition",
    "number": "4.3",
-   "page": "34",
+   "page": "36",
    "title": "Multi-hop correctness",
    "section": "4.2",
    "section_title": "Homomorphic encryption",
@@ -223,7 +269,7 @@
   "def:qlhe": {
    "kind": "Definition",
    "number": "4.4",
-   "page": "34",
+   "page": "37",
    "title": "Levelled homomorphic encryption with a quantum evaluator",
    "section": "4.2",
    "section_title": "Homomorphic encryption",
@@ -233,7 +279,7 @@
   "def:qfhe": {
    "kind": "Definition",
    "number": "4.5",
-   "page": "35",
+   "page": "37",
    "title": "Fully homomorphic encryption with a quantum evaluator",
    "section": "4.2",
    "section_title": "Homomorphic encryption",
@@ -243,13 +289,13 @@
   "sec:prelims-assumptions": {
    "kind": "Section",
    "number": "4.3",
-   "page": "35",
+   "page": "37",
    "title": "Assumptions"
   },
   "asm:dcr": {
    "kind": "Assumption",
    "number": "4.6",
-   "page": "35",
+   "page": "37",
    "title": "DCR with exponent ε",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -259,7 +305,7 @@
   "asm:lpn": {
    "kind": "Assumption",
    "number": "4.7",
-   "page": "35",
+   "page": "38",
    "title": "Dense low-noise LPN over small prime fields",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -269,7 +315,7 @@
   "asm:lpn-strong": {
    "kind": "Assumption",
    "number": "4.8",
-   "page": "35",
+   "page": "38",
    "title": "Dense low-noise LPN, strong form",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -279,7 +325,7 @@
   "def:replacement-noise": {
    "kind": "Definition",
    "number": "4.9",
-   "page": "36",
+   "page": "38",
    "title": "Replacement noise",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -289,7 +335,7 @@
   "rem:lpn-forms": {
    "kind": "Remark",
    "number": "4.10",
-   "page": "36",
+   "page": "38",
    "title": "One prime per dimension",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -299,7 +345,7 @@
   "def:g-action": {
    "kind": "Definition",
    "number": "4.11",
-   "page": "36",
+   "page": "38",
    "title": "Effective group action of prime order",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -309,7 +355,7 @@
   "asm:g-ddh": {
    "kind": "Assumption",
    "number": "4.12",
-   "page": "37",
+   "page": "39",
    "title": "Decisional group-action Diffie–Hellman with exponent ε",
    "section": "4.3",
    "section_title": "Assumptions",
@@ -319,13 +365,13 @@
   "sec:prelims-concentration": {
    "kind": "Section",
    "number": "4.4",
-   "page": "38",
+   "page": "40",
    "title": "Concentration bounds"
   },
   "lem:hoeffding": {
    "kind": "Lemma",
    "number": "4.13",
-   "page": "38",
+   "page": "40",
    "title": "Hoeffding's inequality [Hoe63, Theorem 2]",
    "section": "4.4",
    "section_title": "Concentration bounds",
@@ -335,7 +381,7 @@
   "lem:chernoff": {
    "kind": "Lemma",
    "number": "4.14",
-   "page": "38",
+   "page": "40",
    "title": "Chernoff bounds [MU05, Theorem 4.4 and Corollary 4.6]",
    "section": "4.4",
    "section_title": "Concentration bounds",
@@ -345,13 +391,13 @@
   "sec:prelims-lanes": {
    "kind": "Section",
    "number": "4.5",
-   "page": "38",
+   "page": "41",
    "title": "From lanes to bundles"
   },
   "lem:lane-votes-generic": {
    "kind": "Lemma",
    "number": "4.15",
-   "page": "39",
+   "page": "41",
    "title": "From lanes to bundles",
    "section": "4.5",
    "section_title": "From lanes to bundles",
@@ -361,7 +407,7 @@
   "lem:majority-selections": {
    "kind": "Lemma",
    "number": "4.16",
-   "page": "40",
+   "page": "42",
    "title": "Majority of selections",
    "section": "4.5",
    "section_title": "From lanes to bundles",
@@ -371,25 +417,25 @@
   "sec:p1-setup": {
    "kind": "Section",
    "number": "5",
-   "page": "40",
+   "page": "43",
    "title": "Paillier encryption, representatives and checksums"
   },
   "sec:p1-notation": {
    "kind": "Section",
    "number": "5.1",
-   "page": "41",
+   "page": "43",
    "title": "Notation"
   },
   "sec:p1-paillier": {
    "kind": "Section",
    "number": "5.2",
-   "page": "41",
+   "page": "43",
    "title": "Paillier encryption"
   },
   "lem:paillier": {
    "kind": "Lemma",
    "number": "5.1",
-   "page": "41",
+   "page": "43",
    "title": "Paillier encryption",
    "section": "5.2",
    "section_title": "Paillier encryption",
@@ -399,13 +445,13 @@
   "sec:p1-params": {
    "kind": "Section",
    "number": "5.3",
-   "page": "43",
+   "page": "45",
    "title": "Parameters"
   },
   "def:transition-params": {
    "kind": "Definition",
    "number": "5.2",
-   "page": "43",
+   "page": "45",
    "title": "Admissible parameters",
    "section": "5.3",
    "section_title": "Parameters",
@@ -415,13 +461,13 @@
   "sec:p1-checksums": {
    "kind": "Section",
    "number": "5.4",
-   "page": "43",
+   "page": "46",
    "title": "Representatives and checksums"
   },
   "lem:rep": {
    "kind": "Lemma",
    "number": "5.3",
-   "page": "44",
+   "page": "46",
    "title": "Integer representatives",
    "section": "5.4",
    "section_title": "Representatives and checksums",
@@ -431,7 +477,7 @@
   "lem:checksum": {
    "kind": "Lemma",
    "number": "5.4",
-   "page": "44",
+   "page": "47",
    "title": "Checksums",
    "section": "5.4",
    "section_title": "Representatives and checksums",
@@ -441,7 +487,7 @@
   "lem:crt-identity": {
    "kind": "Lemma",
    "number": "5.5",
-   "page": "45",
+   "page": "47",
    "title": "The Chinese remainder theorem with a bound",
    "section": "5.4",
    "section_title": "Representatives and checksums",
@@ -451,19 +497,19 @@
   "sec:p1-read": {
    "kind": "Section",
    "number": "6",
-   "page": "45",
+   "page": "47",
    "title": "Reading a masked exponent by a low-degree polynomial"
   },
   "sec:p1-read-keys": {
    "kind": "Section",
    "number": "6.1",
-   "page": "45",
+   "page": "48",
    "title": "Masks, the dictionary and transition keys"
   },
   "def:dictionary": {
    "kind": "Definition",
    "number": "6.1",
-   "page": "46",
+   "page": "48",
    "title": "Dictionary",
    "section": "6.1",
    "section_title": "Masks, the dictionary and transition keys",
@@ -473,7 +519,7 @@
   "lem:poly": {
    "kind": "Lemma",
    "number": "6.2",
-   "page": "46",
+   "page": "48",
    "title": "Polynomial representation",
    "section": "6.1",
    "section_title": "Masks, the dictionary and transition keys",
@@ -483,7 +529,7 @@
   "lem:dictionary-count": {
    "kind": "Lemma",
    "number": "6.3",
-   "page": "47",
+   "page": "49",
    "title": "Size of the dictionary",
    "section": "6.1",
    "section_title": "Masks, the dictionary and transition keys",
@@ -493,7 +539,7 @@
   "def:transition-key": {
    "kind": "Definition",
    "number": "6.4",
-   "page": "47",
+   "page": "49",
    "title": "Transition key",
    "section": "6.1",
    "section_title": "Masks, the dictionary and transition keys",
@@ -503,13 +549,13 @@
   "sec:p1-read-reads": {
    "kind": "Section",
    "number": "6.2",
-   "page": "48",
+   "page": "50",
    "title": "Reads and their residues"
   },
   "lem:masked-read": {
    "kind": "Lemma",
    "number": "6.5",
-   "page": "48",
+   "page": "50",
    "title": "The read",
    "section": "6.2",
    "section_title": "Reads and their residues",
@@ -519,7 +565,7 @@
   "lem:residue-poly": {
    "kind": "Lemma",
    "number": "6.6",
-   "page": "49",
+   "page": "51",
    "title": "Lifted reads and residue polynomials",
    "section": "6.2",
    "section_title": "Reads and their residues",
@@ -529,7 +575,7 @@
   "lem:interval-failure": {
    "kind": "Lemma",
    "number": "6.7",
-   "page": "49",
+   "page": "51",
    "title": "Interval failures",
    "section": "6.2",
    "section_title": "Reads and their residues",
@@ -539,13 +585,13 @@
   "sec:p1-read-decpoly": {
    "kind": "Section",
    "number": "6.3",
-   "page": "50",
+   "page": "52",
    "title": "The decryption polynomial"
   },
   "def:decryption-poly": {
    "kind": "Definition",
    "number": "6.8",
-   "page": "50",
+   "page": "53",
    "title": "Decryption polynomial",
    "section": "6.3",
    "section_title": "The decryption polynomial",
@@ -555,7 +601,7 @@
   "lem:bounded-lift": {
    "kind": "Lemma",
    "number": "6.9",
-   "page": "51",
+   "page": "53",
    "title": "Decryption as a bounded lift",
    "section": "6.3",
    "section_title": "The decryption polynomial",
@@ -565,19 +611,19 @@
   "sec:p1-gates": {
    "kind": "Section",
    "number": "7",
-   "page": "51",
+   "page": "54",
    "title": "Gates and the error recurrence"
   },
   "sec:p1-gates-slot": {
    "kind": "Section",
    "number": "7.1",
-   "page": "52",
+   "page": "54",
    "title": "Slots"
   },
   "def:slot": {
    "kind": "Definition",
    "number": "7.1",
-   "page": "52",
+   "page": "54",
    "title": "Slot",
    "section": "7.1",
    "section_title": "Slots",
@@ -587,7 +633,7 @@
   "lem:one-slot": {
    "kind": "Lemma",
    "number": "7.2",
-   "page": "52",
+   "page": "54",
    "title": "One slot",
    "section": "7.1",
    "section_title": "Slots",
@@ -597,13 +643,13 @@
   "sec:p1-gates-recurrence": {
    "kind": "Section",
    "number": "7.2",
-   "page": "54",
+   "page": "56",
    "title": "The error recurrence"
   },
   "lem:recurrence": {
    "kind": "Lemma",
    "number": "7.3",
-   "page": "54",
+   "page": "56",
    "title": "Error recurrence",
    "section": "7.2",
    "section_title": "The error recurrence",
@@ -613,19 +659,19 @@
   "sec:p1-levelled": {
    "kind": "Section",
    "number": "8",
-   "page": "55",
+   "page": "57",
    "title": "The levelled scheme"
   },
   "sec:p1-levelled-params": {
    "kind": "Section",
    "number": "8.1",
-   "page": "55",
+   "page": "57",
    "title": "Parameters and parameter tests"
   },
   "def:params": {
    "kind": "Definition",
    "number": "8.1",
-   "page": "55",
+   "page": "57",
    "title": "Parameters",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -635,7 +681,7 @@
   "def:setup-tests": {
    "kind": "Definition",
    "number": "8.2",
-   "page": "57",
+   "page": "59",
    "title": "Parameter tests",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -645,7 +691,7 @@
   "rem:galactic": {
    "kind": "Remark",
    "number": "8.3",
-   "page": "58",
+   "page": "60",
    "title": "Galactic parameters",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -655,7 +701,7 @@
   "lem:admissible": {
    "kind": "Lemma",
    "number": "8.4",
-   "page": "58",
+   "page": "60",
    "title": "Admissibility",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -665,7 +711,7 @@
   "lem:window": {
    "kind": "Lemma",
    "number": "8.5",
-   "page": "59",
+   "page": "61",
    "title": "The exponent window",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -675,7 +721,7 @@
   "lem:param-asymptotics": {
    "kind": "Lemma",
    "number": "8.6",
-   "page": "59",
+   "page": "61",
    "title": "Asymptotics of the parameters",
    "section": "8.1",
    "section_title": "Parameters and parameter tests",
@@ -685,13 +731,13 @@
   "sec:p1-levelled-scheme": {
    "kind": "Section",
    "number": "8.2",
-   "page": "59",
+   "page": "61",
    "title": "The scheme"
   },
   "lem:dec-circuit": {
    "kind": "Lemma",
    "number": "8.7",
-   "page": "60",
+   "page": "62",
    "title": "The decryption circuit",
    "section": "8.2",
    "section_title": "The scheme",
@@ -701,7 +747,7 @@
   "cons:levelled": {
    "kind": "Construction",
    "number": "8.8",
-   "page": "60",
+   "page": "62",
    "title": "The levelled scheme",
    "section": "8.2",
    "section_title": "The scheme",
@@ -711,13 +757,13 @@
   "sec:p1-levelled-correct": {
    "kind": "Section",
    "number": "8.3",
-   "page": "62",
+   "page": "64",
    "title": "Correctness, compactness and efficiency"
   },
   "lem:one-lane": {
    "kind": "Lemma",
    "number": "8.9",
-   "page": "63",
+   "page": "65",
    "title": "One lane",
    "section": "8.3",
    "section_title": "Correctness, compactness and efficiency",
@@ -727,7 +773,7 @@
   "lem:lanes": {
    "kind": "Lemma",
    "number": "8.10",
-   "page": "63",
+   "page": "65",
    "title": "Lanes and votes",
    "section": "8.3",
    "section_title": "Correctness, compactness and efficiency",
@@ -737,7 +783,7 @@
   "lem:slot-cost": {
    "kind": "Lemma",
    "number": "8.11",
-   "page": "64",
+   "page": "66",
    "title": "Cost of one slot",
    "section": "8.3",
    "section_title": "Correctness, compactness and efficiency",
@@ -747,7 +793,7 @@
   "lem:efficiency": {
    "kind": "Lemma",
    "number": "8.12",
-   "page": "65",
+   "page": "67",
    "title": "Efficiency",
    "section": "8.3",
    "section_title": "Correctness, compactness and efficiency",
@@ -757,7 +803,7 @@
   "thm:levelled-correct": {
    "kind": "Theorem",
    "number": "8.13",
-   "page": "65",
+   "page": "67",
    "title": "Correctness, compactness and efficiency",
    "section": "8.3",
    "section_title": "Correctness, compactness and efficiency",
@@ -767,19 +813,19 @@
   "sec:p1-security": {
    "kind": "Section",
    "number": "9",
-   "page": "66",
+   "page": "68",
    "title": "Security"
   },
   "sec:p1-sec-setup": {
    "kind": "Section",
    "number": "9.1",
-   "page": "66",
+   "page": "68",
    "title": "Setup"
   },
   "lem:syndrome": {
    "kind": "Lemma",
    "number": "9.1",
-   "page": "67",
+   "page": "69",
    "title": "Syndrome form",
    "section": "9.1",
    "section_title": "Setup",
@@ -789,7 +835,7 @@
   "lem:weight-cap": {
    "kind": "Lemma",
    "number": "9.2",
-   "page": "67",
+   "page": "69",
    "title": "Weight cap",
    "section": "9.1",
    "section_title": "Setup",
@@ -799,7 +845,7 @@
   "lem:samples-to-mask": {
    "kind": "Lemma",
    "number": "9.3",
-   "page": "67",
+   "page": "69",
    "title": "From LPN samples to a masked exponent",
    "section": "9.1",
    "section_title": "Setup",
@@ -809,13 +855,13 @@
   "sec:p1-sec-hybrids": {
    "kind": "Section",
    "number": "9.2",
-   "page": "68",
+   "page": "70",
    "title": "The hybrid steps"
   },
   "lem:mask-hybrid": {
    "kind": "Lemma",
    "number": "9.4",
-   "page": "68",
+   "page": "70",
    "title": "One mask hybrid",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -825,7 +871,7 @@
   "lem:paillier-hybrid": {
    "kind": "Lemma",
    "number": "9.5",
-   "page": "69",
+   "page": "71",
    "title": "One Paillier hybrid",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -835,7 +881,7 @@
   "lem:chain": {
    "kind": "Lemma",
    "number": "9.6",
-   "page": "70",
+   "page": "72",
    "title": "The chain of secrets",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -845,7 +891,7 @@
   "lem:exact-draws": {
    "kind": "Lemma",
    "number": "9.7",
-   "page": "71",
+   "page": "73",
    "title": "Exact draws suffice",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -855,7 +901,7 @@
   "lem:chain-step": {
    "kind": "Lemma",
    "number": "9.8",
-   "page": "71",
+   "page": "73",
    "title": "One step of the chain",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -865,7 +911,7 @@
   "thm:levelled-secure": {
    "kind": "Theorem",
    "number": "9.9",
-   "page": "72",
+   "page": "74",
    "title": "Security of the levelled scheme",
    "section": "9.2",
    "section_title": "The hybrid steps",
@@ -875,32 +921,32 @@
   "sec:p1-sec-main": {
    "kind": "Section",
    "number": "9.3",
-   "page": "72",
+   "page": "74",
    "title": "Proof of Theorem 1"
   },
   "sec:p1-cycle": {
    "kind": "Section",
    "number": "10",
-   "page": "72",
+   "page": "74",
    "title": "Unbounded depth from a key cycle of DCR and LPN"
   },
   "sec:p1-cycle-setup": {
    "kind": "Section",
    "number": "10.1",
-   "page": "73",
+   "page": "75",
    "title": "Setup"
   },
   "eq:p1-cycle-read": {
    "kind": "Equation",
    "number": "2",
-   "page": "73",
+   "page": "75",
    "section": "10.1",
    "section_title": "Setup"
   },
   "def:closed-key": {
    "kind": "Definition",
    "number": "10.1",
-   "page": "73",
+   "page": "75",
    "title": "Closed key",
    "section": "10.1",
    "section_title": "Setup",
@@ -910,13 +956,13 @@
   "sec:p1-cycle-scheme": {
    "kind": "Section",
    "number": "10.2",
-   "page": "73",
+   "page": "75",
    "title": "The closed scheme"
   },
   "cons:closed": {
    "kind": "Construction",
    "number": "10.2",
-   "page": "73",
+   "page": "75",
    "title": "The closed scheme",
    "section": "10.2",
    "section_title": "The closed scheme",
@@ -926,13 +972,13 @@
   "sec:p1-cycle-correct": {
    "kind": "Section",
    "number": "10.3",
-   "page": "75",
+   "page": "77",
    "title": "Correctness"
   },
   "lem:derived-bits": {
    "kind": "Lemma",
    "number": "10.3",
-   "page": "75",
+   "page": "77",
    "title": "Derived encryptions of the key bits",
    "section": "10.3",
    "section_title": "Correctness",
@@ -942,7 +988,7 @@
   "rem:per-lane": {
    "kind": "Remark",
    "number": "10.4",
-   "page": "76",
+   "page": "78",
    "title": "Why every lane derives its own key bits",
    "section": "10.3",
    "section_title": "Correctness",
@@ -952,7 +998,7 @@
   "lem:decode-dq": {
    "kind": "Lemma",
    "number": "10.5",
-   "page": "76",
+   "page": "78",
    "title": "Decoding with the bits of D^(Q)_N",
    "section": "10.3",
    "section_title": "Correctness",
@@ -962,7 +1008,7 @@
   "lem:closed-lane": {
    "kind": "Lemma",
    "number": "10.6",
-   "page": "77",
+   "page": "79",
    "title": "One closed lane",
    "section": "10.3",
    "section_title": "Correctness",
@@ -972,7 +1018,7 @@
   "lem:closed-correct": {
    "kind": "Lemma",
    "number": "10.7",
-   "page": "77",
+   "page": "79",
    "title": "Correctness of one evaluation",
    "section": "10.3",
    "section_title": "Correctness",
@@ -982,7 +1028,7 @@
   "lem:multihop": {
    "kind": "Lemma",
    "number": "10.8",
-   "page": "78",
+   "page": "80",
    "title": "Multi-hop correctness",
    "section": "10.3",
    "section_title": "Correctness",
@@ -992,13 +1038,13 @@
   "sec:p1-cycle-security": {
    "kind": "Section",
    "number": "10.4",
-   "page": "79",
+   "page": "81",
    "title": "The key-cycle assumption, and the proof of Theorem 2"
   },
   "asm:cycle": {
    "kind": "Assumption",
    "number": "10.9",
-   "page": "79",
+   "page": "81",
    "title": "Key cycle",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1008,7 +1054,7 @@
   "lem:cycle-game": {
    "kind": "Lemma",
    "number": "10.10",
-   "page": "80",
+   "page": "82",
    "title": "The key-cycle game and the IND-CPA experiment",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1018,7 +1064,7 @@
   "lem:closed-efficiency": {
    "kind": "Lemma",
    "number": "10.11",
-   "page": "81",
+   "page": "83",
    "title": "Efficiency of the closed scheme",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1028,7 +1074,7 @@
   "rem:acyclic-part": {
    "kind": "Proposition",
    "number": "10.12",
-   "page": "81",
+   "page": "83",
    "title": "The scheme without the monomial encryptions",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1038,7 +1084,7 @@
   "lem:hardwire": {
    "kind": "Lemma",
    "number": "10.13",
-   "page": "82",
+   "page": "84",
    "title": "Hardwired auxiliary data",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1048,7 +1094,7 @@
   "rem:cycle-range": {
    "kind": "Remark",
    "number": "10.14",
-   "page": "83",
+   "page": "85",
    "title": "Key sizes at which the assumption can hold",
    "section": "10.4",
    "section_title": "The key-cycle assumption, and the proof of Theorem 2",
@@ -1058,49 +1104,49 @@
   "sec:p1-cycle-evidence": {
    "kind": "Section",
    "number": "10.5",
-   "page": "83",
+   "page": "85",
    "title": "What we know about the key-cycle assumption"
   },
   "sec:p1-limits": {
    "kind": "Section",
    "number": "11",
-   "page": "84",
+   "page": "86",
    "title": "Limits and extensions"
   },
   "sec:p1-limits-window": {
    "kind": "Section",
    "number": "11.1",
-   "page": "85",
+   "page": "87",
    "title": "Attacks and the exponent window"
   },
   "sec:p1-limits-directions": {
    "kind": "Section",
    "number": "11.2",
-   "page": "86",
+   "page": "88",
    "title": "Directions"
   },
   "sec:g-setup": {
    "kind": "Section",
    "number": "12",
-   "page": "87",
+   "page": "89",
    "title": "Setup"
   },
   "sec:g-notation": {
    "kind": "Section",
    "number": "12.1",
-   "page": "87",
+   "page": "89",
    "title": "Notation"
   },
   "sec:g-action-use": {
    "kind": "Section",
    "number": "12.2",
-   "page": "87",
+   "page": "90",
    "title": "The group action"
   },
   "rem:g-published-pp": {
    "kind": "Proposition",
    "number": "12.1",
-   "page": "89",
+   "page": "90",
    "title": "A published description",
    "section": "12.2",
    "section_title": "The group action",
@@ -1116,7 +1162,7 @@
   "lem:g-implement": {
    "kind": "Lemma",
    "number": "12.2",
-   "page": "91",
+   "page": "93",
    "title": "The coherent action",
    "section": "12.3",
    "section_title": "Quantum operations",
@@ -1126,13 +1172,13 @@
   "sec:g-params": {
    "kind": "Section",
    "number": "12.4",
-   "page": "92",
+   "page": "94",
    "title": "Parameters"
   },
   "def:g-params": {
    "kind": "Definition",
    "number": "12.3",
-   "page": "92",
+   "page": "94",
    "title": "Parameters of Part II",
    "section": "12.4",
    "section_title": "Parameters",
@@ -1142,7 +1188,7 @@
   "lem:g-params": {
    "kind": "Lemma",
    "number": "12.4",
-   "page": "93",
+   "page": "95",
    "title": "Parameters",
    "section": "12.4",
    "section_title": "Parameters",
@@ -1152,7 +1198,7 @@
   "rem:g-galactic": {
    "kind": "Remark",
    "number": "12.5",
-   "page": "93",
+   "page": "95",
    "title": "Galactic parameters of Part II",
    "section": "12.4",
    "section_title": "Parameters",
@@ -1162,19 +1208,19 @@
   "sec:g-transition": {
    "kind": "Section",
    "number": "13",
-   "page": "93",
+   "page": "96",
    "title": "One transition"
   },
   "sec:g-pairs": {
    "kind": "Section",
    "number": "13.1",
-   "page": "94",
+   "page": "96",
    "title": "Action pairs"
   },
   "def:g-pairs": {
    "kind": "Definition",
    "number": "13.1",
-   "page": "94",
+   "page": "96",
    "title": "Action pairs",
    "section": "13.1",
    "section_title": "Action pairs",
@@ -1184,13 +1230,13 @@
   "sec:g-labels": {
    "kind": "Section",
    "number": "13.2",
-   "page": "94",
+   "page": "96",
    "title": "Labels"
   },
   "cons:g-trial": {
    "kind": "Construction",
    "number": "13.2",
-   "page": "94",
+   "page": "96",
    "title": "One trial",
    "section": "13.2",
    "section_title": "Labels",
@@ -1200,7 +1246,7 @@
   "lem:g-estimate": {
    "kind": "Lemma",
    "number": "13.3",
-   "page": "95",
+   "page": "97",
    "title": "Estimating a label",
    "section": "13.2",
    "section_title": "Labels",
@@ -1210,7 +1256,7 @@
   "lem:g-label": {
    "kind": "Lemma",
    "number": "13.4",
-   "page": "95",
+   "page": "97",
    "title": "The label of one trial",
    "section": "13.2",
    "section_title": "Labels",
@@ -1220,13 +1266,13 @@
   "sec:g-fusion": {
    "kind": "Section",
    "number": "13.3",
-   "page": "96",
+   "page": "98",
    "title": "Phase sampling and phase fusion"
   },
   "lem:g-cnot": {
    "kind": "Lemma",
    "number": "13.5",
-   "page": "96",
+   "page": "98",
    "title": "Phase fusion",
    "section": "13.3",
    "section_title": "Phase sampling and phase fusion",
@@ -1236,7 +1282,7 @@
   "cons:g-phase": {
    "kind": "Construction",
    "number": "13.6",
-   "page": "97",
+   "page": "99",
    "title": "Phase sampling and fusion",
    "section": "13.3",
    "section_title": "Phase sampling and phase fusion",
@@ -1246,7 +1292,7 @@
   "lem:g-accumulator": {
    "kind": "Lemma",
    "number": "13.7",
-   "page": "97",
+   "page": "99",
    "title": "The accumulator",
    "section": "13.3",
    "section_title": "Phase sampling and phase fusion",
@@ -1256,7 +1302,7 @@
   "lem:g-phase": {
    "kind": "Lemma",
    "number": "13.8",
-   "page": "98",
+   "page": "100",
    "title": "Phase sampling and fusion",
    "section": "13.3",
    "section_title": "Phase sampling and phase fusion",
@@ -1266,19 +1312,19 @@
   "sec:g-read": {
    "kind": "Section",
    "number": "14",
-   "page": "99",
+   "page": "101",
    "title": "The read and the gate"
   },
   "sec:g-lane": {
    "kind": "Section",
    "number": "14.1",
-   "page": "99",
+   "page": "101",
    "title": "Two grids and one lane"
   },
   "def:g-lane": {
    "kind": "Definition",
    "number": "14.1",
-   "page": "99",
+   "page": "101",
    "title": "Lanes and reads",
    "section": "14.1",
    "section_title": "Two grids and one lane",
@@ -1288,7 +1334,7 @@
   "lem:g-lane": {
    "kind": "Lemma",
    "number": "14.2",
-   "page": "101",
+   "page": "103",
    "title": "One lane",
    "section": "14.1",
    "section_title": "Two grids and one lane",
@@ -1298,13 +1344,13 @@
   "sec:g-gate": {
    "kind": "Section",
    "number": "14.2",
-   "page": "102",
+   "page": "104",
    "title": "The gate polynomial"
   },
   "lem:g-binary": {
    "kind": "Lemma",
    "number": "14.3",
-   "page": "102",
+   "page": "104",
    "title": "The top bit over 𝔽 _2",
    "section": "14.2",
    "section_title": "The gate polynomial",
@@ -1314,7 +1360,7 @@
   "lem:g-expand": {
    "kind": "Lemma",
    "number": "14.4",
-   "page": "102",
+   "page": "104",
    "title": "The gate over 𝔽 _2",
    "section": "14.2",
    "section_title": "The gate polynomial",
@@ -1324,7 +1370,7 @@
   "lem:g-predicate": {
    "kind": "Lemma",
    "number": "14.5",
-   "page": "103",
+   "page": "105",
    "title": "Multiplication by one predicate",
    "section": "14.2",
    "section_title": "The gate polynomial",
@@ -1334,7 +1380,7 @@
   "lem:g-gate": {
    "kind": "Lemma",
    "number": "14.6",
-   "page": "103",
+   "page": "105",
    "title": "The gate polynomial",
    "section": "14.2",
    "section_title": "The gate polynomial",
@@ -1344,13 +1390,13 @@
   "sec:g-sizes": {
    "kind": "Section",
    "number": "14.3",
-   "page": "104",
+   "page": "106",
    "title": "Sizes"
   },
   "lem:g-sizes": {
    "kind": "Lemma",
    "number": "14.7",
-   "page": "104",
+   "page": "106",
    "title": "Sizes",
    "section": "14.3",
    "section_title": "Sizes",
@@ -1360,19 +1406,19 @@
   "sec:g-levelled": {
    "kind": "Section",
    "number": "15",
-   "page": "105",
+   "page": "107",
    "title": "The levelled scheme with a quantum evaluator"
   },
   "sec:g-scheme": {
    "kind": "Section",
    "number": "15.1",
-   "page": "105",
+   "page": "107",
    "title": "The scheme"
   },
   "cons:g-levelled": {
    "kind": "Construction",
    "number": "15.1",
-   "page": "106",
+   "page": "108",
    "title": "The levelled scheme of Part II",
    "section": "15.1",
    "section_title": "The scheme",
@@ -1382,7 +1428,7 @@
   "lem:g-efficiency": {
    "kind": "Lemma",
    "number": "15.2",
-   "page": "107",
+   "page": "109",
    "title": "Lengths and running times",
    "section": "15.1",
    "section_title": "The scheme",
@@ -1392,13 +1438,13 @@
   "sec:g-correct": {
    "kind": "Section",
    "number": "15.2",
-   "page": "108",
+   "page": "110",
    "title": "Correctness"
   },
   "lem:g-node": {
    "kind": "Lemma",
    "number": "15.3",
-   "page": "109",
+   "page": "111",
    "title": "One lane of a node",
    "section": "15.2",
    "section_title": "Correctness",
@@ -1408,7 +1454,7 @@
   "cl:g-tagged": {
    "kind": "Claim",
    "number": "15.4",
-   "page": "110",
+   "page": "112",
    "title": "",
    "section": "15.2",
    "section_title": "Correctness",
@@ -1418,7 +1464,7 @@
   "lem:g-correct": {
    "kind": "Lemma",
    "number": "15.5",
-   "page": "110",
+   "page": "112",
    "title": "Correctness",
    "section": "15.2",
    "section_title": "Correctness",
@@ -1428,20 +1474,20 @@
   "sec:g-security": {
    "kind": "Section",
    "number": "15.3",
-   "page": "111",
+   "page": "113",
    "title": "Security"
   },
   "eq:g-hybrid-sum": {
    "kind": "Equation",
    "number": "3",
-   "page": "111",
+   "page": "113",
    "section": "15.3",
    "section_title": "Security"
   },
   "lem:g-hybrid": {
    "kind": "Lemma",
    "number": "15.6",
-   "page": "112",
+   "page": "114",
    "title": "One Diffie–Hellman step",
    "section": "15.3",
    "section_title": "Security",
@@ -1451,7 +1497,7 @@
   "lem:g-secure": {
    "kind": "Lemma",
    "number": "15.7",
-   "page": "112",
+   "page": "114",
    "title": "Security",
    "section": "15.3",
    "section_title": "Security",
@@ -1461,19 +1507,19 @@
   "sec:g-main": {
    "kind": "Section",
    "number": "15.4",
-   "page": "113",
+   "page": "115",
    "title": "Proof of Theorem 3"
   },
   "sec:g-qfhe": {
    "kind": "Section",
    "number": "15.5",
-   "page": "114",
+   "page": "116",
    "title": "Quantum circuits"
   },
   "def:g-ega": {
    "kind": "Definition",
    "number": "15.8",
-   "page": "114",
+   "page": "116",
    "title": "Effective group-action family",
    "section": "15.5",
    "section_title": "Quantum circuits",
@@ -1483,7 +1529,7 @@
   "asm:g-elhs": {
    "kind": "Assumption",
    "number": "15.9",
-   "page": "114",
+   "page": "116",
    "title": "Single-copy extended linear hidden shift",
    "section": "15.5",
    "section_title": "Quantum circuits",
@@ -1493,7 +1539,7 @@
   "cor:g-qfhe": {
    "kind": "Corollary",
    "number": "15.10",
-   "page": "115",
+   "page": "117",
    "title": "Levelled quantum homomorphic encryption",
    "section": "15.5",
    "section_title": "Quantum circuits",
@@ -1503,19 +1549,19 @@
   "sec:g-cycle": {
    "kind": "Section",
    "number": "16",
-   "page": "116",
+   "page": "118",
    "title": "Unbounded depth from a key cycle of one action secret"
   },
   "sec:g-cycle-scheme": {
    "kind": "Section",
    "number": "16.1",
-   "page": "116",
+   "page": "118",
    "title": "Closed keys and the closed scheme"
   },
   "def:g-closed-key": {
    "kind": "Definition",
    "number": "16.1",
-   "page": "117",
+   "page": "119",
    "title": "Closed key",
    "section": "16.1",
    "section_title": "Closed keys and the closed scheme",
@@ -1525,7 +1571,7 @@
   "cons:g-closed": {
    "kind": "Construction",
    "number": "16.2",
-   "page": "117",
+   "page": "119",
    "title": "The closed scheme",
    "section": "16.1",
    "section_title": "Closed keys and the closed scheme",
@@ -1535,7 +1581,7 @@
   "lem:g-closed-efficiency": {
    "kind": "Lemma",
    "number": "16.3",
-   "page": "119",
+   "page": "121",
    "title": "Lengths and running times of the closed scheme",
    "section": "16.1",
    "section_title": "Closed keys and the closed scheme",
@@ -1545,13 +1591,13 @@
   "sec:g-cycle-correct": {
    "kind": "Section",
    "number": "16.2",
-   "page": "119",
+   "page": "121",
    "title": "Correctness"
   },
   "lem:g-closed-good": {
    "kind": "Lemma",
    "number": "16.4",
-   "page": "120",
+   "page": "122",
    "title": "Good closed keys",
    "section": "16.2",
    "section_title": "Correctness",
@@ -1561,7 +1607,7 @@
   "lem:g-closed-lane": {
    "kind": "Lemma",
    "number": "16.5",
-   "page": "120",
+   "page": "122",
    "title": "One closed lane",
    "section": "16.2",
    "section_title": "Correctness",
@@ -1571,7 +1617,7 @@
   "lem:g-closed-correct": {
    "kind": "Lemma",
    "number": "16.6",
-   "page": "121",
+   "page": "123",
    "title": "Correctness of one evaluation",
    "section": "16.2",
    "section_title": "Correctness",
@@ -1581,7 +1627,7 @@
   "lem:g-multihop": {
    "kind": "Lemma",
    "number": "16.7",
-   "page": "122",
+   "page": "124",
    "title": "Multi-hop correctness",
    "section": "16.2",
    "section_title": "Correctness",
@@ -1591,13 +1637,13 @@
   "sec:g-cycle-security": {
    "kind": "Section",
    "number": "16.3",
-   "page": "123",
+   "page": "125",
    "title": "The key-cycle assumption"
   },
   "asm:g-cycle": {
    "kind": "Assumption",
    "number": "16.8",
-   "page": "123",
+   "page": "125",
    "title": "Key cycle of one action secret",
    "section": "16.3",
    "section_title": "The key-cycle assumption",
@@ -1607,7 +1653,7 @@
   "lem:g-cycle-game": {
    "kind": "Lemma",
    "number": "16.9",
-   "page": "124",
+   "page": "126",
    "title": "The key-cycle game and the IND-CPA experiment",
    "section": "16.3",
    "section_title": "The key-cycle assumption",
@@ -1617,7 +1663,7 @@
   "prop:g-acyclic-part": {
    "kind": "Proposition",
    "number": "16.10",
-   "page": "125",
+   "page": "127",
    "title": "The acyclic part",
    "section": "16.3",
    "section_title": "The key-cycle assumption",
@@ -1627,43 +1673,43 @@
   "sec:g-cycle-main": {
    "kind": "Section",
    "number": "16.4",
-   "page": "125",
+   "page": "127",
    "title": "The fully homomorphic scheme"
   },
   "sec:g-assumption": {
    "kind": "Section",
    "number": "17",
-   "page": "126",
+   "page": "128",
    "title": "The group-action assumption"
   },
   "sec:g-assumption-asks": {
    "kind": "Section",
    "number": "17.1",
-   "page": "126",
+   "page": "128",
    "title": "What the assumption asks"
   },
   "sec:g-assumption-inst": {
    "kind": "Section",
    "number": "17.2",
-   "page": "127",
+   "page": "129",
    "title": "The instance and its standing"
   },
   "sec:g-assumption-attacks": {
    "kind": "Section",
    "number": "17.3",
-   "page": "128",
+   "page": "130",
    "title": "Published attacks"
   },
   "app:primes": {
    "kind": "Section",
    "number": "A",
-   "page": "144",
+   "page": "146",
    "title": "Primes and samplers"
   },
   "lem:primorial": {
    "kind": "Lemma",
    "number": "A.1",
-   "page": "144",
+   "page": "146",
    "title": "Products of small primes",
    "section": "A",
    "section_title": "Primes and samplers",
@@ -1673,7 +1719,7 @@
   "lem:dyadic-primes": {
    "kind": "Lemma",
    "number": "A.2",
-   "page": "144",
+   "page": "146",
    "title": "Primes in dyadic intervals",
    "section": "A",
    "section_title": "Primes and samplers",
@@ -1683,7 +1729,7 @@
   "lem:prime-counts": {
    "kind": "Lemma",
    "number": "A.3",
-   "page": "144",
+   "page": "146",
    "title": "The prime searches",
    "section": "A",
    "section_title": "Primes and samplers",
@@ -1693,7 +1739,7 @@
   "lem:samplers": {
    "kind": "Lemma",
    "number": "A.4",
-   "page": "145",
+   "page": "147",
    "title": "Samplers",
    "section": "A",
    "section_title": "Primes and samplers",
@@ -1703,19 +1749,19 @@
   "app:sampling": {
    "kind": "Section",
    "number": "A",
-   "page": "146",
+   "page": "148",
    "title": "Primes and samplers"
   },
   "app:circuit": {
    "kind": "Section",
    "number": "B",
-   "page": "147",
+   "page": "149",
    "title": "The Boolean decryption circuit"
   },
   "lem:levelize": {
    "kind": "Lemma",
    "number": "B.1",
-   "page": "147",
+   "page": "149",
    "title": "Levelling",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1725,7 +1771,7 @@
   "lem:adder": {
    "kind": "Lemma",
    "number": "B.2",
-   "page": "148",
+   "page": "150",
    "title": "Addition and comparison",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1735,7 +1781,7 @@
   "lem:multiplier": {
    "kind": "Lemma",
    "number": "B.3",
-   "page": "148",
+   "page": "150",
    "title": "Multiplication",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1745,7 +1791,7 @@
   "lem:decoder": {
    "kind": "Lemma",
    "number": "B.4",
-   "page": "148",
+   "page": "150",
    "title": "The decoder",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1755,7 +1801,7 @@
   "lem:majority": {
    "kind": "Lemma",
    "number": "B.5",
-   "page": "149",
+   "page": "151",
    "title": "Majority of 33 bits",
    "section": "B",
    "section_title": "The Boolean decryption circuit",
@@ -1765,13 +1811,13 @@
   "app:params": {
    "kind": "Section",
    "number": "C",
-   "page": "150",
+   "page": "152",
    "title": "Parameters and running time"
   },
   "lem:slot-bits": {
    "kind": "Lemma",
    "number": "C.1",
-   "page": "151",
+   "page": "153",
    "title": "Bit lengths in a slot",
    "section": "C",
    "section_title": "Parameters and running time",
@@ -1781,7 +1827,7 @@
   "lem:param-cost": {
    "kind": "Lemma",
    "number": "C.2",
-   "page": "152",
+   "page": "154",
    "title": "Computing the parameters",
    "section": "C",
    "section_title": "Parameters and running time",
@@ -1791,7 +1837,7 @@
   "lem:lane-cost": {
    "kind": "Lemma",
    "number": "C.3",
-   "page": "152",
+   "page": "154",
    "title": "Cost of one lane",
    "section": "C",
    "section_title": "Parameters and running time",
@@ -1801,19 +1847,19 @@
   "app:amplification": {
    "kind": "Section",
    "number": "D",
-   "page": "153",
+   "page": "155",
    "title": "LPN with constant advantage suffices"
   },
   "app:amp-prefix": {
    "kind": "Section",
    "number": "D.1",
-   "page": "154",
+   "page": "156",
    "title": "The prefix experiment"
   },
   "lem:prefix": {
    "kind": "Lemma",
    "number": "D.1",
-   "page": "154",
+   "page": "156",
    "title": "Prefix lemma",
    "section": "D.1",
    "section_title": "The prefix experiment",
@@ -1823,13 +1869,13 @@
   "app:amp-proof": {
    "kind": "Section",
    "number": "D.2",
-   "page": "154",
+   "page": "156",
    "title": "Proof of the prefix lemma"
   },
   "lem:column-test": {
    "kind": "Lemma",
    "number": "D.2",
-   "page": "155",
+   "page": "157",
    "title": "Column test",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1839,7 +1885,7 @@
   "lem:support-test": {
    "kind": "Lemma",
    "number": "D.3",
-   "page": "157",
+   "page": "159",
    "title": "Support test",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1849,7 +1895,7 @@
   "lem:compression-variance": {
    "kind": "Lemma",
    "number": "D.4",
-   "page": "158",
+   "page": "160",
    "title": "Compression variance",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1859,14 +1905,14 @@
   "eq:compression-fourier": {
    "kind": "Equation",
    "number": "4",
-   "page": "158",
+   "page": "160",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma"
   },
   "lem:batch-reuse": {
    "kind": "Lemma",
    "number": "D.5",
-   "page": "158",
+   "page": "160",
    "title": "Reuse of one batch",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1876,7 +1922,7 @@
   "lem:validation": {
    "kind": "Lemma",
    "number": "D.6",
-   "page": "159",
+   "page": "161",
    "title": "Validation",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1886,7 +1932,7 @@
   "cons:amplifier": {
    "kind": "Construction",
    "number": "D.7",
-   "page": "159",
+   "page": "161",
    "title": "The amplifier",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1896,7 +1942,7 @@
   "lem:amplifier-size": {
    "kind": "Lemma",
    "number": "D.8",
-   "page": "160",
+   "page": "162",
    "title": "Size of the amplifier",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1906,7 +1952,7 @@
   "lem:amplification": {
    "kind": "Lemma",
    "number": "D.9",
-   "page": "160",
+   "page": "162",
    "title": "Amplification with one batch",
    "section": "D.2",
    "section_title": "Proof of the prefix lemma",
@@ -1916,13 +1962,13 @@
   "app:kdm": {
    "kind": "Section",
    "number": "E",
-   "page": "162",
+   "page": "164",
    "title": "Exponent-bit circular security"
   },
   "rem:implies-kdm": {
    "kind": "Proposition",
    "number": "E.1",
-   "page": "162",
+   "page": "164",
    "title": "Exponent-bit circular security",
    "section": "E",
    "section_title": "Exponent-bit circular security",
@@ -1932,7 +1978,7 @@
   "cl:kdm-rerandomize": {
    "kind": "Claim",
    "number": "E.2",
-   "page": "163",
+   "page": "165",
    "title": "Re-randomized derived encryptions",
    "section": "E",
    "section_title": "Exponent-bit circular security",
@@ -1942,19 +1988,19 @@
   "app:g-instance": {
    "kind": "Section",
    "number": "F",
-   "page": "165",
+   "page": "167",
    "title": "The group action of the instance"
   },
   "sec:gi-setup": {
    "kind": "Section",
    "number": "F.1",
-   "page": "165",
+   "page": "167",
    "title": "Statement and notation"
   },
   "prop:g-instance": {
    "kind": "Proposition",
    "number": "F.1",
-   "page": "166",
+   "page": "168",
    "title": "The instance",
    "section": "F.1",
    "section_title": "Statement and notation",
@@ -1964,13 +2010,13 @@
   "sec:gi-sampler": {
    "kind": "Section",
    "number": "F.2",
-   "page": "166",
+   "page": "168",
    "title": "The sampler"
   },
   "lem:gi-congruences": {
    "kind": "Lemma",
    "number": "F.2",
-   "page": "166",
+   "page": "168",
    "title": "Congruences",
    "section": "F.2",
    "section_title": "The sampler",
@@ -1980,7 +2026,7 @@
   "lem:gi-primes": {
    "kind": "Lemma",
    "number": "F.3",
-   "page": "167",
+   "page": "169",
    "title": "Primes in the progressions",
    "section": "F.2",
    "section_title": "The sampler",
@@ -1990,7 +2036,7 @@
   "lem:gi-sampler": {
    "kind": "Lemma",
    "number": "F.4",
-   "page": "168",
+   "page": "170",
    "title": "Stages 1–5",
    "section": "F.2",
    "section_title": "The sampler",
@@ -2000,13 +2046,13 @@
   "sec:gi-map": {
    "kind": "Section",
    "number": "F.3",
-   "page": "168",
+   "page": "170",
    "title": "The action as a map"
   },
   "lem:gi-curve": {
    "kind": "Lemma",
    "number": "F.5",
-   "page": "168",
+   "page": "170",
    "title": "The starting curve",
    "section": "F.3",
    "section_title": "The action as a map",
@@ -2016,7 +2062,7 @@
   "lem:gi-lines": {
    "kind": "Lemma",
    "number": "F.6",
-   "page": "169",
+   "page": "171",
    "title": "Lines",
    "section": "F.3",
    "section_title": "The action as a map",
@@ -2026,7 +2072,7 @@
   "lem:gi-horizontal": {
    "kind": "Lemma",
    "number": "F.7",
-   "page": "170",
+   "page": "172",
    "title": "Horizontal isogenies",
    "section": "F.3",
    "section_title": "The action as a map",
@@ -2036,7 +2082,7 @@
   "lem:gi-classgroup": {
    "kind": "Lemma",
    "number": "F.8",
-   "page": "170",
+   "page": "172",
    "title": "The class group",
    "section": "F.3",
    "section_title": "The action as a map",
@@ -2046,13 +2092,13 @@
   "sec:gi-encoding": {
    "kind": "Section",
    "number": "F.4",
-   "page": "171",
+   "page": "173",
    "title": "Canonical encodings"
   },
   "lem:gi-encoding": {
    "kind": "Lemma",
    "number": "F.9",
-   "page": "171",
+   "page": "173",
    "title": "Canonical encodings",
    "section": "F.4",
    "section_title": "Canonical encodings",
@@ -2062,7 +2108,7 @@
   "def:gi-instance": {
    "kind": "Definition",
    "number": "F.10",
-   "page": "172",
+   "page": "174",
    "title": "The instance",
    "section": "F.4",
    "section_title": "Canonical encodings",
@@ -2072,7 +2118,7 @@
   "rem:gi-twist": {
    "kind": "Proposition",
    "number": "F.11",
-   "page": "172",
+   "page": "174",
    "title": "Frobenius conjugation",
    "section": "F.4",
    "section_title": "Canonical encodings",
@@ -2082,13 +2128,13 @@
   "sec:gi-split": {
    "kind": "Section",
    "number": "F.5",
-   "page": "172",
+   "page": "174",
    "title": "An isogeny of smooth degree"
   },
   "lem:gi-split": {
    "kind": "Lemma",
    "number": "F.12",
-   "page": "172",
+   "page": "174",
    "title": "Embedding",
    "section": "F.5",
    "section_title": "An isogeny of smooth degree",
@@ -2098,7 +2144,7 @@
   "lem:gi-split-params": {
    "kind": "Lemma",
    "number": "F.13",
-   "page": "173",
+   "page": "175",
    "title": "The two embeddings",
    "section": "F.5",
    "section_title": "An isogeny of smooth degree",
@@ -2108,13 +2154,13 @@
   "sec:gi-quotient": {
    "kind": "Section",
    "number": "F.6",
-   "page": "174",
+   "page": "176",
    "title": "Quotients one prime at a time"
   },
   "lem:gi-coords": {
    "kind": "Lemma",
    "number": "F.14",
-   "page": "175",
+   "page": "177",
    "title": "Coordinates",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2124,7 +2170,7 @@
   "lem:gi-interp": {
    "kind": "Lemma",
    "number": "F.15",
-   "page": "175",
+   "page": "177",
    "title": "Interpolation",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2134,7 +2180,7 @@
   "lem:gi-step": {
    "kind": "Lemma",
    "number": "F.16",
-   "page": "176",
+   "page": "178",
    "title": "One step",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2144,7 +2190,7 @@
   "lem:gi-descent": {
    "kind": "Lemma",
    "number": "F.17",
-   "page": "176",
+   "page": "178",
    "title": "New coordinates",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2154,7 +2200,7 @@
   "lem:gi-chain": {
    "kind": "Lemma",
    "number": "F.18",
-   "page": "177",
+   "page": "179",
    "title": "The chain",
    "section": "F.6",
    "section_title": "Quotients one prime at a time",
@@ -2164,13 +2210,13 @@
   "sec:gi-recover": {
    "kind": "Section",
    "number": "F.7",
-   "page": "178",
+   "page": "180",
    "title": "Recovering the curve and its orientation"
   },
   "lem:gi-factors": {
    "kind": "Lemma",
    "number": "F.19",
-   "page": "178",
+   "page": "180",
    "title": "The factors",
    "section": "F.7",
    "section_title": "Recovering the curve and its orientation",
@@ -2180,7 +2226,7 @@
   "lem:gi-weierstrass": {
    "kind": "Lemma",
    "number": "F.20",
-   "page": "179",
+   "page": "181",
    "title": "Equations",
    "section": "F.7",
    "section_title": "Recovering the curve and its orientation",
@@ -2190,7 +2236,7 @@
   "lem:gi-output": {
    "kind": "Lemma",
    "number": "F.21",
-   "page": "179",
+   "page": "181",
    "title": "The output",
    "section": "F.7",
    "section_title": "Recovering the curve and its orientation",
@@ -2200,13 +2246,13 @@
   "sec:gi-cost": {
    "kind": "Section",
    "number": "F.8",
-   "page": "180",
+   "page": "182",
    "title": "The algorithms, their resources, and the proof of Proposition F.1"
   },
   "lem:gi-cost": {
    "kind": "Lemma",
    "number": "F.22",
-   "page": "180",
+   "page": "182",
    "title": "Resources",
    "section": "F.8",
    "section_title": "The algorithms, their resources, and the proof of Proposition F.1",
@@ -2216,25 +2262,25 @@
   "app:g-qfhe": {
    "kind": "Section",
    "number": "G",
-   "page": "182",
+   "page": "184",
    "title": "Quantum circuits through the compiler of Gupte and Vaikuntanathan"
   },
   "app:g-qfhe-setup": {
    "kind": "Section",
    "number": "G.1",
-   "page": "182",
+   "page": "184",
    "title": "Setup"
   },
   "app:g-qfhe-dtf": {
    "kind": "Section",
    "number": "G.2",
-   "page": "185",
+   "page": "187",
    "title": "Dual-mode trapdoor functions from ELHS"
   },
   "lem:g-qfhe-orders": {
    "kind": "Lemma",
    "number": "G.1",
-   "page": "185",
+   "page": "187",
    "title": "Orders in a cyclic group",
    "section": "G.2",
    "section_title": "Dual-mode trapdoor functions from ELHS",
@@ -2244,7 +2290,7 @@
   "cons:g-qfhe-dtf": {
    "kind": "Construction",
    "number": "G.2",
-   "page": "185",
+   "page": "187",
    "title": "The family of Gupte and Vaikuntanathan",
    "section": "G.2",
    "section_title": "Dual-mode trapdoor functions from ELHS",
@@ -2254,7 +2300,7 @@
   "lem:g-qfhe-dtf": {
    "kind": "Lemma",
    "number": "G.3",
-   "page": "186",
+   "page": "188",
    "title": "Dual-mode trapdoor functions from ELHS",
    "section": "G.2",
    "section_title": "Dual-mode trapdoor functions from ELHS",
@@ -2264,14 +2310,14 @@
   "eq:g-qfhe-invert": {
    "kind": "Equation",
    "number": "5",
-   "page": "186",
+   "page": "188",
    "section": "G.2",
    "section_title": "Dual-mode trapdoor functions from ELHS"
   },
   "lem:g-qfhe-dtf-alg": {
    "kind": "Lemma",
    "number": "G.4",
-   "page": "187",
+   "page": "189",
    "title": "The algorithms of the family",
    "section": "G.2",
    "section_title": "Dual-mode trapdoor functions from ELHS",
@@ -2281,13 +2327,13 @@
   "app:g-qfhe-he": {
    "kind": "Section",
    "number": "G.3",
-   "page": "188",
+   "page": "190",
    "title": "The classical scheme inside the compiler"
   },
   "lem:g-qfhe-quantum-eval": {
    "kind": "Lemma",
    "number": "G.5",
-   "page": "188",
+   "page": "190",
    "title": "Classical calls",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",
@@ -2297,7 +2343,7 @@
   "rem:g-qfhe-gv-calls": {
    "kind": "Remark",
    "number": "G.6",
-   "page": "189",
+   "page": "191",
    "title": "The calls in the scheme of Gupte and Vaikuntanathan",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",
@@ -2307,7 +2353,7 @@
   "lem:g-qfhe-select": {
    "kind": "Lemma",
    "number": "G.7",
-   "page": "189",
+   "page": "191",
    "title": "Selection",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",
@@ -2317,7 +2363,7 @@
   "lem:g-qfhe-read-depth": {
    "kind": "Lemma",
    "number": "G.8",
-   "page": "189",
+   "page": "191",
    "title": "One read in small depth",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",
@@ -2327,7 +2373,7 @@
   "lem:g-qfhe-dec-depth": {
    "kind": "Lemma",
    "number": "G.9",
-   "page": "190",
+   "page": "192",
    "title": "Decryption in small depth",
    "section": "G.3",
    "section_title": "The classical scheme inside the compiler",
@@ -2337,13 +2383,13 @@
   "app:g-qfhe-scheme": {
    "kind": "Section",
    "number": "G.4",
-   "page": "191",
+   "page": "193",
    "title": "The evaluator"
   },
   "lem:g-qfhe-tgate": {
    "kind": "Lemma",
    "number": "G.10",
-   "page": "191",
+   "page": "193",
    "title": "One T gate, with unencrypted pads [GV24, Lemmas 6 and 7], [DSS16, Theorem 5 and Appendix A.2]",
    "section": "G.4",
    "section_title": "The evaluator",
@@ -2353,7 +2399,7 @@
   "cons:g-qfhe": {
    "kind": "Construction",
    "number": "G.11",
-   "page": "192",
+   "page": "194",
    "title": "The compiled scheme",
    "section": "G.4",
    "section_title": "The evaluator",
@@ -2363,7 +2409,7 @@
   "lem:g-qfhe-one-hop": {
    "kind": "Lemma",
    "number": "G.12",
-   "page": "194",
+   "page": "196",
    "title": "One hop per call",
    "section": "G.4",
    "section_title": "The evaluator",
@@ -2373,7 +2419,7 @@
   "lem:g-qfhe-correct": {
    "kind": "Lemma",
    "number": "G.13",
-   "page": "194",
+   "page": "196",
    "title": "Correctness",
    "section": "G.4",
    "section_title": "The evaluator",
@@ -2383,7 +2429,7 @@
   "lem:g-qfhe-depth": {
    "kind": "Lemma",
    "number": "G.14",
-   "page": "195",
+   "page": "197",
    "title": "Depth per level",
    "section": "G.4",
    "section_title": "The evaluator",
@@ -2393,13 +2439,13 @@
   "app:g-qfhe-security": {
    "kind": "Section",
    "number": "G.5",
-   "page": "196",
+   "page": "198",
    "title": "Security, and the proof of Corollary 15.10"
   },
   "lem:g-qfhe-twirl": {
    "kind": "Lemma",
    "number": "G.15",
-   "page": "196",
+   "page": "198",
    "title": "Pauli twirl",
    "section": "G.5",
    "section_title": "Security, and the proof of Corollary 15.10",
@@ -2409,7 +2455,7 @@
   "lem:g-qfhe-security": {
    "kind": "Lemma",
    "number": "G.16",
-   "page": "197",
+   "page": "199",
    "title": "Security",
    "section": "G.5",
    "section_title": "Security, and the proof of Corollary 15.10",
@@ -2419,7 +2465,7 @@
   "app:g-params": {
    "kind": "Section",
    "number": "H",
-   "page": "198",
+   "page": "200",
    "title": "Parameters of Part II"
   }
  }
