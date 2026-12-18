@@ -8,7 +8,8 @@ This folder holds the Lean 4 formalisation of the paper
 
 It is a snapshot of the development repository, taken on 17 December 2026.
 
-- **Its Lean files are those of the latest freeze.** The `LevelledHE/` tree, `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt`, `FROZEN.sha256`, `CORRESPONDENCE.md` and the four scripts in `scripts/` are byte-identical to the development repository at the freeze.
+- **Its Lean files are those of the latest freeze.** The `LevelledHE/` tree, `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt`, `FROZEN.sha256` and the four scripts in `scripts/` are byte-identical to the development repository at the freeze.
+- **Only documentation changed after the freeze.** `CORRESPONDENCE.md` was updated afterwards, in documentation only: its short-exponent section now records the proofs that discharged the obligations it listed.
 - **The files of Part I and Part II are unchanged since the release of 16 December 2026.** That release is this repository's previous version of this folder. The update only adds files: the short-exponent part, its replay record, and updated status files.
 
 The folder holds three things:
@@ -27,9 +28,9 @@ The package covers three parts:
 |---|---|---|---|
 | **Part I**: levelled HE and FHE from DCR and LPN (classical) | Sections 5–11, Appendices A–E; Theorems 1 and 2 | 66 | **all 66 proved** |
 | **Part II**: levelled HE and FHE from group-action Diffie–Hellman, with a quantum evaluator | Sections 12–17 and Appendix H; Theorems 3 and 4 (Appendices F and G are not formalised, section 9) | 29 (names contain `_g_`) | **all 29 proved** |
-| **Short-exponent part**: levelled HE from short-exponent DDH over the units modulo N², and FHE under a key cycle (classical) | Section 1.3; Assumption 1.1 and Theorem 5 | 49 (names contain `_se_`) | **all 49 proved** |
+| **Short-exponent part**: levelled HE from short-exponent DDH over the units modulo N², and FHE under a key cycle (classical) | Section 1.3; Assumptions 1.1 and 1.2, Theorems 5 and 6 | 49 (names contain `_se_`) | **all 49 proved** |
 
-Theorem 5 and Assumption 1.1 are the short-exponent part's only labels that the paper numbers. The remaining short-exponent declarations, including the fully homomorphic closure under a key cycle, formalise the proof of Theorem 5 and its closure. Their natural-language proofs are in preparation for a later revision of the paper. They are named by their labels (`se-…`), which the paper does not yet number.
+The paper numbers four short-exponent labels: Assumption 1.1 (`asm:se-ddh`), Assumption 1.2 (`asm:se-cycle`), Theorem 5 (`thm:se-levelled`) and Theorem 6 (`thm:se-fhe`), all in Section 1.3, "Update: Homomorphic Encryption from Short-Exponent DDH". The remaining short-exponent declarations formalise the proofs of Theorems 5 and 6. Their natural-language proofs are in preparation for a later revision of the paper. They are named by their labels (`se-…`), which the paper does not yet number.
 
 The development project also held the second version's Part II (26 statements, never proved). It was removed before the release of 16 December. Version 3 still uses 24 files of `LevelledHE/Defs/P2/` and 9 of `LevelledHE/Sanity/P2/`: the quantum model it shares with the second version (section 7).
 
@@ -126,7 +127,7 @@ find LevelledHE -name '*.lean' | sed -e 's|\.lean$||' -e 's|/|.|g' | sort | xarg
 
 ## 4. Main theorems
 
-The paper's headline results are Theorems 1–5. The Lean statements are existential or universal propositions over the definitions of section 6. All five are proved, as is the short-exponent FHE closure, which the paper does not number.
+The paper's headline results are Theorems 1–6. The Lean statements are existential or universal propositions over the definitions of section 6. All six are proved.
 
 | Paper (version 3) | Lean statement | Statement file | Status | In plain words |
 |---|---|---|---|---|
@@ -135,19 +136,19 @@ The paper's headline results are Theorems 1–5. The Lean statements are existen
 | **Theorem 3** (`thm:g-levelled`) | `LevelledHE.Statements.thm_g_levelled` | `LevelledHE/Statements/thm_g_levelled.lean` | **proved**: `LevelledHE.thm_g_levelled` in `LevelledHE/Proofs/thm_g_levelled.lean` | Fix any effective group action of prime order `F`. The explicit scheme `levelledScheme F` has a strict secret-key length and a uniformly negligible correctness error. If `F` also satisfies DDH at some exponent εA > 0, the scheme is a levelled HE scheme with a quantum evaluator (`IsQuantumLevelledHE`). Its ciphertexts then have (log λ)^O(√(log log λ)) bits, and it is IND-CPA secure against quantum adversaries with quantum advice. |
 | **Theorem 4** (`thm:g-fhe`) | `LevelledHE.Statements.thm_g_fhe` | `LevelledHE/Statements/thm_g_fhe.lean` | **proved**: `LevelledHE.thm_g_fhe` in `LevelledHE/Proofs/thm_g_fhe.lean` | Fix any effective group action of prime order `F` that satisfies Part II's key-cycle assumption. The explicit scheme `closedScheme F` is an FHE scheme with a quantum evaluator (`IsQuantumFHE`). It is multi-hop correct (`QuantumMultiHopCorrect`), and its ciphertexts have at most B·(log λ)^(K·√(log log λ)) bits, hence λ^o(1) bits. |
 | **Theorem 5** (`thm:se-levelled`) | `LevelledHE.Statements.thm_se_levelled` | `LevelledHE/Statements/thm_se_levelled.lean` | **proved**: `LevelledHE.thm_se_levelled` in `LevelledHE/Proofs/thm_se_levelled.lean` | Fix any prime sampler `P` whose set of bit lengths contains all large fourth powers. If short-exponent DDH holds for `P` at an exponent ε with 2/3 < ε < 1, the explicit scheme `levelledScheme P` satisfies the stated correctness bounds (including the sampler's failure and collision terms), has ciphertexts of at most 2^23·log⁶ λ bits and polynomial running times, and satisfies the stated security bounds. If in addition `P`'s error bounds are negligible, as for the uniform prime sampler, it is a strict levelled HE scheme (`IsLevelledHE`) that is correct at every input arity (`AnyArityCorrect`). |
-| not numbered (`thm:se-fhe`) | `LevelledHE.Statements.thm_se_fhe` | `LevelledHE/Statements/thm_se_fhe.lean` | **proved**: `LevelledHE.thm_se_fhe` in `LevelledHE/Proofs/thm_se_fhe.lean` | For the same prime samplers, the explicit closed scheme `SE.closedScheme P` has the stated correctness and multi-hop error bounds and ciphertexts of at most 2^23·log⁶ λ bits. If `P`'s error bounds are negligible (true for the uniform prime sampler) and the short-exponent key-cycle assumption holds for `P`, it is a compact FHE scheme (`IsFHE`) that is multi-hop correct (`MultiHopCorrect`). |
+| **Theorem 6** (`thm:se-fhe`) | `LevelledHE.Statements.thm_se_fhe` | `LevelledHE/Statements/thm_se_fhe.lean` | **proved**: `LevelledHE.thm_se_fhe` in `LevelledHE/Proofs/thm_se_fhe.lean` | For the same prime samplers, the explicit closed scheme `SE.closedScheme P` has the stated correctness and multi-hop error bounds and ciphertexts of at most 2^23·log⁶ λ bits. If `P`'s error bounds are negligible (true for the uniform prime sampler) and the short-exponent key-cycle assumption holds for `P`, it is a compact FHE scheme (`IsFHE`) that is multi-hop correct (`MultiHopCorrect`). |
 
 Notes.
 
-- **Pinned schemes.** Theorems 3, 4 and 5 and `thm_se_fhe` are stated about explicit constructions: `LevelledHE.G.levelledScheme`, `LevelledHE.G.closedScheme`, `LevelledHE.SE.levelledScheme` and `LevelledHE.SE.closedScheme`. Theorems 1 and 2 are existential. Their proofs build the witnesses as wrappers of the Part I constructions: `LevelledHE.Lib.Main.wrappedScheme` in `LevelledHE/Lib/Main/Wrapper.lean`, and the closed scheme `LevelledHE.Lib.FHE.closedScheme` in `LevelledHE/Lib/FHE/ClosedWrapper.lean`.
-- **The prime sampler of Theorem 5.** The Lean statement is the general one: it holds for every prime sampler with fourth-power coverage. The paper's statement for uniform primes follows through the uniform instance. `lem_se_uniform_sampler` gives a sampler `P` with `P.IsUniform`, coverage of every fourth power from 64 on, and negligible error bounds. Its modulus law is Part I's.
+- **Pinned schemes.** Theorems 3–6 are stated about explicit constructions: `LevelledHE.G.levelledScheme`, `LevelledHE.G.closedScheme`, `LevelledHE.SE.levelledScheme` and `LevelledHE.SE.closedScheme`. Theorems 1 and 2 are existential. Their proofs build the witnesses as wrappers of the Part I constructions: `LevelledHE.Lib.Main.wrappedScheme` in `LevelledHE/Lib/Main/Wrapper.lean`, and the closed scheme `LevelledHE.Lib.FHE.closedScheme` in `LevelledHE/Lib/FHE/ClosedWrapper.lean`.
+- **The prime sampler of Theorems 5 and 6.** The Lean statements are the general ones: they hold for every prime sampler with fourth-power coverage, with bounds in the sampler's failure and single-prime bounds δ and ε. The paper's statements for uniform primes follow through the uniform instance. `lem_se_uniform_sampler` gives a sampler `P` with `P.IsUniform`, coverage of every fourth power from 64 on, and negligible error bounds. Its modulus law is Part I's.
 - **The exponent range.** The Lean statement of Theorem 5 accepts every ε with 2/3 < ε < 1. The paper discusses which of these exponents known attacks leave open.
 - **Efficiency is stated at procedure level** in Theorems 3 and 4. The efficiency of the quantum evaluator is declared *partial*: the statements bound the evaluator's procedure (classical builder, controller, qubits and operations), and compiling it into a fixed gate set with a size bound is not formalised. See "Partial (L25)" in `CORRESPONDENCE.md`. The audit judged Theorems 3 and 4, and the efficiency lemmas `lem_g_efficiency` and `lem_g_closed_efficiency`, weaker than the paper only in this declared efficiency content and, for the levelled scheme, in how key generation's cost grows with the depth (reading 2 of L60).
 - **Which source text is cited.**
   - The Lean docstrings cite the frozen source text of each part.
     - For Part II they cite `paper-v3 <file>.tex at 42f397fa`.
     - For Part I they cite `paper-v2 … at f8b6d4a6` or `at f625dadd`. These are the second version's source files, from which version 3 typesets Part I, so Part I's labels are the same in both versions.
-    - The short-exponent docstrings cite the development text from which the part was drafted (`short-exponent write-up <file>.tex`). That text is not part of this repository. In the paper, `asm:se-ddh` is Assumption 1.1 and `thm:se-levelled` is Theorem 5 (Section 1.3).
+    - The short-exponent docstrings cite the development text from which the part was drafted (`short-exponent write-up <file>.tex`). That text is not part of this repository. In the paper (Section 1.3), `asm:se-ddh` is Assumption 1.1, `asm:se-cycle` is Assumption 1.2, `thm:se-levelled` is Theorem 5 and `thm:se-fhe` is Theorem 6.
   - The theorem, assumption and definition numbers in this README come from the paper's version 3 source with its Section 1.3 update.
   - Theorems 2 and 4 read word for word as in the cited text. Theorems 1 and 3 differ from it only in the sentence that names their assumptions.
 - **All labels.** `STATUS.md` lists every label with its Lean name and status. A label's statement file always has the label's name (section 2).
@@ -164,7 +165,7 @@ Each hardness assumption that a headline theorem takes as a hypothesis is listed
 | Assumption 4.12 (`asm:g-ddh`), decisional group-action Diffie–Hellman | `LevelledHE.G.DDHAssumption` | `LevelledHE/Defs/G/DDH.lean` | Theorem 3 (`thm_g_levelled`) |
 | Assumption 16.8 (`asm:g-cycle`), key cycle of one action secret | `LevelledHE.G.KeyCycleAssumption` | `LevelledHE/Defs/G/ClosedCycle.lean` | Theorem 4 (`thm_g_fhe`) |
 | Assumption 1.1 (`asm:se-ddh`), short-exponent DDH over the units modulo N² | `LevelledHE.SE.SEDDHAssumption` | `LevelledHE/Defs/SE/Assumptions.lean` | Theorem 5 (`thm_se_levelled`) |
-| not numbered (`asm:se-cycle`), short-exponent key cycle | `LevelledHE.SE.KeyCycleAssumption` | `LevelledHE/Defs/SE/Cycle.lean` | `thm_se_fhe` |
+| Assumption 1.2 (`asm:se-cycle`), short-exponent key cycle | `LevelledHE.SE.KeyCycleAssumption` | `LevelledHE/Defs/SE/Cycle.lean` | Theorem 6 (`thm_se_fhe`) |
 
 Notes.
 
@@ -178,7 +179,7 @@ Notes.
   - Theorems 1 and 2 also take the paper's numeric conditions on the exponents.
   - Theorem 2 also requires that (α, θ, δ′) be a template. This is `LevelledHE.IsTemplate` in `LevelledHE/Defs/Template.lean`, Definition 8.1 in the paper.
   - In Theorem 3, the DDH hypothesis appears inside the statement, as `∀ εA : ℝ, DDHAssumption F εA → IsQuantumLevelledHE E width`. The clauses before it carry no assumption. They give the key-generation equation, the strict key length, the bound on `width` and uniform correctness. Compactness with respect to `width` is part of `IsQuantumLevelledHE`.
-  - Theorem 5 and `thm_se_fhe` take a prime sampler with fourth-power coverage. Their strict conclusions also take negligible sampler errors; Theorem 5 accepts the uniform sampler in place of that hypothesis.
+  - Theorems 5 and 6 take a prime sampler with fourth-power coverage. Their strict conclusions also take negligible sampler errors; Theorem 5 accepts the uniform sampler in place of that hypothesis.
 - **The group action and the prime sampler are not assumptions.**
   - The group action is the structure `LevelledHE.G.ActionFamily` in `LevelledHE/Defs/G/Family.lean`, Definition 4.11 in the paper. Its fields carry that definition's requirements: polynomial-time Setup, Act and Coh, and the failure bounds. Theorems 3 and 4 quantify over every `F : ActionFamily`.
   - The prime sampler is the structure `LevelledHE.SE.PrimeSampler` in `LevelledHE/Defs/SE/PrimeSampler.lean`. It has one procedure and one clock for all bit lengths, a set of bit lengths on which its failure bound δ and single-prime bound ε hold, and 2δ + ε < 1 there. The uniform instance is identified by `PrimeSampler.IsUniform` in the same file. A safe-prime instance, which needs a density hypothesis on safe primes, is in `LevelledHE/Defs/SE/SamplerInstances.lean`.
@@ -227,8 +228,8 @@ The short-exponent part uses Part I's definitions of levelled HE, FHE, multi-hop
 | `asm:se-ddh` (Assumption 1.1), short-exponent DDH | `LevelledHE.SE.SEDDHAssumption`, `SEDDHBoundFrom`, `seddhReal`, `seddhRandom` | `LevelledHE/Defs/SE/Assumptions.lean` |
 | `def:se-params`, parameters | `LevelledHE.SE.params` | `LevelledHE/Defs/SE/Params.lean` |
 | `cons:se-levelled`, the levelled scheme (Theorem 5) | `LevelledHE.SE.levelledScheme` | `LevelledHE/Defs/SE/LevelledScheme.lean` |
-| `cons:se-closed`, the closed scheme | `LevelledHE.SE.closedScheme` | `LevelledHE/Defs/SE/Closed.lean` |
-| `asm:se-cycle`, the short-exponent key cycle | `LevelledHE.SE.KeyCycleAssumption`, `keyCycleGame` | `LevelledHE/Defs/SE/Cycle.lean` |
+| `cons:se-closed`, the closed scheme (Theorem 6) | `LevelledHE.SE.closedScheme` | `LevelledHE/Defs/SE/Closed.lean` |
+| `asm:se-cycle` (Assumption 1.2), the short-exponent key cycle | `LevelledHE.SE.KeyCycleAssumption`, `keyCycleGame` | `LevelledHE/Defs/SE/Cycle.lean` |
 
 ## 7. Map of the package
 
