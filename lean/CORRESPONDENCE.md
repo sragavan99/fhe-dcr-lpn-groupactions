@@ -389,7 +389,7 @@ the later gate. `lem:g-implement` includes the paper's explicit coherent-action 
 
 ## Short-exponent part (se)
 
-Assumptions 1.1 and 1.2 and Theorems 5 and 6 of the paper (Section 1.3) are named as such; every other item is named by its label, and its written proof is in preparation. The reduction of Assumption 1.1 to DCR, DDH in the quadratic residues and short-exponent discrete logarithms (which the paper only expects, Section 11.2) is not formalised. The tables account for 71 frozen labels, with 49 proposition files, each with its proof, 21 definition, construction and assumption labels in `LevelledHE.SE`, and one exposition.
+Assumptions 1.1 and 1.2 and Theorems 5 and 6 of the paper (Section 1.3) are named as such; every other item is named by its label; the written statements and proofs of the short-exponent part are in preparation. The reduction of Assumption 1.1 to DCR, DDH in the quadratic residues and short-exponent discrete logarithms (which the paper only expects, Section 11.2) is not formalised. The tables account for 71 frozen labels, with 49 proposition files, each with its proof, 21 definition, construction and assumption labels in `LevelledHE.SE`, and one exposition.
 
 ### Foundations
 

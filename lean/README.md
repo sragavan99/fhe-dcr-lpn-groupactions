@@ -10,7 +10,7 @@ It is a snapshot of the development repository, taken on 17 December 2026.
 
 - **Its Lean files are those of the latest freeze, apart from comments.** `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt` and the three scripts in `scripts/` are byte-identical to the development repository at the freeze. So is the `LevelledHE/` tree, except that the comments of 70 short-exponent files were edited for publication: they name the paper's Assumptions 1.1 and 1.2 and Theorems 5 and 6, or an item's label, where the development copy cites an unpublished text. Every edit stays within its line, and no code changed. `FROZEN.sha256` lists the hashes of the frozen files as shipped here (section 8).
 - **Only documentation changed after the freeze.** Besides those comments, `CORRESPONDENCE.md` was updated, in documentation only: its short-exponent section records the proofs that discharged the obligations it listed, and names its items as the comments do.
-- **The files of Part I and Part II are unchanged since the release of 16 December 2026.** That release is this repository's previous version of this folder. The update only adds files: the short-exponent part, its replay record, and updated status files.
+- **The files of Part I and Part II are unchanged since the release of 16 December 2026.** That release is this repository's previous version of this folder. The update adds the short-exponent part, its replay record and updated status files, and it removes the maintenance helper `scripts/manifest.py` (section 8).
 
 The folder holds three things:
 
@@ -18,7 +18,7 @@ The folder holds three things:
 - three of the package's scripts in `scripts/`: the status audit (`audit.py` with `Audit.lean`) and one helper;
 - the result files of the kernel replays in `replay/` (section 2).
 
-This README replaces the package's internal development README. Development records (run reports, audit reports, work briefs, drafting tools and two development scripts) are not included.
+This README replaces the package's internal development README. Development records (run reports, audit reports, work briefs, drafting tools and the three maintenance scripts of section 8) are not included.
 
 All paths below are relative to this folder.
 
@@ -51,7 +51,7 @@ The development project also held the second version's Part II (26 statements, n
 - **There is no `sorry` in the project.** A text search of every Lean file of the library (`LevelledHE/` and `LevelledHE.lean`) finds neither `sorry` nor `sorryAx`. Elsewhere the word occurs only in `scripts/`, in the header of `proved.txt` and in this README. This repository's continuous integration checks this, builds with every warning treated as an error, runs the audit and replays the kernel check (`.github/workflows/ci.yml`).
 - **Kernel replay.** Lean's `leanchecker` (toolchain `leanprover/lean4:v4.37.0-rc2`) replayed all 1382 modules of `LevelledHE`.
   - It ran one module per process, 6 at a time, in the development repository. The folder `replay/7c3bb733/` is named after the development commit at which it ran.
-  - That commit's `LevelledHE/` tree (`2237559bf7e9a90f2dc1c4429aa42b05b70ab6c3`) differs from this folder's only in the comments of section 1. This repository's continuous integration replays this folder's exact tree on every change.
+  - That commit's `LevelledHE/` tree (`2237559bf7e9a90f2dc1c4429aa42b05b70ab6c3`) differs from this folder's only in the comments of section 1. This repository's continuous integration replays this folder's exact tree on every push to `main` and on every pull request.
   - All 1382 modules replayed in the first pass, and none had to be retried. The summary ends "REPLAY OK: all 1382 modules replayed by the kernel".
   - Wall time was 14 minutes. The peak memory of a single module was 5.5 GB (5451 MB, `LevelledHE.Lib.GReadAlt.ClosedReplayPayload`).
   - Mathlib and cslib-frontier were not replayed: their compiled files are taken as built. `leanchecker` without `--fresh` replays a module's own declarations on top of its imports.
@@ -78,7 +78,7 @@ The development project also held the second version's Part II (26 statements, n
 
 ## 3. How to build
 
-Building was **not** re-run for this snapshot outside the development repository. The configuration and commands below come from the package's own files. This repository's continuous integration builds, audits and replays the folder on every change (`.github/workflows/ci.yml`).
+Building was **not** re-run for this snapshot outside the development repository. The configuration and commands below come from the package's own files. This repository's continuous integration builds, audits and replays the folder on every push to `main` and on every pull request (`.github/workflows/ci.yml`).
 
 - Toolchain: `leanprover/lean4:v4.37.0-rc2` (`lean-toolchain`).
 - Dependency: cslib-frontier at commit `cb77c89a31b2e9be9821f394aa5cc5d861b1dc4d` (`lakefile.toml`). Through it, the package uses cslib `25276c4f` and Mathlib `0c200c9b`. `lake-manifest.json` pins every revision.
@@ -349,7 +349,7 @@ sha256sum -c FROZEN.sha256
     - Appendix F, the concrete group action from oriented supersingular curves. This covers 22 labels, including Proposition F.1. Theorems 3 and 4 are stated for every abstract action satisfying Definition 4.11.
     - The quantum FHE extension: Corollary 15.10 and its proof in Appendix G.
     - The compilation of the quantum evaluator into a fixed gate set ("Partial (L25)", section 4).
-  - In the short-exponent part: the reduction of Assumption 1.1 to standard assumptions (DCR, DDH in the quadratic residues and short-exponent discrete logarithm) is not formalised. Theorem 5 is formalised from Assumption 1.1 itself.
+  - In the short-exponent part: the reduction of Assumption 1.1 to standard assumptions (DCR, DDH in the quadratic residues and short-exponent discrete logarithm) is not formalised. Theorem 5 is formalised from the Lean form of Assumption 1.1 (section 5).
 - **Declared readings and stronger forms in version 3's Part II.** These rows are marked "reading N (L60)", "Declared" or "**Stronger.**" in the tables of the v3 section, for example the time bounds on supported keys and the defaults for malformed inputs. The short-exponent tables use the same markers.
 - **Partial or exposition-only items in Part I.** These are `lem_efficiency`, `lem_chain` and `lem_lane_cost`, marked "Partial", and the rows of "Exposition outside the formal statements".
 - **Decision codes.** Codes such as L25, L51, L60 or L73 refer to entries of the development decision log, which is not included. `CORRESPONDENCE.md` states the effect of each code where it is used.
