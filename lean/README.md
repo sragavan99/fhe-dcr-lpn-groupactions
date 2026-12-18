@@ -8,14 +8,14 @@ This folder holds the Lean 4 formalisation of the paper
 
 It is a snapshot of the development repository, taken on 17 December 2026.
 
-- **Its Lean files are those of the latest freeze.** The `LevelledHE/` tree, `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt`, `FROZEN.sha256` and the four scripts in `scripts/` are byte-identical to the development repository at the freeze.
+- **Its Lean files are those of the latest freeze.** The `LevelledHE/` tree, `LevelledHE.lean`, the Lake files, `STATUS.md`, `proved.txt` and the three scripts in `scripts/` are byte-identical to the development repository at the freeze. `FROZEN.sha256` is the development inventory of frozen files without the lines of three maintenance scripts that are not shipped (section 8).
 - **Only documentation changed after the freeze.** `CORRESPONDENCE.md` was updated afterwards, in documentation only: its short-exponent section now records the proofs that discharged the obligations it listed.
 - **The files of Part I and Part II are unchanged since the release of 16 December 2026.** That release is this repository's previous version of this folder. The update only adds files: the short-exponent part, its replay record, and updated status files.
 
 The folder holds three things:
 
 - the Lake package (library `LevelledHE`);
-- four of the package's scripts in `scripts/`: the status audit and two helpers;
+- three of the package's scripts in `scripts/`: the status audit (`audit.py` with `Audit.lean`) and one helper;
 - the result files of the kernel replays in `replay/` (section 2).
 
 This README replaces the package's internal development README. Development records (run reports, audit reports, work briefs, drafting tools and two development scripts) are not included.
@@ -109,7 +109,7 @@ diff STATUS.md STATUS.check.md
 - **`audit.py`** prints one `FAIL` line per problem, then a summary. The expected summary is `audit: 144 labels, 144 proved, 0 problems`, with exit status 0.
   - Without `--status`, it overwrites `STATUS.md`. The command above writes to a separate file so that the shipped one can be compared; the `diff` should print nothing.
   - `scripts/Audit.lean` is the Lean side of the audit. It is not part of the library.
-- **Other scripts.** `scripts/manifest.py` (which wrote `FROZEN.sha256` and imports a development script not shipped here, so it does not run in this snapshot) and `scripts/stubs.py` (which wrote the proof stubs and `LevelledHE.lean`) are development helpers that readers do not need.
+- **Other scripts.** `scripts/stubs.py` (which wrote the proof stubs and `LevelledHE.lean`) is a development helper that readers do not need. The development helpers that wrote and checked `FROZEN.sha256` are not shipped (section 8).
 
 ### Replaying the kernel check yourself
 
@@ -244,7 +244,7 @@ CORRESPONDENCE.md     paper ↔ Lean correspondence: deviations, declared readin
 STATUS.md             status of all 144 labels (written by scripts/audit.py)
 proved.txt            the 144 proved labels
 FROZEN.sha256         SHA-256 hashes of the frozen files (section 8)
-scripts/              status audit and helper scripts (4 of the 6 frozen script files; section 3)
+scripts/              status audit and a helper script (3 of the 6 frozen script files; section 3)
 replay/7c3bb733/      kernel replay of this folder's library: summary.txt, pass1.tsv (one line per module), pass2.tsv (empty); section 2
 replay/83447a6c/      kernel replay of the release of 16 December (1041 modules)
 LevelledHE/
@@ -311,22 +311,22 @@ LevelledHE/
 
 ## 8. Integrity of the frozen files
 
-`FROZEN.sha256` lists, in `sha256sum` format, 339 frozen files with paths relative to this folder. 337 of them are in this snapshot:
+`FROZEN.sha256` lists, in `sha256sum` format, the 336 frozen files of this folder, with paths relative to it:
 
 - the 144 statement files;
 - all 115 files of `LevelledHE/Defs/`;
 - all 71 files of `LevelledHE/Sanity/`;
-- 4 of the 6 files of `scripts/`;
+- the 3 files of `scripts/`;
 - `lakefile.toml`, `lean-toolchain` and `lake-manifest.json`.
 
-The two remaining lines name development scripts that are not included in the snapshot. The command below skips them:
+The development repository's inventory has three more lines, for maintenance scripts that are not shipped here: `scripts/manifest.py`, which regenerates the inventory, and `scripts/protect.py` and `scripts/scan.py`, which check it and the sources there. Every other line is identical to the development inventory.
 
 ```bash
 cd lean
-grep -v -e '  scripts/protect.py$' -e '  scripts/scan.py$' FROZEN.sha256 | sha256sum -c -
+sha256sum -c FROZEN.sha256
 ```
 
-- Every one of the 337 lines should end in `: OK`, and the exit status should be 0. On macOS, use `shasum -a 256 -c -` in place of `sha256sum -c -`.
+- Every one of the 336 lines should end in `: OK`, and the exit status should be 0. On macOS, use `shasum -a 256 -c FROZEN.sha256` in place of `sha256sum -c FROZEN.sha256`.
 - Proof files, `LevelledHE/Lib/`, `LevelledHE.lean` and the Markdown files are not frozen.
 
 ## 9. Declared readings and what is not formalised
