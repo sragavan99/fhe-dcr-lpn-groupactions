@@ -175,6 +175,7 @@ Notes.
   - The challenge exponents are long, drawn from [0, N²), and the random side carries an extra factor (1+N)^a.
   - Adversaries of size 2^(ℓ^ε) must have advantage at most 2^(−ℓ^ε) from a cutoff on. The assumption also asserts that t(ℓ) lies in the sampler's set of lengths from that cutoff on.
   - The game laws are `seddhReal` and `seddhRandom` in the same file.
+  - The Lean form fixes each advised machine before its cutoff (D1). Like Part I's DCR and LPN, it is therefore a variant of the paper's circuit form: the paper's Assumption 1.1 at any larger exponent implies it, through the simulation of D1, which is not proved in Lean. Theorem 5 follows from the paper's assumption by applying the Lean theorem at an exponent strictly between 2/3 and the paper's.
 - **Other hypotheses of the theorems.**
   - Theorems 1 and 2 also take the paper's numeric conditions on the exponents.
   - Theorem 2 also requires that (α, θ, δ′) be a template. This is `LevelledHE.IsTemplate` in `LevelledHE/Defs/Template.lean`, Definition 8.1 in the paper.
